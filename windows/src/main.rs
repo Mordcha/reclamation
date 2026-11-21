@@ -1,12 +1,13 @@
 //! Windows shell. One window, the system WebView2 control, and the Rust core.
 //!
-//! Cross-build from Linux with cargo-xwin. The PC needs the free Evergreen
-//! WebView2 runtime, which current Windows 11 already includes.
+//! Release builds are a GUI program: no console window. Notes go to
+//! `data/shell.log` next to the exe. Cross-build from Linux with cargo-xwin.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 fn main() {
     #[cfg(windows)]
     if let Err(err) = shell::run() {
-        eprintln!("reclamation: {err}");
+        shell::report_fatal(&err.to_string());
         std::process::exit(1);
     }
     #[cfg(not(windows))]
@@ -20,10 +21,13 @@ fn main() {
 
 #[cfg(windows)]
 mod shell {
+    use std::fs::OpenOptions;
+    use std::io::Write;
     use std::path::{Path, PathBuf};
-    use std::sync::Arc;
+    use std::sync::{Mutex, OnceLock};
+    use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-    use reclamation_core::{Core, OpenOptions, SystemClock, MAX_SKEW_MS};
+    use reclamation_core::{Core, OpenOptions as CoreOpen, SystemClock, MAX_SKEW_MS};
     use webview2_com::{
         CoTaskMemPWSTR, CreateCoreWebView2ControllerCompletedHandler,
         CreateCoreWebView2EnvironmentCompletedHandler, Microsoft::Web::WebView2::Win32::*,
@@ -35,7 +39,14 @@ mod shell {
             Foundation::*,
             Graphics::Gdi,
             System::{Com::*, LibraryLoader},
-            UI::{HiDpi, WindowsAndMessaging::*},
+            UI::{
+                HiDpi::{
+                    GetDpiForSystem, GetDpiForWindow, SetProcessDpiAwarenessContext,
+                    DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
+                },
+                Input::KeyboardAndMouse::SetFocus,
+                WindowsAndMessaging::*,
+            },
         },
     };
 
@@ -45,10 +56,44 @@ mod shell {
         core: Core,
     }
 
+    fn log_path() -> &'static Mutex<Option<PathBuf>> {
+        static PATH: OnceLock<Mutex<Option<PathBuf>>> = OnceLock::new();
+        PATH.get_or_init(|| Mutex::new(None))
+    }
+
+    pub fn log_line(msg: &str) {
+        let millis = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or(0);
+        let line = format!("{millis} {msg}\n");
+        let path = log_path().lock().ok().and_then(|guard| guard.clone());
+        if let Some(path) = path {
+            if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
+                let _ = file.write_all(line.as_bytes());
+            }
+        }
+    }
+
+    pub fn report_fatal(msg: &str) {
+        log_line(&format!("fatal: {msg}"));
+        let wide: Vec<u16> = msg.encode_utf16().chain(std::iter::once(0)).collect();
+        unsafe {
+            let _ = MessageBoxW(
+                None,
+                PCWSTR(wide.as_ptr()),
+                w!("Reclamation"),
+                MB_OK | MB_ICONERROR,
+            );
+        }
+    }
+
     pub fn run() -> Result<()> {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-            let _ = HiDpi::SetProcessDpiAwareness(HiDpi::PROCESS_PER_MONITOR_DPI_AWARE);
+            // Manifest asks for PerMonitorV2. This call covers a launch that
+            // skipped the manifest. Failure means awareness is already set.
+            let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         }
 
         let exe_dir = std::env::current_exe()?
@@ -56,16 +101,40 @@ mod shell {
             .map(Path::to_path_buf)
             .unwrap_or_else(|| PathBuf::from("."));
         let data = prepare_data(&exe_dir)?;
-        let core = Core::open_with(OpenOptions {
+        if let Ok(mut guard) = log_path().lock() {
+            *guard = Some(data.join("shell.log"));
+        }
+        log_line("start");
+
+        let core = Core::open_with(CoreOpen {
             dir: data.clone(),
             device_id: "windows-laptop".into(),
-            clock: Arc::new(SystemClock),
+            clock: std::sync::Arc::new(SystemClock),
             map_path: Some(data.join("map.mbtiles")),
             max_skew_ms: MAX_SKEW_MS,
         })
         .map_err(|err| Error::from(std::io::Error::other(err.to_string())))?;
 
         let hwnd = create_window()?;
+        place_initial_window(hwnd);
+        unsafe {
+            let _ = ShowWindow(hwnd, SW_SHOW);
+            let _ = Gdi::UpdateWindow(hwnd);
+            let _ = SetForegroundWindow(hwnd);
+            let _ = SetFocus(Some(hwnd));
+        }
+        log_window(hwnd, "shown");
+
+        // Lets a Linux check screenshot the frame without the WebView2 runtime.
+        if std::env::var("RECLAMATION_FRAME_ONLY").ok().as_deref() == Some("1") {
+            log_window(hwnd, "frame-only");
+            pump_for(Duration::from_secs(4));
+            unsafe {
+                let _ = DestroyWindow(hwnd);
+            }
+            return Ok(());
+        }
+
         let (controller, webview) = create_webview(hwnd, &data)?;
         let host = Box::into_raw(Box::new(Host {
             controller,
@@ -76,9 +145,8 @@ mod shell {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, host as isize);
             wire_messages(host)?;
             resize(hwnd);
-            let _ = ShowWindow(hwnd, SW_SHOW);
-            let _ = Gdi::UpdateWindow(hwnd);
         }
+        log_line("webview ready");
         message_loop();
         Ok(())
     }
@@ -106,17 +174,21 @@ mod shell {
             let window_class = WNDCLASSW {
                 lpfnWndProc: Some(window_proc),
                 lpszClassName: class,
+                style: CS_HREDRAW | CS_VREDRAW,
+                hCursor: LoadCursorW(None, IDC_ARROW)?,
                 ..Default::default()
             };
             RegisterClassW(&window_class);
+            // Real size is applied by place_initial_window. Create hidden so
+            // the first paint is already the centered size.
             CreateWindowExW(
                 WINDOW_EX_STYLE::default(),
                 class,
                 w!("Reclamation"),
                 WS_OVERLAPPEDWINDOW,
-                CW_USEDEFAULT,
-                CW_USEDEFAULT,
-                420,
+                0,
+                0,
+                1280,
                 800,
                 None,
                 None,
@@ -125,6 +197,47 @@ mod shell {
                     .map(|handle| HINSTANCE(handle.0)),
                 None,
             )
+        }
+    }
+
+    /// 1280×800 at 96 DPI, scaled to this monitor, clamped to the work area,
+    /// and centered. Sizes are physical pixels because the process is
+    /// per-monitor DPI aware.
+    fn place_initial_window(hwnd: HWND) {
+        unsafe {
+            let mut work = RECT::default();
+            let have_work = SystemParametersInfoW(
+                SPI_GETWORKAREA,
+                0,
+                Some(&mut work as *mut RECT as *mut _),
+                SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0),
+            )
+            .is_ok();
+            let dpi = GetDpiForSystem().max(96) as i32;
+            let mut width = 1280 * dpi / 96;
+            let mut height = 800 * dpi / 96;
+            let (x, y) = if have_work && work.right > work.left && work.bottom > work.top {
+                let work_w = work.right - work.left;
+                let work_h = work.bottom - work.top;
+                width = width.min(work_w);
+                height = height.min(work_h);
+                (
+                    work.left + (work_w - width) / 2,
+                    work.top + (work_h - height) / 2,
+                )
+            } else {
+                (80, 80)
+            };
+            let _ = SetWindowPos(
+                hwnd,
+                None,
+                x,
+                y,
+                width,
+                height,
+                SWP_NOZORDER | SWP_NOACTIVATE,
+            );
+            log_line(&format!("place dpi={dpi} at {x},{y} {width}x{height}"));
         }
     }
 
@@ -200,6 +313,7 @@ mod shell {
                 })),
                 &mut token,
             )?;
+            fit_controller(hwnd, &controller);
             let url = CoTaskMemPWSTR::from("https://spike.local/index.html");
             webview.Navigate(*url.as_ref().as_pcwstr())?;
         }
@@ -232,16 +346,43 @@ mod shell {
         Ok(())
     }
 
+    fn fit_controller(hwnd: HWND, controller: &ICoreWebView2Controller) {
+        unsafe {
+            let mut rect = RECT::default();
+            if GetClientRect(hwnd, &mut rect).is_ok() {
+                let _ = controller.SetBounds(rect);
+            }
+            let _ = controller.SetIsVisible(true);
+            let _ = controller.NotifyParentWindowPositionChanged();
+        }
+    }
+
     fn resize(hwnd: HWND) {
         unsafe {
             let ptr = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *mut Host;
             if ptr.is_null() {
                 return;
             }
-            let mut rect = RECT::default();
-            let _ = GetClientRect(hwnd, &mut rect);
-            let _ = (*ptr).controller.SetBounds(rect);
-            let _ = (*ptr).controller.SetIsVisible(true);
+            fit_controller(hwnd, &(*ptr).controller);
+        }
+    }
+
+    fn log_window(hwnd: HWND, label: &str) {
+        unsafe {
+            let mut outer = RECT::default();
+            let mut inner = RECT::default();
+            let _ = GetWindowRect(hwnd, &mut outer);
+            let _ = GetClientRect(hwnd, &mut inner);
+            let dpi = GetDpiForWindow(hwnd);
+            log_line(&format!(
+                "{label} dpi={dpi} outer={}x{} at {},{} client={}x{}",
+                outer.right - outer.left,
+                outer.bottom - outer.top,
+                outer.left,
+                outer.top,
+                inner.right - inner.left,
+                inner.bottom - inner.top
+            ));
         }
     }
 
@@ -252,8 +393,39 @@ mod shell {
         lparam: LPARAM,
     ) -> LRESULT {
         match msg {
-            WM_SIZE => {
+            WM_SIZE | WM_MOVE => {
                 resize(hwnd);
+                unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) }
+            }
+            WM_DPICHANGED => {
+                unsafe {
+                    let suggested = lparam.0 as *const RECT;
+                    if !suggested.is_null() {
+                        let rect = *suggested;
+                        let _ = SetWindowPos(
+                            hwnd,
+                            None,
+                            rect.left,
+                            rect.top,
+                            rect.right - rect.left,
+                            rect.bottom - rect.top,
+                            SWP_NOZORDER | SWP_NOACTIVATE,
+                        );
+                    }
+                }
+                resize(hwnd);
+                log_window(hwnd, "dpi-changed");
+                LRESULT(0)
+            }
+            WM_GETMINMAXINFO => {
+                unsafe {
+                    let info = lparam.0 as *mut MINMAXINFO;
+                    if !info.is_null() {
+                        let dpi = GetDpiForWindow(hwnd).max(96) as i32;
+                        (*info).ptMinTrackSize.x = 640 * dpi / 96;
+                        (*info).ptMinTrackSize.y = 480 * dpi / 96;
+                    }
+                }
                 LRESULT(0)
             }
             WM_DESTROY => {
@@ -277,6 +449,23 @@ mod shell {
             while GetMessageW(&mut msg, None, 0, 0).as_bool() {
                 let _ = TranslateMessage(&msg);
                 DispatchMessageW(&msg);
+            }
+        }
+    }
+
+    fn pump_for(limit: Duration) {
+        let start = std::time::Instant::now();
+        unsafe {
+            let mut msg = MSG::default();
+            while start.elapsed() < limit {
+                while PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {
+                    if msg.message == WM_QUIT {
+                        return;
+                    }
+                    let _ = TranslateMessage(&msg);
+                    DispatchMessageW(&msg);
+                }
+                std::thread::sleep(Duration::from_millis(16));
             }
         }
     }

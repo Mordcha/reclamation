@@ -22,6 +22,8 @@ fn stylesheet_uses_checked_palette_and_tap_size() {
     let html = include_str!("../../ui/index.html");
     assert!(!html.to_ascii_lowercase().contains("leaflet"));
     assert!(html.contains("Take photo"));
+    assert!(html.contains("Map works offline"));
+    assert!(html.contains("Home") && html.contains("Photos") && html.contains("Map"));
     let js = include_str!("../../ui/app.js");
     assert!(!js.contains("http://") && !js.contains("https://"));
     assert!(js.contains("leaflet: false"));

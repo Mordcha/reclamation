@@ -336,7 +336,7 @@ $("check-sun").addEventListener("click", async () => {
 });
 $("take-photo").addEventListener("click", () => {
   if (window.Reclamation && window.Reclamation.takePhoto) window.Reclamation.takePhoto();
-  else say("Take photo is available in the Android shell.");
+  else say("Taking a photo works on the phone, not on this Windows test.");
 });
 $("add").addEventListener("click", async () => {
   const res = await coreCall("create", {
@@ -349,8 +349,24 @@ $("add").addEventListener("click", async () => {
   } else say(res.error || "Create failed");
 });
 $("add-first").addEventListener("click", () => $("add").click());
-$("menu").addEventListener("click", () => say("Menu is a tap target on this spike screen. The full sidebar is not part of the spike."));
-$("see-all").addEventListener("click", () => say("See all is a tap target. The full list is not part of the spike."));
+$("menu").addEventListener("click", () => say("No menu in this test yet. Use Home, Photos, and Map."));
+$("see-all").addEventListener("click", () => say("No full list in this test. These cards are samples."));
+$("go-home").addEventListener("click", () => document.getElementById("sun").scrollIntoView({ block: "start" }));
+$("go-photos").addEventListener("click", () => document.getElementById("photos").scrollIntoView({ block: "start" }));
+$("go-map").addEventListener("click", async () => {
+  document.getElementById("map-view").scrollIntoView({ block: "start" });
+  await drawMap();
+});
+$("go-measure").addEventListener("click", async () => {
+  document.getElementById("photos").scrollIntoView({ block: "start" });
+  const frames = await measureScroll();
+  await saveReport({ phase: "scroll-manual", frames, thumbs: thumbShas.length });
+});
+$("open-sample").addEventListener("click", async () => {
+  say("This sample stays on one page. Photos are next, then the map.");
+  document.getElementById("photos").scrollIntoView({ block: "start" });
+  await drawMap();
+});
 
 if (!window.Reclamation && !(window.chrome && window.chrome.webview)) {
   say("Open this screen in the Reclamation shell to reach the core. Contrast and tap targets can still be measured here.");
@@ -362,3 +378,6 @@ async function refreshEmpty() {
   if (projects && projects.length) $("empty").hidden = true;
 }
 refreshEmpty();
+if (window.Reclamation || (window.chrome && window.chrome.webview)) {
+  drawMap();
+}

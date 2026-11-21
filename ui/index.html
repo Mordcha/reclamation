@@ -8,10 +8,16 @@
 </head>
 <body>
   <header class="appbar">
-    <button class="quiet icon" type="button" id="menu" aria-label="Menu">☰</button>
+    <button class="quiet" type="button" id="menu">Menu</button>
     <h1>Home</h1>
-    <button class="accent icon" type="button" id="add" aria-label="Add">+</button>
+    <button class="accent" type="button" id="add">Add</button>
   </header>
+  <nav class="sections" aria-label="Sections">
+    <button type="button" id="go-home">Home</button>
+    <button type="button" id="go-photos">Photos</button>
+    <button type="button" id="go-map">Map</button>
+    <button type="button" id="go-measure">Measure scroll</button>
+  </nav>
   <main>
     <section class="card" id="empty">
       <p class="empty-title">Add your first project</p>
@@ -46,10 +52,13 @@
           Due soon
         </p>
         <p class="secondary" data-contrast="main">Updated: Last updated date</p>
+        <div class="actions">
+          <button class="quiet" type="button" id="open-sample">Open this sample</button>
+        </div>
       </article>
     </section>
 
-    <section>
+    <section id="photos">
       <h2>Photo timeline</h2>
       <p class="secondary" id="timeline-count">No thumbnails yet.</p>
       <div id="timeline" aria-label="Photo timeline">
@@ -57,14 +66,14 @@
       </div>
     </section>
 
-    <section>
+    <section id="map-view">
       <h2>Map</h2>
-      <p class="secondary">USGS topo, saved on this device. No network.</p>
+      <p class="secondary" id="map-offline">Map works offline — loaded from this computer.</p>
       <canvas id="map" width="800" height="560"></canvas>
     </section>
 
     <section class="actions">
-      <button class="accent" type="button" id="take-photo">Take photo</button>
+      <button class="accent" type="button" id="take-photo">Take photo (phone only)</button>
       <button class="quiet" type="button" id="load-thumbs">Load 500 thumbnails</button>
       <button class="quiet" type="button" id="measure">Measure scroll</button>
       <button class="quiet" type="button" id="show-map">Show map pin</button>
