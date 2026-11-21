@@ -8,11 +8,14 @@ fn main() {
 
     let manifest = std::path::Path::new("app.manifest");
     println!("cargo:rerun-if-changed=app.manifest");
-    if let Ok(path) = manifest.canonicalize() {
-        // Embed PerMonitorV2 so the process is DPI-aware before any window exists.
-        println!("cargo:rustc-link-arg=/MANIFEST:EMBED");
-        println!("cargo:rustc-link-arg=/MANIFESTUAC:NO");
-        let arg = format!("/MANIFESTINPUT:{}", path.display());
-        println!("cargo:rustc-link-arg={arg}");
+    // MSVC accepts these flags. MinGW does not; that build still calls
+    // SetProcessDpiAwarenessContext when the window opens.
+    if target.contains("msvc") {
+        if let Ok(path) = manifest.canonicalize() {
+            println!("cargo:rustc-link-arg=/MANIFEST:EMBED");
+            println!("cargo:rustc-link-arg=/MANIFESTUAC:NO");
+            let arg = format!("/MANIFESTINPUT:{}", path.display());
+            println!("cargo:rustc-link-arg={arg}");
+        }
     }
 }

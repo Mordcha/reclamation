@@ -850,10 +850,16 @@
 
   parseHash();
   const fixture = window.__reclamationFixture;
+  if (fixture && fixture.screen) model = fixture.screen;
   if (fixture && fixture.toast) toast = fixture.toast;
   if (fixture && fixture.state === 'loading') {
-    model = fixture.screen || model;
     loadState = 'loading';
+    render();
+  } else if (fixture && fixture.state === 'error') {
+    loadState = 'error';
+    render();
+  } else if (fixture) {
+    loadState = 'ready';
     render();
   } else {
     render();
