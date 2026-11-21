@@ -16,6 +16,29 @@ The attached redesign brief stops at section 7 and recommends keeping Tauri. Thi
 | 6 | Two devices converge through a local WebDAV server | **Pass** | **24 / 24** random trials, including conflicting edits and skewed clocks. **117** uploads, **0** deletes. About **90 s** for the whole property test. |
 | 7 | Sun test: main text ≥ 7:1, tap targets ≥ 48 px | **Pass** | Emulator measured minimum contrast **8.26:1** and minimum tap size **48 px**. |
 
+## Windows hand-test round 2
+
+The owner ran the first `reclamation.exe` on a Windows 11 PC. The window came up about 115 by 230 pixels in the top-left corner, a console window stayed open behind it, and the clipped page was hard to click through. Wi-Fi off did not change the map, which is expected because the tiles are already on the computer.
+
+What changed:
+
+- The window opens at **1280×800** when the screen is 96 DPI, scaled up on a sharper screen, shrunk if that would be bigger than the work area, and centered. It stays resizable, with a minimum of 640×480 at 96 DPI.
+- The program manifest says **PerMonitorV2**, and startup also calls `SetProcessDpiAwarenessContext`. On a size or DPI change the WebView2 control is set to the full client rectangle.
+- The release exe is a **GUI** program. There is no black console. Startup notes go to `data/shell.log` next to the exe.
+- The test screen has **Home**, **Photos**, **Map**, and **Measure scroll** buttons. **Menu** and **See all** say, in plain words, that those screens are not in this test. **Take photo (phone only)** says the camera is the phone’s job. **Open this sample** scrolls to the photos and the map.
+- The map says **“Map works offline — loaded from this computer.”**
+
+Proof from this Linux machine (Wine 9, no WebView2 runtime, so the page itself stays blank):
+
+- `file` reports `PE32+ executable (GUI)`, not a console program.
+- The embedded manifest contains `PerMonitorV2`.
+- Wine’s window list showed one app window, `Reclamation`, at **1280×800+160+50** on a 1600×900 desktop. No `cmd` window.
+- `data/shell.log` recorded `dpi=96 outer=1280x800 at 160,50 client=1272x766`.
+
+The screenshot is `evidence/windows-frame-wine.png`. The black middle is the empty frame. Wine cannot draw WebView2, so the buttons and the map still have to be confirmed on the Windows PC.
+
+Replace the whole `dist/reclamation-windows` folder. The exe copies `ui/` into `data/` on each launch, so the new map line and buttons show up even if an older `data` folder is still there.
+
 ## Where the builds are
 
 Copy these. They are sideload builds, signed only so Android will install them. The signing key was generated locally (`spike-sideload`). It is not a Play Store certificate and it was not bought.
@@ -31,12 +54,12 @@ Windows 11 already has the WebView2 runtime. If the window stays blank on an old
 
 This machine is Linux. It ran the Android emulator. It cannot launch a Windows GUI, and it cannot boot an arm64 Android image.
 
-On the Windows PC:
+On the Windows PC (use the round 2 build, not the first exe):
 
-1. Copy the `dist/reclamation-windows` folder onto the PC and double-click `reclamation.exe`.
-2. Turn off the network. The map pin should still be there. The app does not call the network for tiles.
-3. Add a project, close the app, open it again. The project should still be there.
-4. There is no camera button on Windows. The camera check is the phone.
+1. Replace the `dist/reclamation-windows` folder and double-click `reclamation.exe`. The window should open large and centered, with no console behind it.
+2. Click **Home**, **Photos**, **Map**, and **Measure scroll**. **Menu** and **See all** should say they are not in this test. **Take photo (phone only)** should say the camera is for the phone.
+3. Turn off the network. The map should still show, with the line “Map works offline — loaded from this computer.”
+4. Click **Add**, close the app, open it again. The project should still be there. If something fails, `data/shell.log` next to the exe has the startup note.
 
 On the phone (this is the arm64 run this spike could not do):
 
