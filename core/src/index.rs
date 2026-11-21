@@ -178,6 +178,29 @@ impl Index {
         Ok(out)
     }
 
+    /// Latest wall-clock time among events for these records. Used for "Updated".
+    pub fn max_wall_ms(&self, eids: &[String]) -> Result<u64> {
+        if eids.is_empty() {
+            return Ok(0);
+        }
+        let mut max_ms = 0i64;
+        for chunk in eids.chunks(100) {
+            let marks = std::iter::repeat("?")
+                .take(chunk.len())
+                .collect::<Vec<_>>()
+                .join(",");
+            let sql = format!("SELECT MAX(wall_ms) FROM events WHERE eid IN ({marks})");
+            let mut stmt = self.conn.prepare(&sql)?;
+            let values: Vec<&dyn rusqlite::ToSql> =
+                chunk.iter().map(|s| s as &dyn rusqlite::ToSql).collect();
+            let value: Option<i64> = stmt.query_row(values.as_slice(), |row| row.get(0))?;
+            if let Some(v) = value {
+                max_ms = max_ms.max(v);
+            }
+        }
+        Ok(max_ms.max(0) as u64)
+    }
+
     /// HLC text order in SQLite must match the Rust order. Used by tests.
     #[cfg(test)]
     pub fn hlc_sort_matches(&self, keys: &[String]) -> Result<bool> {

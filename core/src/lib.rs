@@ -1,9 +1,7 @@
-//! Small core for the Reclamation spike.
-//!
-//! The change log on disk is the record of truth. SQLite is an index rebuilt
-//! from that log. Photos are JPEG files named by their SHA-256. Sync copies
-//! each device's own new files to a WebDAV folder and merges by
-//! last-writer-wins on a hybrid logical timestamp.
+//! Reclamation core. The change log on disk is the record of truth.
+//! SQLite is an index rebuilt from that log. Photos are JPEG files named by
+//! their SHA-256. Field conflicts use last-writer-wins on a hybrid clock.
+//! The sync engine is kept for a later phase and is not wired to the network.
 
 mod contrast;
 mod error;
@@ -12,6 +10,7 @@ mod index;
 mod logstore;
 mod maptiles;
 mod photos;
+mod view;
 mod webdav;
 
 pub mod core;
@@ -23,4 +22,5 @@ pub use hlc::{Clock, HlcStamp, ManualClock, SystemClock, MAX_SKEW_MS};
 pub use logstore::Event;
 pub use maptiles::{latlon_to_tile, latlon_to_world_px, write_mbtiles, MapTiles};
 pub use photos::{solid_jpeg, PhotoStore};
+pub use view::civil_to_unix_ms;
 pub use webdav::WebDav;

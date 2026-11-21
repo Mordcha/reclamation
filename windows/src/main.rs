@@ -28,6 +28,11 @@ mod shell {
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
     use reclamation_core::{Core, OpenOptions as CoreOpen, SystemClock, MAX_SKEW_MS};
+    use serde_json::{json, Value};
+    use windows::Win32::UI::Controls::Dialogs::{
+        GetOpenFileNameW, OPENFILENAMEW, OFN_FILEMUSTEXIST, OFN_PATHMUSTEXIST,
+    };
+    use windows::Win32::UI::Shell::ShellExecuteW;
     use webview2_com::{
         CoTaskMemPWSTR, CreateCoreWebView2ControllerCompletedHandler,
         CreateCoreWebView2EnvironmentCompletedHandler, Microsoft::Web::WebView2::Win32::*,
@@ -51,9 +56,11 @@ mod shell {
     };
 
     struct Host {
+        hwnd: HWND,
         controller: ICoreWebView2Controller,
         webview: ICoreWebView2,
         core: Core,
+        pending_photo: Option<Vec<u8>>,
     }
 
     fn log_path() -> &'static Mutex<Option<PathBuf>> {
@@ -137,9 +144,11 @@ mod shell {
 
         let (controller, webview) = create_webview(hwnd, &data)?;
         let host = Box::into_raw(Box::new(Host {
+            hwnd,
             controller,
             webview,
             core,
+            pending_photo: None,
         }));
         unsafe {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, host as isize);
@@ -154,12 +163,7 @@ mod shell {
     fn prepare_data(exe_dir: &Path) -> std::io::Result<PathBuf> {
         let data = exe_dir.join("data");
         std::fs::create_dir_all(data.join("photos"))?;
-        for name in ["index.html", "app.css", "app.js"] {
-            let src = exe_dir.join("ui").join(name);
-            if src.is_file() {
-                std::fs::copy(&src, data.join(name))?;
-            }
-        }
+        copy_tree(&exe_dir.join("ui"), &data)?;
         let map_src = exe_dir.join("map.mbtiles");
         let map_dst = data.join("map.mbtiles");
         if map_src.is_file() && !map_dst.is_file() {
@@ -168,9 +172,142 @@ mod shell {
         Ok(data)
     }
 
+    fn copy_tree(src: &Path, dst: &Path) -> std::io::Result<()> {
+        if !src.is_dir() {
+            return Ok(());
+        }
+        std::fs::create_dir_all(dst)?;
+        for entry in std::fs::read_dir(src)? {
+            let entry = entry?;
+            let to = dst.join(entry.file_name());
+            if entry.file_type()?.is_dir() {
+                copy_tree(&entry.path(), &to)?;
+            } else {
+                std::fs::copy(entry.path(), to)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn handle_ui_message(host: &mut Host, text: &str) -> String {
+        let parsed = serde_json::from_str::<Value>(text).ok();
+        let method = parsed
+            .as_ref()
+            .and_then(|v| v.get("method"))
+            .and_then(|m| m.as_str())
+            .unwrap_or("");
+        match method {
+            "pick_photo" => pick_photo(host, parsed.as_ref().unwrap()),
+            "save_pending_photo" => save_pending_photo(host, parsed.as_ref().unwrap()),
+            "open_directions" => open_directions(host.hwnd, parsed.as_ref().unwrap()),
+            _ => host.core.handle_json(text),
+        }
+    }
+
+    fn reply_ok(id: &Value, result: Value) -> String {
+        json!({"id": id, "ok": true, "result": result}).to_string()
+    }
+
+    fn reply_err(id: &Value, message: &str) -> String {
+        json!({"id": id, "ok": false, "error": message}).to_string()
+    }
+
+    fn pick_photo(host: &mut Host, parsed: &Value) -> String {
+        let id = parsed.get("id").cloned().unwrap_or(Value::Null);
+        match choose_jpeg(host.hwnd) {
+            Ok(Some(bytes)) => {
+                let len = bytes.len();
+                host.pending_photo = Some(bytes);
+                reply_ok(&id, json!({"picked": true, "bytes": len}))
+            }
+            Ok(None) => reply_ok(&id, json!({"picked": false})),
+            Err(err) => reply_err(&id, &err.to_string()),
+        }
+    }
+
+    fn save_pending_photo(host: &mut Host, parsed: &Value) -> String {
+        let id = parsed.get("id").cloned().unwrap_or(Value::Null);
+        let Some(bytes) = host.pending_photo.take() else {
+            return reply_err(&id, "Choose a photo first.");
+        };
+        let eid = parsed
+            .pointer("/params/project_eid")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let tz = parsed
+            .pointer("/params/tz_offset_min")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0) as i32;
+        match host.core.save_photo_tz(eid, &bytes, None, None, tz) {
+            Ok(saved) => reply_ok(
+                &id,
+                json!({"eid": saved.eid, "sha256": saved.sha256, "bytes": saved.bytes}),
+            ),
+            Err(err) => {
+                host.pending_photo = Some(bytes);
+                reply_err(&id, &err.to_string())
+            }
+        }
+    }
+
+    fn open_directions(hwnd: HWND, parsed: &Value) -> String {
+        let id = parsed.get("id").cloned().unwrap_or(Value::Null);
+        let lat = parsed.pointer("/params/lat").and_then(|v| v.as_f64());
+        let lon = parsed.pointer("/params/lon").and_then(|v| v.as_f64());
+        let (Some(lat), Some(lon)) = (lat, lon) else {
+            return reply_err(&id, "Set a location first.");
+        };
+        if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
+            return reply_err(&id, "That location is not on the map.");
+        }
+        let url = format!("https://www.openstreetmap.org/directions?to={lat},{lon}");
+        let wide: Vec<u16> = url.encode_utf16().chain(std::iter::once(0)).collect();
+        unsafe {
+            ShellExecuteW(
+                Some(hwnd),
+                windows::core::w!("open"),
+                windows::core::PCWSTR(wide.as_ptr()),
+                None,
+                None,
+                SW_SHOWNORMAL,
+            );
+        }
+        reply_ok(&id, json!({"opened": true}))
+    }
+
+    fn choose_jpeg(hwnd: HWND) -> std::io::Result<Option<Vec<u8>>> {
+        let mut file = vec![0u16; 32768];
+        let filter: Vec<u16> = "JPEG photos\0*.jpg;*.jpeg\0\0"
+            .encode_utf16()
+            .collect();
+        let title: Vec<u16> = "Choose a photo\0".encode_utf16().collect();
+        let mut ofn: OPENFILENAMEW = unsafe { std::mem::zeroed() };
+        ofn.lStructSize = std::mem::size_of::<OPENFILENAMEW>() as u32;
+        ofn.hwndOwner = hwnd;
+        ofn.lpstrFilter = windows::core::PCWSTR(filter.as_ptr());
+        ofn.lpstrFile = windows::core::PWSTR(file.as_mut_ptr());
+        ofn.nMaxFile = file.len() as u32;
+        ofn.lpstrTitle = windows::core::PCWSTR(title.as_ptr());
+        ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
+        let chosen = unsafe { GetOpenFileNameW(&mut ofn) };
+        if chosen != windows::Win32::Foundation::TRUE {
+            return Ok(None);
+        }
+        let end = file.iter().position(|c| *c == 0).unwrap_or(file.len());
+        let path = String::from_utf16_lossy(&file[..end]);
+        let bytes = std::fs::read(path)?;
+        if bytes.len() > 40_000_000 {
+            return Err(std::io::Error::other("That photo is too large."));
+        }
+        if bytes.len() < 3 || bytes[0] != 0xFF || bytes[1] != 0xD8 {
+            return Err(std::io::Error::other("Choose a JPEG photo."));
+        }
+        Ok(Some(bytes))
+    }
+
     fn create_window() -> Result<HWND> {
         unsafe {
-            let class = w!("ReclamationSpike");
+            let class = w!("ReclamationWindow");
             let window_class = WNDCLASSW {
                 lpfnWndProc: Some(window_proc),
                 lpszClassName: class,
@@ -287,7 +424,7 @@ mod shell {
 
         let webview: ICoreWebView2 = unsafe { controller.CoreWebView2() }?;
         let folder = CoTaskMemPWSTR::from(data.to_string_lossy().as_ref());
-        let host_name = CoTaskMemPWSTR::from("spike.local");
+        let host_name = CoTaskMemPWSTR::from("reclamation.local");
         unsafe {
             let webview3: ICoreWebView2_3 = Interface::cast(&webview)?;
             webview3.SetVirtualHostNameToFolderMapping(
@@ -302,7 +439,7 @@ mod shell {
                         let mut uri = PWSTR::null();
                         if args.Uri(std::ptr::addr_of_mut!(uri)).is_ok() {
                             let text = CoTaskMemPWSTR::from(uri).to_string();
-                            if !(text.starts_with("https://spike.local")
+                            if !(text.starts_with("https://reclamation.local")
                                 || text.starts_with("about:"))
                             {
                                 let _ = args.SetCancel(true);
@@ -314,7 +451,7 @@ mod shell {
                 &mut token,
             )?;
             fit_controller(hwnd, &controller);
-            let url = CoTaskMemPWSTR::from("https://spike.local/index.html");
+            let url = CoTaskMemPWSTR::from("https://reclamation.local/index.html");
             webview.Navigate(*url.as_ref().as_pcwstr())?;
         }
         Ok((controller, webview))
@@ -332,7 +469,7 @@ mod shell {
                         .is_ok()
                     {
                         let text = CoTaskMemPWSTR::from(message).to_string();
-                        let reply = (*host).core.handle_json(&text);
+                        let reply = handle_ui_message(&mut *host, &text);
                         let wide = CoTaskMemPWSTR::from(reply.as_str());
                         let _ = (*host)
                             .webview

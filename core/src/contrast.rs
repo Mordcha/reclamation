@@ -48,12 +48,9 @@ pub struct Tone {
     pub min_ratio: f64,
 }
 
-/// Paper palette from the redesign brief, darkened where the brief's starting
-/// accent, "due soon", and "overdue" tones were under 7:1.
-///
-/// Brief starting points that fail 7:1 on white: accent `#155E9C` (6.75),
-/// due `#8A5A00` (5.93), overdue `#A3341F` (6.84). The test screen uses the
-/// darker tones below so every text pair on the screen clears 7:1.
+/// Locked Paper tokens from LOOK.md. These are the colors on screen.
+/// The brief's starting accent, due-soon, and overdue values are darker here
+/// because Face locked passing pairs. Do not substitute another palette.
 pub fn test_screen_tones() -> &'static [Tone] {
     &[
         Tone {
@@ -69,57 +66,75 @@ pub fn test_screen_tones() -> &'static [Tone] {
             min_ratio: 7.0,
         },
         Tone {
+            name: "main on sidebar",
+            fg: "#191919",
+            bg: "#F3F2EF",
+            min_ratio: 7.0,
+        },
+        Tone {
+            name: "main on strip",
+            fg: "#191919",
+            bg: "#EDECE8",
+            min_ratio: 7.0,
+        },
+        Tone {
             name: "secondary on page",
-            fg: "#4B4A47",
+            fg: "#45443F",
             bg: "#FFFFFF",
             min_ratio: 7.0,
         },
         Tone {
             name: "secondary on card",
-            fg: "#4B4A47",
+            fg: "#45443F",
             bg: "#F7F7F5",
+            min_ratio: 7.0,
+        },
+        Tone {
+            name: "secondary on sidebar",
+            fg: "#45443F",
+            bg: "#F3F2EF",
             min_ratio: 7.0,
         },
         Tone {
             name: "white on accent",
             fg: "#FFFFFF",
-            bg: "#0F4C81",
+            bg: "#124E83",
             min_ratio: 7.0,
         },
         Tone {
             name: "accent on page",
-            fg: "#0F4C81",
+            fg: "#124E83",
             bg: "#FFFFFF",
             min_ratio: 7.0,
         },
         Tone {
             name: "accent on card",
-            fg: "#0F4C81",
+            fg: "#124E83",
             bg: "#F7F7F5",
-            min_ratio: 7.0,
-        },
-        Tone {
-            name: "due on page",
-            fg: "#6B3E00",
-            bg: "#FFFFFF",
             min_ratio: 7.0,
         },
         Tone {
             name: "due on card",
-            fg: "#6B3E00",
+            fg: "#6B4600",
             bg: "#F7F7F5",
-            min_ratio: 7.0,
-        },
-        Tone {
-            name: "overdue on page",
-            fg: "#7A2E22",
-            bg: "#FFFFFF",
             min_ratio: 7.0,
         },
         Tone {
             name: "overdue on card",
-            fg: "#7A2E22",
+            fg: "#8E2A17",
             bg: "#F7F7F5",
+            min_ratio: 7.0,
+        },
+        Tone {
+            name: "done on card",
+            fg: "#1D5C33",
+            bg: "#F7F7F5",
+            min_ratio: 7.0,
+        },
+        Tone {
+            name: "done on sidebar",
+            fg: "#1D5C33",
+            bg: "#F3F2EF",
             min_ratio: 7.0,
         },
     ]

@@ -1,15 +1,14 @@
 # Reclamation
 
-Windows-first notes for one land-reclamation project. The branch `spike/custom-core-r1` is a throwaway spike, not the product.
+Windows laptop app for one person's land projects. Phase 1 reads and writes real projects on this computer. The look is Face v1 (Roomy tiles, Paper).
 
-The spike puts all logic in a small Rust core. The record of truth is an append-only change log. SQLite is an index rebuilt from that log. Photos are JPEGs named by their SHA-256. Sync adds each device's own files to a WebDAV folder. Screens are plain HTML drawn by WebView2 on Windows and the system WebView on Android.
+The change log on disk is the record of truth. SQLite is an index rebuilt from that log when the app opens, and it is never synced. Photos are JPEGs named by their SHA-256. Screens are the locked HTML and CSS, drawn by WebView2.
 
-Results, commands, and pass/fail numbers are in [SPIKE-RESULTS.md](SPIKE-RESULTS.md).
+Sync to the storage box is not set up in this phase. The sync engine remains in the core for later.
 
 ```bash
 cargo test -p reclamation-core
-bash tools/build-windows.sh
-bash tools/build-android.sh
+bash tools/build-windows-p1.sh
 ```
 
-Sideload builds, when produced, land in `dist/`. They are not store-signed.
+`dist/reclamation-windows-p1/` is the folder to copy onto a PC. Unzip it and double-click `reclamation.exe`. Windows 11 already includes the WebView2 runtime. The build is not store-signed.

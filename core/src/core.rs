@@ -16,7 +16,7 @@ use crate::maptiles::MapTiles;
 use crate::photos::{self, marked_jpeg, PhotoStore};
 use crate::webdav::WebDav;
 
-pub const VERSION: &str = "spike-r2";
+pub const VERSION: &str = "phase-1";
 
 pub struct OpenOptions {
     pub dir: PathBuf,
@@ -192,19 +192,78 @@ impl Core {
         caption: Option<String>,
         taken_ms: Option<u64>,
     ) -> Result<StoredPhotoRef> {
+        self.save_photo_tz(project_eid, jpeg, caption, taken_ms, 0)
+    }
+
+    /// `tz_offset_min` is minutes east of UTC. The camera's clock is read in
+    /// that zone so the date on screen matches the day the photo was taken.
+    pub fn save_photo_tz(
+        &mut self,
+        project_eid: &str,
+        jpeg: &[u8],
+        caption: Option<String>,
+        taken_ms: Option<u64>,
+        tz_offset_min: i32,
+    ) -> Result<StoredPhotoRef> {
         validate_eid(project_eid)?;
+        let meta = photos::jpeg_meta(jpeg);
         let stored = self.photos.save_jpeg(jpeg)?;
         let eid = self.alloc_eid();
-        let taken = taken_ms.unwrap_or_else(|| self.clock.now_ms());
+        let taken = taken_ms
+            .or_else(|| {
+                meta.taken.map(|(y, m, d, hh, mm, ss)| {
+                    crate::view::civil_to_unix_ms(y, m, d, hh, mm, ss, tz_offset_min)
+                })
+            })
+            .unwrap_or_else(|| self.clock.now_ms());
         self.set_field("photo", &eid, "project_id", json!(project_eid))?;
         self.set_field("photo", &eid, "sha256", json!(stored.sha256))?;
         self.set_field("photo", &eid, "caption", json!(caption.unwrap_or_default()))?;
         self.set_field("photo", &eid, "taken_ms", json!(taken))?;
+        if let Some(phase) = self.field_str("project", project_eid, "phase") {
+            if !phase.is_empty() {
+                self.set_field("photo", &eid, "phase", json!(phase))?;
+            }
+        }
+        if let (Some(lat), Some(lon)) = (meta.lat, meta.lon) {
+            self.set_field("photo", &eid, "lat", json!(lat))?;
+            self.set_field("photo", &eid, "lon", json!(lon))?;
+            if self.field_str("project", project_eid, "lat").is_none() {
+                self.set_field("project", project_eid, "lat", json!(lat))?;
+                self.set_field("project", project_eid, "lon", json!(lon))?;
+            }
+        }
+        if self
+            .field_str("project", project_eid, "hero_sha256")
+            .is_none()
+        {
+            self.set_field("project", project_eid, "hero_sha256", json!(stored.sha256))?;
+        }
         Ok(StoredPhotoRef {
             eid,
             sha256: stored.sha256,
             bytes: stored.bytes,
         })
+    }
+
+    fn field_str(&self, entity: &str, eid: &str, field: &str) -> Option<String> {
+        let rows = self.index.current_fields().ok()?;
+        for row in rows {
+            if row.entity == entity && row.eid == eid && row.field == field {
+                return match row.value {
+                    Value::String(text) if !text.is_empty() => Some(text),
+                    Value::Number(n) => Some(n.to_string()),
+                    _ => None,
+                };
+            }
+        }
+        None
+    }
+
+    pub fn screen(&self, now_ms: u64, tz_offset_min: i32) -> Result<Value> {
+        let fields = self.index.current_fields()?;
+        let bytes = self.photos.stored_bytes()?;
+        crate::view::build_screen(&fields, &self.index, now_ms, tz_offset_min, VERSION, bytes)
     }
 
     /// Timeline fixture. Log lines are flushed once so five hundred photos do
@@ -535,9 +594,29 @@ impl Core {
                     .and_then(|v| v.as_str())
                     .map(|s| s.to_string());
                 let taken_ms = params.get("taken_ms").and_then(|v| v.as_u64());
-                let saved =
-                    self.save_photo(req_str(params, "project_eid")?, &jpeg, caption, taken_ms)?;
+                let tz = params
+                    .get("tz_offset_min")
+                    .and_then(|v| v.as_i64())
+                    .unwrap_or(0);
+                let saved = self.save_photo_tz(
+                    req_str(params, "project_eid")?,
+                    &jpeg,
+                    caption,
+                    taken_ms,
+                    tz as i32,
+                )?;
                 Ok(json!({"eid": saved.eid, "sha256": saved.sha256, "bytes": saved.bytes}))
+            }
+            "screen" => {
+                let now = params
+                    .get("now_ms")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or_else(|| self.clock.now_ms());
+                let tz = params
+                    .get("tz_offset_min")
+                    .and_then(|v| v.as_i64())
+                    .unwrap_or(0);
+                self.screen(now, tz as i32)
             }
             "tile" => {
                 let z = req_u32(params, "z")?;
@@ -592,6 +671,9 @@ impl Core {
         let mut projects = Vec::new();
         let mut todos = Vec::new();
         let mut photos = Vec::new();
+        let mut notes = Vec::new();
+        let mut approvals = Vec::new();
+        let mut people = Vec::new();
         for ((entity, eid), fields) in grouped {
             if fields.get("_deleted").and_then(|v| v.as_bool()) == Some(true) {
                 continue;
@@ -607,6 +689,9 @@ impl Core {
                 "project" => projects.push(Value::Object(obj)),
                 "todo" => todos.push(Value::Object(obj)),
                 "photo" => photos.push(Value::Object(obj)),
+                "note" => notes.push(Value::Object(obj)),
+                "approval" => approvals.push(Value::Object(obj)),
+                "person" => people.push(Value::Object(obj)),
                 _ => {}
             }
         }
@@ -615,6 +700,9 @@ impl Core {
             "projects": projects,
             "todos": todos,
             "photos": photos,
+            "notes": notes,
+            "approvals": approvals,
+            "people": people,
             "events": self.index.event_count()?,
         }))
     }
@@ -847,7 +935,10 @@ fn validate_eid(eid: &str) -> Result<()> {
 }
 
 fn validate_entity(entity: &str) -> Result<()> {
-    if matches!(entity, "project" | "todo" | "photo") {
+    if matches!(
+        entity,
+        "project" | "todo" | "photo" | "note" | "approval" | "person"
+    ) {
         Ok(())
     } else {
         Err(Error::new(format!("unknown entity '{entity}'")))
@@ -855,66 +946,106 @@ fn validate_entity(entity: &str) -> Result<()> {
 }
 
 fn validate_field(entity: &str, field: &str, value: &Value) -> Result<()> {
-    let allowed = match entity {
-        "project" => matches!(
-            field,
-            "name" | "phase" | "site" | "note" | "lat" | "lon" | "hero_sha256" | "_deleted"
-        ),
-        "todo" => matches!(field, "project_id" | "title" | "done" | "_deleted"),
-        "photo" => matches!(
-            field,
-            "project_id" | "sha256" | "caption" | "taken_ms" | "_deleted"
-        ),
-        _ => false,
-    };
-    if !allowed {
-        return Err(Error::new(format!("unknown field '{entity}.{field}'")));
-    }
+    let kind = field_kind(entity, field)
+        .ok_or_else(|| Error::new(format!("unknown field '{entity}.{field}'")))?;
     if value.is_null() {
         return Ok(());
     }
-    match field {
-        "name" | "site" | "title" => {
+    match kind {
+        FieldKind::Short => {
             require_str(value, 200)?;
         }
-        "phase" => {
+        FieldKind::Phase => {
             require_str(value, 80)?;
         }
-        "note" | "caption" => {
+        FieldKind::Long => {
             require_str(value, 4000)?;
         }
-        "project_id" | "hero_sha256" => {
+        FieldKind::Id => {
             require_str(value, 120)?;
         }
-        "sha256" => {
+        FieldKind::Sha => {
             let text = require_str(value, 64)?;
             if text.len() != 64 || !text.chars().all(|c| c.is_ascii_hexdigit()) {
                 return Err(Error::new("sha256 must be 64 hex characters"));
             }
         }
-        "lat" => {
+        FieldKind::Lat => {
             let n = require_f64(value)?;
             if !(-90.0..=90.0).contains(&n) {
                 return Err(Error::new("lat out of range"));
             }
         }
-        "lon" => {
+        FieldKind::Lon => {
             let n = require_f64(value)?;
             if !(-180.0..=180.0).contains(&n) {
                 return Err(Error::new("lon out of range"));
             }
         }
-        "taken_ms" => {
+        FieldKind::Millis => {
             require_u64(value)?;
         }
-        "done" | "_deleted" => {
+        FieldKind::Flag => {
             if !value.is_boolean() {
                 return Err(Error::new(format!("{field} must be true or false")));
             }
         }
-        _ => {}
     }
     Ok(())
+}
+
+enum FieldKind {
+    Short,
+    Phase,
+    Long,
+    Id,
+    Sha,
+    Lat,
+    Lon,
+    Millis,
+    Flag,
+}
+
+fn field_kind(entity: &str, field: &str) -> Option<FieldKind> {
+    let kind = match (entity, field) {
+        (
+            "project",
+            "name" | "site" | "land_manager" | "bond_holder" | "bond_type" | "bond_amount"
+            | "bond_posted" | "studies_done" | "acres_disturbed" | "acres_planned"
+            | "topsoil_saved" | "acres_in_use" | "acres_reseeded" | "regrading_done"
+            | "seed_applied" | "seasons_done" | "release_requested" | "bond_still_held",
+        ) => FieldKind::Short,
+        ("project", "phase") => FieldKind::Phase,
+        ("project", "note" | "key_dates") => FieldKind::Long,
+        ("project", "hero_sha256") => FieldKind::Sha,
+        ("project", "lat") | ("photo", "lat") => FieldKind::Lat,
+        ("project", "lon") | ("photo", "lon") => FieldKind::Lon,
+        ("project", "created_ms" | "updated_ms") => FieldKind::Millis,
+        ("project", "_deleted")
+        | ("todo", "_deleted")
+        | ("photo", "_deleted")
+        | ("note", "_deleted")
+        | ("approval", "_deleted")
+        | ("person", "_deleted") => FieldKind::Flag,
+        ("todo", "project_id")
+        | ("photo", "project_id")
+        | ("note", "project_id")
+        | ("approval", "project_id")
+        | ("person", "project_id") => FieldKind::Id,
+        ("todo", "title")
+        | ("note", "title")
+        | ("approval", "title" | "issuer" | "needed_by")
+        | ("person", "role" | "name") => FieldKind::Short,
+        ("todo", "done") => FieldKind::Flag,
+        ("todo", "due_ms" | "done_ms") | ("photo", "taken_ms") | ("note", "created_ms") => {
+            FieldKind::Millis
+        }
+        ("photo", "sha256") => FieldKind::Sha,
+        ("photo", "caption") | ("note", "body") => FieldKind::Long,
+        ("photo", "phase") | ("approval", "status") => FieldKind::Phase,
+        _ => return None,
+    };
+    Some(kind)
 }
 
 fn require_str(value: &Value, max: usize) -> Result<&str> {

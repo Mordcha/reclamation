@@ -379,6 +379,7 @@ name = "reclamation-windows"
 version = "0.1.0"
 dependencies = [
  "reclamation-core",
+ "serde_json",
  "webview2-com",
  "windows",
 ]
