@@ -152,3 +152,35 @@ pub extern "system" fn Java_app_reclamation_spike_Core_nativeTile<'local>(
     };
     bytes_or_null(&mut env, bytes)
 }
+
+/// Read a JPEG from disk and store it. Called off the Android UI thread.
+/// Large camera photos are shrunk inside `save_photo`.
+#[no_mangle]
+pub extern "system" fn Java_app_reclamation_spike_Core_nativeSavePhotoFile<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    path: JString<'local>,
+    project_eid: JString<'local>,
+    caption: JString<'local>,
+) -> jstring {
+    let outcome = (|| {
+        let path = jstring_to_rust(&mut env, &path)?;
+        let project_eid = jstring_to_rust(&mut env, &project_eid)?;
+        let caption = jstring_to_rust(&mut env, &caption)?;
+        let bytes = std::fs::read(&path).map_err(|err| err.to_string())?;
+        let mut guard = lock();
+        let core = guard.as_mut().ok_or("core is not open")?;
+        let saved = core
+            .save_photo(&project_eid, &bytes, Some(caption), None)
+            .map_err(|err| err.to_string())?;
+        Ok::<String, String>(format!(
+            r#"{{"ok":true,"eid":"{}","sha256":"{}","bytes":{}}}"#,
+            saved.eid, saved.sha256, saved.bytes
+        ))
+    })();
+    let text = match outcome {
+        Ok(text) => text,
+        Err(err) => json_error(&err),
+    };
+    return_jstring(&mut env, text)
+}

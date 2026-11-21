@@ -16,7 +16,7 @@ use crate::maptiles::MapTiles;
 use crate::photos::{self, marked_jpeg, PhotoStore};
 use crate::webdav::WebDav;
 
-pub const VERSION: &str = "spike-r1";
+pub const VERSION: &str = "spike-r2";
 
 pub struct OpenOptions {
     pub dir: PathBuf,

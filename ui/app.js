@@ -334,6 +334,10 @@ $("check-sun").addEventListener("click", async () => {
   const sun = measureSun();
   await saveReport({ phase: "contrast-manual", sun });
 });
+$("share-log").addEventListener("click", () => {
+  if (window.Reclamation && window.Reclamation.shareLog) window.Reclamation.shareLog();
+  else say("Share log sends a note from the phone.");
+});
 $("take-photo").addEventListener("click", () => {
   if (window.Reclamation && window.Reclamation.takePhoto) window.Reclamation.takePhoto();
   else say("Taking a photo works on the phone, not on this Windows test.");
@@ -372,12 +376,27 @@ if (!window.Reclamation && !(window.chrome && window.chrome.webview)) {
   say("Open this screen in the Reclamation shell to reach the core. Contrast and tap targets can still be measured here.");
 }
 
+function showSavedPhoto(sha) {
+  if (!sha) return;
+  thumbShas.push(sha);
+  for (const node of thumbNodes.values()) node.remove();
+  thumbNodes.clear();
+  $("timeline-count").textContent = "1 new photo";
+  const photos = document.getElementById("photos");
+  if (photos) photos.scrollIntoView({ block: "start" });
+  renderTimeline();
+  say("Photo saved.");
+}
+window.showStatus = say;
+window.showSavedPhoto = showSavedPhoto;
+
 async function refreshEmpty() {
   const snap = await coreCall("snapshot");
   const projects = snap.ok && snap.result && snap.result.projects;
   if (projects && projects.length) $("empty").hidden = true;
 }
-refreshEmpty();
-if (window.Reclamation || (window.chrome && window.chrome.webview)) {
+
+window.onCoreReady = function () {
+  refreshEmpty();
   drawMap();
-}
+};

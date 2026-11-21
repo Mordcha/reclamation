@@ -16,4 +16,7 @@ public final class Core {
     public static native byte[] nativeThumb(String sha, int which);
 
     public static native byte[] nativeTile(int z, int x, int y);
+
+    /** Read a JPEG from disk, shrink it if needed, and store it by hash. */
+    public static native String nativeSavePhotoFile(String path, String projectEid, String caption);
 }

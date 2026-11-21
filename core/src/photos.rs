@@ -3,6 +3,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use image::codecs::jpeg::JpegEncoder;
+use image::imageops::FilterType;
 use image::{ExtendedColorType, ImageEncoder, RgbImage};
 use sha2::{Digest, Sha256};
 
@@ -44,29 +45,56 @@ impl PhotoStore {
 
     /// Store a JPEG under its SHA-256. The same bytes always land on the same
     /// name, so two devices never overwrite each other's photos.
+    ///
+    /// Phone cameras hand us 12 megapixel files. Those are shrunk so the long
+    /// edge is at most 2560 pixels before they are stored. The hash is of the
+    /// bytes we keep. Smaller files are stored unchanged.
     pub fn save_jpeg(&self, bytes: &[u8]) -> Result<StoredPhoto> {
+        self.save_jpeg_max_edge(bytes, 2560)
+    }
+
+    pub fn save_jpeg_max_edge(&self, bytes: &[u8], max_edge: u32) -> Result<StoredPhoto> {
         if !looks_like_jpeg(bytes) {
             return Err(Error::new("photo is not a jpeg"));
         }
-        // Decode once so a truncated or disguised file is rejected, and so we
-        // can write a small thumbnail for the timeline.
         let decoded = image::load_from_memory(bytes)?;
-        let sha256 = sha256_hex(bytes);
-        let path = self.path_for(&sha256);
-        if !path.exists() {
-            write_atomic(&path, bytes)?;
-        }
-        let thumb_path = self.thumb_path_for(&sha256);
-        if !thumb_path.exists() {
-            let thumb = decoded.thumbnail(320, 320);
-            let rgb = thumb.to_rgb8();
-            let encoded = encode_jpeg(&rgb, 70)?;
-            write_atomic(&thumb_path, &encoded)?;
-        }
+        let long_edge = decoded.width().max(decoded.height());
+        let stored = if max_edge > 0 && long_edge > max_edge {
+            let scaled = decoded.resize(max_edge, max_edge, FilterType::Triangle);
+            let encoded = encode_jpeg(&scaled.to_rgb8(), 80)?;
+            let sha256 = sha256_hex(&encoded);
+            self.write_original_and_thumb(&sha256, &encoded, &scaled)?;
+            return Ok(StoredPhoto {
+                sha256,
+                bytes: encoded.len(),
+            });
+        } else {
+            bytes.to_vec()
+        };
+        let sha256 = sha256_hex(&stored);
+        self.write_original_and_thumb(&sha256, &stored, &decoded)?;
         Ok(StoredPhoto {
             sha256,
-            bytes: bytes.len(),
+            bytes: stored.len(),
         })
+    }
+
+    fn write_original_and_thumb(
+        &self,
+        sha256: &str,
+        original: &[u8],
+        image: &image::DynamicImage,
+    ) -> Result<()> {
+        let path = self.path_for(sha256);
+        if !path.exists() {
+            write_atomic(&path, original)?;
+        }
+        let thumb_path = self.thumb_path_for(sha256);
+        if !thumb_path.exists() {
+            let thumb = image.thumbnail(320, 320).to_rgb8();
+            write_atomic(&thumb_path, &encode_jpeg(&thumb, 70)?)?;
+        }
+        Ok(())
     }
 
     pub fn read(&self, sha256: &str) -> Result<Vec<u8>> {
@@ -171,6 +199,21 @@ mod tests {
         // Original plus thumbnail.
         assert_eq!(jpg_count, 2);
         assert!(store.thumb_path_for(&first.sha256).is_file());
+    }
+
+    #[test]
+    fn large_photo_is_shrunk_before_it_is_stored() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = PhotoStore::open(dir.path()).unwrap();
+        let jpeg = solid_jpeg(3000, 1200, [40, 90, 60]).unwrap();
+        let stored = store.save_jpeg(&jpeg).unwrap();
+        let kept = store.read(&stored.sha256).unwrap();
+        let decoded = image::load_from_memory(&kept).unwrap();
+        assert!(decoded.width().max(decoded.height()) <= 2560);
+        assert!(decoded.width() >= 2000, "width {}", decoded.width());
+        assert!(store.thumb_path_for(&stored.sha256).is_file());
+        let thumb = image::load_from_memory(&store.read_thumb(&stored.sha256).unwrap()).unwrap();
+        assert!(thumb.width() <= 320 && thumb.height() <= 320);
     }
 
     #[test]
