@@ -65,12 +65,23 @@ impl LogStore {
 
     /// Append one edit as a single line and flush it to disk.
     pub fn append(&mut self, event: &Event) -> Result<()> {
-        let mut line = serde_json::to_vec(event)?;
-        if line.iter().any(|b| *b == b'\n') {
-            return Err(Error::new("event encoded with a newline"));
+        self.append_many(std::slice::from_ref(event))
+    }
+
+    /// Append many edits, then flush once. A crash can drop the batch; it
+    /// cannot tear a finished line into the next one because each line is
+    /// complete before the flush.
+    pub fn append_many(&mut self, events: &[Event]) -> Result<()> {
+        let mut buf = Vec::new();
+        for event in events {
+            let mut line = serde_json::to_vec(event)?;
+            if line.iter().any(|b| *b == b'\n') {
+                return Err(Error::new("event encoded with a newline"));
+            }
+            line.push(b'\n');
+            buf.extend_from_slice(&line);
         }
-        line.push(b'\n');
-        self.file.write_all(&line)?;
+        self.file.write_all(&buf)?;
         self.file.sync_all()?;
         Ok(())
     }

@@ -144,6 +144,24 @@ pub fn write_mbtiles(
 mod tests {
     use super::*;
     use crate::photos::solid_jpeg;
+    use std::path::PathBuf;
+
+    #[test]
+    fn usgs_sample_serves_the_pin_tile_with_no_network() {
+        let path =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../fixtures/usgs-topo-sample.mbtiles");
+        let map = MapTiles::open(&path).expect("usgs sample mbtiles");
+        let (x, y) = latlon_to_tile(39.32, -110.02, 12);
+        assert_eq!((x, y), (796, 1560));
+        let tile = map.get_xyz(12, x, y).unwrap().expect("pin tile");
+        assert!(tile.starts_with(&[0xFF, 0xD8]), "tile is a jpeg");
+        assert!(tile.len() > 8_000, "tile bytes {}", tile.len());
+        assert_eq!(
+            map.metadata("attribution").unwrap().as_deref(),
+            Some("USGS The National Map, public domain")
+        );
+        assert!(map.get_xyz(12, 0, 0).unwrap().is_none());
+    }
 
     #[test]
     fn tms_flip_roundtrip_and_equator_origin() {

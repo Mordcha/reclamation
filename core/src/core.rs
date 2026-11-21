@@ -207,6 +207,92 @@ impl Core {
         })
     }
 
+    /// Timeline fixture. Log lines are flushed once so five hundred photos do
+    /// not mean two thousand disk syncs. This is spike scaffolding.
+    fn seed_timeline(&mut self, params: &Value) -> Result<Value> {
+        let count = req_u32(params, "count")?;
+        if count > 2000 {
+            return Err(Error::new("seed_timeline count is capped at 2000"));
+        }
+        let project = if let Some(eid) = params.get("project_eid").and_then(|v| v.as_str()) {
+            validate_eid(eid)?;
+            eid.to_string()
+        } else {
+            self.create(
+                "project",
+                None,
+                serde_json::Map::from_iter([
+                    ("name".to_string(), json!("Project name")),
+                    ("phase".to_string(), json!("Getting approvals")),
+                    ("site".to_string(), json!("Site 1")),
+                ]),
+            )?
+        };
+        let started = Instant::now();
+        let mut staged = Vec::with_capacity(count as usize * 4);
+        let mut shas = Vec::with_capacity(count as usize);
+        for i in 0..count {
+            let jpeg = marked_jpeg(48, 36, [(i * 17) as u8, (i * 31) as u8, (i * 53) as u8], i)?;
+            let stored = self.photos.save_jpeg(&jpeg)?;
+            let eid = self.alloc_eid();
+            let taken = 1_700_000_000_000 + u64::from(i);
+            self.stage(&mut staged, "photo", &eid, "project_id", json!(project))?;
+            self.stage(
+                &mut staged,
+                "photo",
+                &eid,
+                "sha256",
+                json!(stored.sha256.clone()),
+            )?;
+            self.stage(
+                &mut staged,
+                "photo",
+                &eid,
+                "caption",
+                json!(format!("Frame {i}")),
+            )?;
+            self.stage(&mut staged, "photo", &eid, "taken_ms", json!(taken))?;
+            shas.push(stored.sha256);
+        }
+        self.log.append_many(&staged)?;
+        for event in &staged {
+            self.index.apply(event)?;
+        }
+        Ok(json!({
+            "project_eid": project,
+            "count": shas.len(),
+            "ms": started.elapsed().as_millis() as u64,
+            "shas": shas,
+        }))
+    }
+
+    fn stage(
+        &mut self,
+        out: &mut Vec<Event>,
+        entity: &str,
+        eid: &str,
+        field: &str,
+        value: Value,
+    ) -> Result<()> {
+        validate_entity(entity)?;
+        validate_eid(eid)?;
+        validate_field(entity, field, &value)?;
+        let wall_ms = self.clock.now_ms();
+        let stamp = self.hlc.tick();
+        out.push(Event {
+            v: 1,
+            id: stamp.to_key(),
+            device: self.device_id.clone(),
+            entity: entity.to_string(),
+            eid: eid.to_string(),
+            field: field.to_string(),
+            value,
+            hlc: stamp.to_key(),
+            wall_ms,
+        });
+        Ok(())
+    }
+
     pub fn read_thumb(&self, sha256: &str) -> Result<Vec<u8>> {
         self.photos.read_thumb(sha256)
     }
@@ -481,44 +567,11 @@ impl Core {
                     "downloaded_photos": report.downloaded_photos,
                 }))
             }
-            "seed_timeline" => {
-                let count = req_u32(params, "count")?;
-                if count > 2000 {
-                    return Err(Error::new("seed_timeline count is capped at 2000"));
-                }
-                let project = if let Some(eid) = params.get("project_eid").and_then(|v| v.as_str())
-                {
-                    eid.to_string()
-                } else {
-                    self.create(
-                        "project",
-                        None,
-                        serde_json::Map::from_iter([
-                            ("name".to_string(), json!("Project name")),
-                            ("phase".to_string(), json!("Getting approvals")),
-                            ("site".to_string(), json!("Site 1")),
-                        ]),
-                    )?
-                };
-                let started = Instant::now();
-                let mut shas = Vec::with_capacity(count as usize);
-                for i in 0..count {
-                    let jpeg =
-                        marked_jpeg(48, 36, [(i * 17) as u8, (i * 31) as u8, (i * 53) as u8], i)?;
-                    let saved = self.save_photo(
-                        &project,
-                        &jpeg,
-                        Some(format!("Frame {i}")),
-                        Some(1_700_000_000_000 + u64::from(i)),
-                    )?;
-                    shas.push(saved.sha256);
-                }
-                Ok(json!({
-                    "project_eid": project,
-                    "count": shas.len(),
-                    "ms": started.elapsed().as_millis() as u64,
-                    "shas": shas,
-                }))
+            "seed_timeline" => self.seed_timeline(params),
+            "write_report" => {
+                let path = self.dir.join("spike-report.json");
+                std::fs::write(&path, serde_json::to_vec_pretty(params)?)?;
+                Ok(json!({"path": path.display().to_string()}))
             }
             "list_thumbs" => {
                 let project = req_str(params, "project_eid")?;
