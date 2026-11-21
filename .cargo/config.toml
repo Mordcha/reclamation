@@ -1,0 +1,6 @@
+# Host builds use the system compiler.
+# Android and Windows linkers are selected in tools/build-android.sh and
+# tools/build-windows.sh so this file does not point at a machine-specific NDK path.
+
+[target.x86_64-pc-windows-gnu]
+linker = "x86_64-w64-mingw32-gcc"
