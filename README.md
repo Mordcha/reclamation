@@ -1,11 +1,15 @@
-# Reclamation spike
+# Reclamation
 
-Throwaway spike on `spike/custom-core-r1`. This is not the product.
+Windows-first notes for one land-reclamation project. The branch `spike/custom-core-r1` is a throwaway spike, not the product.
 
-The Rust core in `core/` keeps an append-only plain-text change log, rebuilds a SQLite index from it, stores JPEG photos by SHA-256, and syncs by adding files under a device's own prefix on a WebDAV folder. Screens are plain HTML in `ui/` (added with the shells). Windows uses WebView2. Android uses the system WebView. No Tauri, Capacitor, Electron, or Flutter.
+The spike puts all logic in a small Rust core. The record of truth is an append-only change log. SQLite is an index rebuilt from that log. Photos are JPEGs named by their SHA-256. Sync adds each device's own files to a WebDAV folder. Screens are plain HTML drawn by WebView2 on Windows and the system WebView on Android.
+
+Results, commands, and pass/fail numbers are in [SPIKE-RESULTS.md](SPIKE-RESULTS.md).
 
 ```bash
 cargo test -p reclamation-core
+bash tools/build-windows.sh
+bash tools/build-android.sh
 ```
 
-Numbers, pass/fail, and the sideload builds are in `SPIKE-RESULTS.md` once the spike run finishes.
+Sideload builds, when produced, land in `dist/`. They are not store-signed.

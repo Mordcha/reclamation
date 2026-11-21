@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reclamation spike</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="appbar">
+    <button class="quiet icon" type="button" id="menu" aria-label="Menu">☰</button>
+    <h1>Home</h1>
+    <button class="accent icon" type="button" id="add" aria-label="Add">+</button>
+  </header>
+  <main>
+    <section class="card" id="empty">
+      <p class="empty-title">Add your first project</p>
+      <p class="secondary">Nothing is stored yet. This spike keeps edits in a change log on the device.</p>
+      <div class="actions">
+        <button class="accent" type="button" id="add-first">Add your first project</button>
+      </div>
+    </section>
+
+    <section id="sun" aria-label="Sun test">
+      <div class="row">
+        <h2>Needs you</h2>
+        <button class="linkish" type="button" id="see-all">See all</button>
+      </div>
+      <article class="card">
+        <p class="status overdue" data-contrast="main">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 3 1.5 21h21L12 3zm1 14h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg>
+          Overdue
+        </p>
+        <h3 data-contrast="main">Weed and erosion check</h3>
+        <p class="secondary" data-contrast="main">Project name · Check date</p>
+      </article>
+      <article class="card" style="margin-top:12px">
+        <div class="hero" role="img" aria-label="Site photo"></div>
+        <h3 data-contrast="main">Project name</h3>
+        <p class="secondary" data-contrast="main">Site 1</p>
+        <p data-contrast="main">Getting approvals · Phase 2 of 9</p>
+        <div class="bar" aria-hidden="true"><span></span></div>
+        <p class="secondary" data-contrast="main">Approval needed by</p>
+        <p class="status due" data-contrast="main">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 1 0 .01 0zM11 6h2v6l4 2-.9 1.8L11 13.2V6z"/></svg>
+          Due soon
+        </p>
+        <p class="secondary" data-contrast="main">Updated: Last updated date</p>
+      </article>
+    </section>
+
+    <section>
+      <h2>Photo timeline</h2>
+      <p class="secondary" id="timeline-count">No thumbnails yet.</p>
+      <div id="timeline" aria-label="Photo timeline">
+        <div id="timeline-spacer"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Map</h2>
+      <p class="secondary">USGS topo, saved on this device. No network.</p>
+      <canvas id="map" width="800" height="560"></canvas>
+    </section>
+
+    <section class="actions">
+      <button class="accent" type="button" id="take-photo">Take photo</button>
+      <button class="quiet" type="button" id="load-thumbs">Load 500 thumbnails</button>
+      <button class="quiet" type="button" id="measure">Measure scroll</button>
+      <button class="quiet" type="button" id="show-map">Show map pin</button>
+      <button class="quiet" type="button" id="check-sun">Check contrast</button>
+    </section>
+    <p id="readout" data-contrast="main"></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

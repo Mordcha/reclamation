@@ -168,10 +168,14 @@ public class MainActivity extends Activity {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             Uri uri = request.getUrl();
-            if (uri == null || !"spike.local".equals(uri.getHost())) {
+            if (uri == null || "data".equals(uri.getScheme())) {
+                return null;
+            }
+            if (!"spike.local".equals(uri.getHost())) {
                 Log.w(TAG, "SPIKE_BLOCKED " + uri);
                 return empty("text/plain");
             }
+            Log.i(TAG, "SPIKE_LOCAL " + uri.getPath());
             String path = uri.getPath() == null ? "/" : uri.getPath();
             try {
                 if ("/app.css".equals(path)) return assetResponse("text/css", "app.css");

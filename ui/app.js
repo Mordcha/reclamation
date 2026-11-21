@@ -355,3 +355,10 @@ $("see-all").addEventListener("click", () => say("See all is a tap target. The f
 if (!window.Reclamation && !(window.chrome && window.chrome.webview)) {
   say("Open this screen in the Reclamation shell to reach the core. Contrast and tap targets can still be measured here.");
 }
+
+async function refreshEmpty() {
+  const snap = await coreCall("snapshot");
+  const projects = snap.ok && snap.result && snap.result.projects;
+  if (projects && projects.length) $("empty").hidden = true;
+}
+refreshEmpty();
