@@ -22,6 +22,6 @@ pub use error::{Error, Result};
 pub use hlc::{Clock, HlcStamp, ManualClock, SystemClock, MAX_SKEW_MS};
 pub use logstore::Event;
 pub use maptiles::{latlon_to_tile, latlon_to_world_px, write_mbtiles, MapTiles};
-pub use photos::{solid_jpeg, PhotoStore};
+pub use photos::{jpeg_meta, solid_jpeg, PhotoStore};
 pub use view::civil_to_unix_ms;
 pub use webdav::WebDav;

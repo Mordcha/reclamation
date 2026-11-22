@@ -99,7 +99,7 @@
   let focusSheet = false;
   let loadState = 'loading';
   let model = { projects: [], needs: [], coming: { overdue: [], week: [], later: [] }, photo_cards: [], sync: { kind: 'info', word: 'Not set up yet', detail: 'Sync will be set up later' }, storage: 'Under 1 KB on this device', version: '' };
-  let pendingPhoto = false;
+  let pendingPhoto = null;
   let sheetError = '';
   let notice = null;
   const waiters = new Map();
@@ -137,7 +137,10 @@
       const tile = window.__reclamationTiles[key];
       return Promise.resolve({ ok: true, result: tile || { b64: null } });
     }
-    if (method === 'pick_photo') return Promise.resolve({ ok: true, result: { picked: true } });
+    if (method === 'pick_photo') {
+      return Promise.resolve({ ok: true, result: { picked: true, name: 'meadow.jpg', located: true, src: 'photos/meadow.jpg' } });
+    }
+    if (method === 'clear_photo') return Promise.resolve({ ok: true, result: { cleared: true } });
     if (method === 'save_pending_photo') return Promise.resolve({ ok: true, result: { eid: 'photo-new', sha256: 'abc' } });
     if (method === 'parse_place') return Promise.resolve({ ok: true, result: fixturePlace(params && params.text) });
     if (method === 'set_field' && fixture.screen) {
@@ -408,6 +411,27 @@
   <section class="card"><h2>About</h2><div class="set-row"><b>Reclamation</b><span class="sec">${esc(version)}</span></div></section></main>`;
   }
 
+  function photoSlot() {
+    const hint = '<span class="sec">The location is read from the photo if it has one.</span>';
+    if (!pendingPhoto) {
+      return `<div class="field" data-photo-slot><b>Photo</b><div class="row"><button class="btn" type="button" data-act="pick">${ic('camera')}<span>Take photo</span></button><button class="btn" type="button" data-act="pick">${ic('photo')}<span>Choose photo</span></button></div>
+  ${hint}</div>`;
+    }
+    const found = pendingPhoto.located ? '<span class="sec">Location found in the photo.</span>' : '';
+    const preview = pendingPhoto.src ? `<div class="tile"><span class="photo"><svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Site photo"><image href="${esc(pendingPhoto.src)}" width="400" height="225" preserveAspectRatio="xMidYMid slice"/></svg></span><div class="t-name strip"><b>${esc(pendingPhoto.name || 'Photo')}</b></div></div>` : `<span class="sec">${esc(pendingPhoto.name || 'Photo')}</span>`;
+    return `<div class="field" data-photo-slot><b>Photo</b>${preview}
+  ${found}<div class="row"><button class="btn" type="button" data-act="pick">${ic('photo')}<span>Change photo</span></button><button class="btn quiet" type="button" data-act="clear-photo">${ic('x')}<span>Remove</span></button></div>
+  ${hint}</div>`;
+  }
+
+  function rememberPhoto(result) {
+    const src = result && result.src ? result.src + (String(result.src).indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now() : '';
+    pendingPhoto = { name: (result && result.name) || 'Photo', located: !!(result && result.located), src };
+    const slot = document.querySelector('.sheet [data-photo-slot]');
+    if (slot && sheet === 'new') slot.outerHTML = photoSlot();
+    else render();
+  }
+
   function field(label, name, placeholder, type) {
     return `<label class="field"><b>${label}</b><input type="${type || 'text'}" data-field="${name}" placeholder="${esc(placeholder || '')}"></label>`;
   }
@@ -419,10 +443,8 @@
     let title = 'New project';
     if (sheet === 'new') {
       title = 'New project';
-      const chosen = pendingPhoto ? '<span class="sec">Photo chosen</span>' : '';
       body = `${field('Project name', 'name', 'Type a name')}
-  <div class="field"><b>Photo</b><div class="row"><button class="btn" type="button" data-act="pick">${ic('camera')}<span>Take photo</span></button><button class="btn" type="button" data-act="pick">${ic('photo')}<span>Choose photo</span></button></div>
-  <span class="sec">The location is read from the photo if it has one.</span>${chosen}</div>${err}
+  ${photoSlot()}${err}
   <div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="create">${ic('plus')}<span>Create</span></button></div>`;
     } else if (sheet === 'note') {
       title = 'Add a note';
@@ -620,7 +642,7 @@
     const eid = made.result.eid;
     if (pendingPhoto) {
       await rpc('save_pending_photo', { project_eid: eid, tz_offset_min: tzOff() });
-      pendingPhoto = false;
+      pendingPhoto = null;
     }
     sheet = null;
     pid = eid;
@@ -816,8 +838,7 @@
     const picked = await rpc('pick_photo', {});
     if (!picked.ok || !picked.result || !picked.result.picked) return;
     if (!pid) {
-      pendingPhoto = true;
-      render();
+      rememberPhoto(picked.result);
       return;
     }
     const saved = await rpc('save_pending_photo', { project_eid: pid, tz_offset_min: tzOff() });
@@ -942,18 +963,23 @@
       if (undo) undo();
     }
     if (act === 'close-sheet' || act === 'close-sheet-bg') {
+      if (pendingPhoto) rpc('clear_photo', {});
       sheet = null;
       sheetError = '';
-      pendingPhoto = false;
+      pendingPhoto = null;
       if ((location.hash || '') === '#new') history.replaceState(null, '', '#home');
       render();
     }
+    if (act === 'clear-photo') {
+      pendingPhoto = null;
+      rpc('clear_photo', {});
+      const slot = document.querySelector('.sheet [data-photo-slot]');
+      if (slot) slot.outerHTML = photoSlot();
+      else render();
+    }
     if (act === 'pick') {
       rpc('pick_photo', {}).then((res) => {
-        if (res.ok && res.result && res.result.picked) {
-          pendingPhoto = true;
-          render();
-        }
+        if (res.ok && res.result && res.result.picked) rememberPhoto(res.result);
       });
     }
     if (act === 'create') createProject();
