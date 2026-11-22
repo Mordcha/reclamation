@@ -196,7 +196,24 @@ for (const [w, h, suffix] of [[1440, 900, ''], [1280, 800, '-w1280']]) {
   if (missedState.text !== address || missedState.lat !== null) {
     throw new Error('address was not kept: ' + JSON.stringify(missedState));
   }
+  await missed.evaluate(() => document.querySelector('.map-cap').scrollIntoView({ block: 'end' }));
+  const mapState = await missed.evaluate(() => {
+    const map = document.querySelector('.map');
+    const cap = document.querySelector('.map-cap').innerText;
+    return { pin: map.innerHTML.includes('C-14 -20'), cap };
+  });
+  if (mapState.pin || !mapState.cap.includes('tap to set it by hand')) {
+    throw new Error('map still shows a pin: ' + JSON.stringify(mapState));
+  }
   await shot(missed, `address-missing${suffix}.png`);
+  if (!suffix) {
+    await missed.evaluate(() => document.querySelector('.fill').scrollIntoView({ block: 'center' }));
+    const fill = await missed.evaluate(() => document.querySelector('.fill').innerText);
+    if (fill.includes('Add the location') || !fill.includes('Add the land manager')) {
+      throw new Error('fill list: ' + fill);
+    }
+    await shot(missed, 'fill-after-location.png');
+  }
   await missed.close();
 
   const focus = await open(w, h, '#project/cedar', screen([proj({})]));

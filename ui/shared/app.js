@@ -147,6 +147,8 @@
         else if (params.field === 'lon') row.lon = params.value;
         else if (params.field === 'location_text') row.location_text = params.value;
         else if (params.field === 'land_manager') row.land_manager = params.value;
+        const placed = (row.location_text && String(row.location_text).trim()) || (typeof row.lat === 'number' && typeof row.lon === 'number');
+        if (placed && row.fill) row.fill = row.fill.filter((item) => item !== 'Add the location');
       }
       return Promise.resolve({ ok: true, result: {} });
     }
@@ -306,15 +308,17 @@
   ${empty}${groupHtml}${compare}</section>`;
   }
 
-  const MAP_SVG = `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><rect width="400" height="200" fill="var(--card)"/><g fill="none" stroke="var(--hair)" stroke-width="2"><path d="M-10 40 C80 20 160 70 260 40 S380 30 420 50"/><path d="M-10 90 C70 70 170 120 270 90 S370 80 420 100"/><path d="M-10 140 C90 120 180 170 280 140 S380 130 420 150"/></g><path d="M0 170 C120 150 220 185 400 160" stroke="var(--line)" stroke-width="5" fill="none"/><g transform="translate(200 98)"><path d="M0 0 C-14 -20 -18 -28 -18 -36 A18 18 0 0 1 18 -36 C18 -28 14 -20 0 0Z" fill="var(--late)"/><circle cy="-36" r="6" fill="var(--card)"/></g></svg>`;
+  const MAP_GROUND = `<rect width="400" height="200" fill="var(--card)"/><g fill="none" stroke="var(--hair)" stroke-width="2"><path d="M-10 40 C80 20 160 70 260 40 S380 30 420 50"/><path d="M-10 90 C70 70 170 120 270 90 S370 80 420 100"/><path d="M-10 140 C90 120 180 170 280 140 S380 130 420 150"/></g><path d="M0 170 C120 150 220 185 400 160" stroke="var(--line)" stroke-width="5" fill="none"/>`;
+  const MAP_PIN = `<g transform="translate(200 98)"><path d="M0 0 C-14 -20 -18 -28 -18 -36 A18 18 0 0 1 18 -36 C18 -28 14 -20 0 0Z" fill="var(--late)"/><circle cy="-36" r="6" fill="var(--card)"/></g>`;
 
   function mapCard(p) {
     const has = typeof p.lat === 'number' && typeof p.lon === 'number';
     const typed = p.location_text || '';
-    const cap = typed ? typed : (has ? 'Tap the map to move the pin' : 'From the first photo, or tap to set it by hand');
+    const cap = has ? (typed || 'Tap the map to move the pin') : 'From the first photo, or tap to set it by hand';
     const attrs = has ? ` data-lat="${p.lat}" data-lon="${p.lon}"` : '';
+    const label = has ? 'Map with one pin at the site' : 'Map';
     return `<section class="card mapc"><div class="card-h"><h2>Map</h2><button class="btn" data-act="directions">${ic('route')}<span>Directions</span></button></div>
-  <div class="map" tabindex="0" role="img" aria-label="Map with one pin at the site"${attrs}>${MAP_SVG}</div>
+  <div class="map" tabindex="0" role="img" aria-label="${label}"${attrs}><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">${MAP_GROUND}${has ? MAP_PIN : ''}</svg></div>
   <div class="map-cap"><span>${ic('pin')}<b>Site location</b></span><span class="sec">${esc(cap)}</span></div></section>`;
   }
 

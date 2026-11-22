@@ -211,7 +211,9 @@ pub fn build_screen(
             .iter()
             .all(|key| text(&project.fields, key).is_empty());
         let mut fill = Vec::new();
-        if lat.is_none() || lon.is_none() {
+        let placed = (lat.is_some() && lon.is_some())
+            || !text(&project.fields, "location_text").trim().is_empty();
+        if !placed {
             fill.push("Add the location");
         }
         if land.is_empty() {

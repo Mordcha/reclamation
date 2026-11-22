@@ -105,6 +105,42 @@ fn new_project_stays_in_planning_and_bond_text_is_stored_as_typed() {
 }
 
 #[test]
+fn a_saved_address_or_pin_drops_add_the_location() {
+    let dir = tempfile::tempdir().unwrap();
+    let now = at(2026, 11, 21);
+    let mut core = Core::open(dir.path(), "laptop", clock(now)).unwrap();
+    let project = core
+        .create(
+            "project",
+            None,
+            serde_json::Map::from_iter([
+                ("name".into(), json!("Cedar draw")),
+                ("phase".into(), json!("Planning")),
+            ]),
+        )
+        .unwrap();
+    core.set_field(
+        "project",
+        &project,
+        "location_text",
+        json!("4600 Silver Hill Rd, Washington, DC 20233"),
+    )
+    .unwrap();
+    let screen = core.screen(now, 0).unwrap();
+    let fill = screen["projects"][0]["fill"].as_array().unwrap();
+    assert!(!fill.iter().any(|v| v == "Add the location"));
+    core.set_field("project", &project, "location_text", json!(""))
+        .unwrap();
+    core.set_field("project", &project, "lat", json!(43.05))
+        .unwrap();
+    core.set_field("project", &project, "lon", json!(-106.59))
+        .unwrap();
+    let screen = core.screen(now, 0).unwrap();
+    let fill = screen["projects"][0]["fill"].as_array().unwrap();
+    assert!(!fill.iter().any(|v| v == "Add the location"));
+}
+
+#[test]
 fn restart_keeps_a_note_and_a_marked_done_task() {
     let dir = tempfile::tempdir().unwrap();
     let now = at(2026, 11, 21);
