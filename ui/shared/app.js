@@ -54,12 +54,18 @@
     return spec.sha || spec.hero_sha || '';
   }
 
+  function photoFile(sha, cls) {
+    const tiny = cls && cls.indexOf('thumb') >= 0;
+    return tiny ? sha + '.thumb.jpg' : sha + '.screen.jpg';
+  }
+
   function photoMarkup(spec, cls) {
     const extra = cls ? ` ${cls}` : '';
     const sha = photoSha(spec);
     if (sha) {
-      const src = 'photos/' + sha + '.thumb.jpg';
-      return `<span class="photo${extra}"><svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Site photo"><image href="${esc(src)}" width="400" height="225" preserveAspectRatio="xMidYMid slice"/></svg></span>`;
+      const src = 'photos/' + photoFile(sha, cls);
+      const full = cls && cls.indexOf('thumb') >= 0 ? '' : ` data-full="${esc('photos/' + sha + '.jpg')}"`;
+      return `<span class="photo${extra}"><svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Site photo"><image href="${esc(src)}"${full} width="400" height="225" preserveAspectRatio="xMidYMid slice"/></svg></span>`;
     }
     const n = spec && spec.scene != null ? spec.scene : 0;
     const green = !!(spec && spec.green);
@@ -69,8 +75,8 @@
   function sceneOf(spec) {
     const sha = photoSha(spec);
     if (sha) {
-      const src = 'photos/' + sha + '.jpg';
-      return `<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Site photo"><image href="${esc(src)}" width="400" height="225" preserveAspectRatio="xMidYMid slice"/></svg>`;
+      const src = 'photos/' + sha + '.screen.jpg';
+      return `<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Site photo"><image href="${esc(src)}" data-full="${esc('photos/' + sha + '.jpg')}" width="400" height="225" preserveAspectRatio="xMidYMid slice"/></svg>`;
     }
     const n = spec && spec.scene != null ? spec.scene : 0;
     return scene(n, !!(spec && spec.green));
@@ -95,6 +101,7 @@
   let model = { projects: [], needs: [], coming: { overdue: [], week: [], later: [] }, photo_cards: [], sync: { kind: 'info', word: 'Not set up yet', detail: 'Sync will be set up later' }, storage: 'Under 1 KB on this device', version: '' };
   let pendingPhoto = false;
   let sheetError = '';
+  let notice = null;
   const waiters = new Map();
   let seq = 1;
 
@@ -132,7 +139,32 @@
     }
     if (method === 'pick_photo') return Promise.resolve({ ok: true, result: { picked: true } });
     if (method === 'save_pending_photo') return Promise.resolve({ ok: true, result: { eid: 'photo-new', sha256: 'abc' } });
+    if (method === 'parse_place') return Promise.resolve({ ok: true, result: fixturePlace(params && params.text) });
+    if (method === 'set_field' && fixture.screen) {
+      const row = (fixture.screen.projects || []).find((p) => p.eid === params.eid);
+      if (row) {
+        if (params.field === 'lat') row.lat = params.value;
+        else if (params.field === 'lon') row.lon = params.value;
+        else if (params.field === 'location_text') row.location_text = params.value;
+        else if (params.field === 'land_manager') row.land_manager = params.value;
+      }
+      return Promise.resolve({ ok: true, result: {} });
+    }
     return Promise.resolve({ ok: true, result: { eid: 'made-' + (params && params.entity || 'x') } });
+  }
+
+  function fixturePlace(text) {
+    const t = String(text || '').trim();
+    const letters = t.replace(/[NSEWnesw]/g, '');
+    if (!t || (/[A-Za-z]/.test(letters) && t.indexOf('°') < 0 && t.indexOf('\'') < 0)) {
+      return { kind: 'address' };
+    }
+    const dec = t.split(/[, ]+/).filter(Boolean);
+    if (dec.length === 2 && dec.every((n) => /^-?\d+(\.\d+)?$/.test(n))) {
+      return { kind: 'coordinates', lat: Number(dec[0]), lon: Number(dec[1]) };
+    }
+    if (t.indexOf('°') >= 0) return { kind: 'coordinates', lat: 43.0515277778, lon: -106.592833333 };
+    return { kind: 'address' };
   }
 
   if (window.chrome && window.chrome.webview) {
@@ -163,6 +195,7 @@
       if (sheet === 'new') sheet = null;
     }
     if (id) pid = id;
+    notice = null;
   }
 
   function projects() {
@@ -184,7 +217,7 @@
   <div class="side-top"><span class="brand lbl">Reclamation</span>
    <button class="btn quiet iconbtn foldbtn" data-act="fold" aria-label="${folded ? 'Open sidebar' : 'Fold sidebar'}" title="${folded ? 'Open sidebar' : 'Fold sidebar'}">${ic(folded ? 'unfold' : 'fold')}</button>
    <button class="btn quiet iconbtn closebtn" data-act="menu" aria-label="Close menu">${ic('x')}</button></div>
-  <label class="search">${ic('search')}<input type="search" placeholder="Search projects" aria-label="Search projects" value="${esc(search)}"></label>
+  <label class="search">${ic('search')}<input type="search" data-field="q" placeholder="Search projects" aria-label="Search projects" value="${esc(search)}"></label>
   <button class="btn quiet nav-search" data-act="unfold" aria-label="Search" title="Search">${ic('search')}<span class="lbl">Search</span></button>
   <nav class="nav">${nav.map(([v, l, i]) => `<a href="#${v}" class="${view === v ? 'on' : ''}" title="${l}">${ic(i)}<span class="lbl">${l}</span></a>`).join('')}</nav>
   <div class="side-h lbl">Projects</div>
@@ -277,11 +310,12 @@
 
   function mapCard(p) {
     const has = typeof p.lat === 'number' && typeof p.lon === 'number';
-    const cap = has ? 'Tap the map to move the pin' : 'From the first photo, or tap to set it by hand';
+    const typed = p.location_text || '';
+    const cap = typed ? typed : (has ? 'Tap the map to move the pin' : 'From the first photo, or tap to set it by hand');
     const attrs = has ? ` data-lat="${p.lat}" data-lon="${p.lon}"` : '';
     return `<section class="card mapc"><div class="card-h"><h2>Map</h2><button class="btn" data-act="directions">${ic('route')}<span>Directions</span></button></div>
   <div class="map" tabindex="0" role="img" aria-label="Map with one pin at the site"${attrs}>${MAP_SVG}</div>
-  <div class="map-cap"><span>${ic('pin')}<b>Site location</b></span><span class="sec">${cap}</span></div></section>`;
+  <div class="map-cap"><span>${ic('pin')}<b>Site location</b></span><span class="sec">${esc(cap)}</span></div></section>`;
   }
 
   function details(p) {
@@ -338,7 +372,8 @@
     const hero = `<section class="hero">${photoMarkup(p, 'hero-photo')}<div class="hero-strip strip"><div><h2 class="pname">${esc(p.name)}</h2><span class="sec">${site}${esc(p.updated || '')}</span></div><div class="hero-ph"><b>${esc(p.phase_name)}</b><span class="sec">Phase ${p.phase + 1} of 9</span></div></div></section>`;
     const bottom = `<nav class="bottombar" aria-label="Quick updates"><button class="btn" data-act="add-photo">${ic('camera')}<span>Add photo</span></button><button class="btn main" data-act="mark-done">${ic('done')}<span>Mark done</span></button><button class="btn" data-act="prompt" data-prompt="note">${ic('note')}<span>Add note</span></button></nav>`;
     const body = `${hero}${phaseStrip(p)}<div class="proj-split"><div class="col">${whatsNext(p)}</div><div class="col">${mapCard(p)}</div></div>${timeline(p)}${details(p)}`;
-    return `${topbar(p.name, true)}<main class="page-main project">${body}</main>${bottom}`;
+    const note = notice ? `<div class="notice okay" role="status"><p>${esc(notice)}</p></div>` : '';
+    return `${topbar(p.name, true)}<main class="page-main project">${note}${body}</main>${bottom}`;
   }
 
   function coming() {
@@ -400,8 +435,8 @@
     } else if (sheet === 'location') {
       title = 'Location';
       const p = findProject();
-      const preset = p && typeof p.lat === 'number' ? `${p.lat}, ${p.lon}` : '';
-      body = `<label class="field"><b>Latitude, longitude</b><input type="text" data-field="where" placeholder="For example, 39.74, -105.00" value="${esc(preset)}"></label><span class="sec">Two numbers, separated by a comma.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      const preset = p && p.location_text ? p.location_text : (p && typeof p.lat === 'number' ? `${p.lat}, ${p.lon}` : '');
+      body = `<label class="field"><b>Address or coordinates</b><input type="text" data-field="where" placeholder="For example, 39.74, -105.00" value="${esc(preset)}"></label><span class="sec">Paste from Google Maps, or type two numbers like 43.05, -106.59.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'bond') {
       title = 'Cleanup bond';
       body = `${field('Who holds the bond', 'bond_holder', '')}${field('Bond type', 'bond_type', '')}${field('Amount', 'bond_amount', 'Type what is written down')}${field('Date posted', 'bond_posted', '')}<span class="sec">Kept exactly as you type it. Nothing is calculated.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
@@ -419,33 +454,95 @@
       const note = back ? '<p>This moves the project back to an earlier phase.</p>' : '';
       body = `${note}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="confirm-phase">${ic('done')}<span>Move to ${esc(dest)}</span></button></div>`;
     }
-    return `<div class="scrim" data-act="close-sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qc-h">
+    return `<div class="scrim" data-kind="${esc(sheet)}" data-act="close-sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qc-h">
   <div class="card-h"><h2 id="qc-h">${title}</h2><button class="btn quiet iconbtn" type="button" data-act="close-sheet" aria-label="Close">${ic('x')}</button></div>
   ${body}</div></div>`;
   }
 
+  function snapshotFocus() {
+    const el = document.activeElement;
+    if (!el || !el.getAttribute || !el.closest || !el.closest('#app')) return null;
+    const field = el.getAttribute('data-field');
+    if (!field) return null;
+    return {
+      field,
+      start: typeof el.selectionStart === 'number' ? el.selectionStart : null,
+      end: typeof el.selectionEnd === 'number' ? el.selectionEnd : null,
+    };
+  }
+
+  function snapshotScroll() {
+    const side = document.querySelector('.side');
+    const main = document.querySelector('.page-main');
+    return {
+      y: window.scrollY || document.documentElement.scrollTop || 0,
+      side: side ? side.scrollTop : 0,
+      main: main ? main.scrollTop : 0,
+    };
+  }
+
+  function restoreFocus(focus) {
+    if (!focus || !focus.field) return false;
+    const el = document.querySelector('[data-field="' + focus.field.replace(/"/g, '') + '"]');
+    if (!el) return false;
+    el.focus();
+    if (focus.start != null && el.setSelectionRange) {
+      const end = focus.end == null ? focus.start : focus.end;
+      try { el.setSelectionRange(focus.start, end); } catch (err) { /* number inputs have no caret */ }
+    }
+    return true;
+  }
+
+  function bindPhotoFallback() {
+    document.querySelectorAll('image[data-full]').forEach((node) => {
+      node.addEventListener('error', () => {
+        const full = node.getAttribute('data-full');
+        if (!full || node.getAttribute('href') === full) return;
+        node.setAttribute('href', full);
+      });
+    });
+  }
+
   function render() {
+    const focus = snapshotFocus();
+    const scroll = snapshotScroll();
+    const app = document.getElementById('app');
+    const scrim = app.querySelector('.scrim');
+    const keepSheet = !!(sheet && scrim && scrim.getAttribute('data-kind') === sheet);
+    if (keepSheet) scrim.remove();
     const pages = { home, project: projectPage, coming, photos: photosPage, settings };
     const page = pages[view] || home;
-    document.getElementById('app').innerHTML = `<div class="app view-${view}">${sidebar()}<div class="content">${page()}</div>${menuOpen ? '<div class="menu-scrim" data-act="menu"></div>' : ''}</div>${sheetHtml()}${toast ? `<div class="toast" role="status">${status('done', toast)}<button class="btn quiet" data-act="undo">Undo</button></div>` : ''}`;
+    app.innerHTML = `<div class="app view-${view}">${sidebar()}<div class="content">${page()}</div>${menuOpen ? '<div class="menu-scrim" data-act="menu"></div>' : ''}</div>${keepSheet ? '' : sheetHtml()}${toast ? `<div class="toast" role="status">${status('done', toast)}<button class="btn quiet" data-act="undo">Undo</button></div>` : ''}`;
+    if (keepSheet) {
+      const toastEl = app.querySelector('.toast');
+      if (toastEl) app.insertBefore(scrim, toastEl);
+      else app.appendChild(scrim);
+    }
+    window.scrollTo(0, scroll.y);
+    const side = document.querySelector('.side');
+    if (side) side.scrollTop = scroll.side;
+    const main = document.querySelector('.page-main');
+    if (main) main.scrollTop = scroll.main;
     const ph = document.querySelector('.phases');
     const now = ph && ph.querySelector('.now');
     if (ph && now && ph.scrollWidth > ph.clientWidth) ph.scrollLeft = now.offsetLeft - ph.offsetLeft - 60;
-    if (searchFocused) {
+    const kept = restoreFocus(focus);
+    if (!kept && searchFocused) {
       const input = document.querySelector('.search input');
       if (input) {
         input.focus();
         const end = input.value.length;
         input.setSelectionRange(end, end);
       }
-      searchFocused = false;
-    } else if (focusSheet) {
+    } else if (!kept && focusSheet) {
       const input = document.querySelector('.sheet input');
-      const main = document.querySelector('.sheet .btn.main');
+      const mainBtn = document.querySelector('.sheet .btn.main');
       if (input) input.focus();
-      else if (sheet === 'move' && main) main.focus();
-      focusSheet = false;
+      else if (sheet === 'move' && mainBtn) mainBtn.focus();
     }
+    searchFocused = false;
+    focusSheet = false;
+    bindPhotoFallback();
     paintMapIfNeeded();
   }
 
@@ -589,24 +686,53 @@
       return;
     }
     if (sheet === 'location') {
-      const parts = val('where').split(/[,\s]+/).filter(Boolean);
-      const lat = Number(parts[0]);
-      const lon = Number(parts[1]);
-      if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-        showSheetError('Type a latitude and a longitude, like 39.74, -105.00.');
+      const text = val('where').trim();
+      if (!text) { showSheetError('Type an address or two numbers.'); return; }
+      const parsed = await rpc('parse_place', { text });
+      if (!parsed.ok || !parsed.result) { showSheetError('Type an address or two numbers.'); return; }
+      const prevLat = p && typeof p.lat === 'number' ? p.lat : null;
+      const prevLon = p && typeof p.lon === 'number' ? p.lon : null;
+      const prevText = p && p.location_text ? p.location_text : '';
+      if (parsed.result.kind === 'coordinates') {
+        const lat = parsed.result.lat;
+        const lon = parsed.result.lon;
+        const wrote = await rpc('set_field', { entity: 'project', eid, field: 'lat', value: lat });
+        if (!wrote.ok) { showSheetError('Type an address or two numbers.'); return; }
+        await rpc('set_field', { entity: 'project', eid, field: 'lon', value: lon });
+        await rpc('set_field', { entity: 'project', eid, field: 'location_text', value: text });
+        sheet = null;
+        notice = null;
+        showToast('Found it on the map.', async () => {
+          await rpc('set_field', { entity: 'project', eid, field: 'lat', value: prevLat });
+          await rpc('set_field', { entity: 'project', eid, field: 'lon', value: prevLon });
+          await rpc('set_field', { entity: 'project', eid, field: 'location_text', value: prevText });
+          await refresh();
+        });
+        await refresh();
         return;
       }
-      const prevLat = p ? p.lat : null;
-      const prevLon = p ? p.lon : null;
-      await rpc('set_field', { entity: 'project', eid, field: 'lat', value: lat });
-      await rpc('set_field', { entity: 'project', eid, field: 'lon', value: lon });
+      const wrote = await rpc('set_field', { entity: 'project', eid, field: 'location_text', value: text });
+      if (!wrote.ok) { showSheetError('Type an address or two numbers.'); return; }
+      await rpc('set_field', { entity: 'project', eid, field: 'lat', value: null });
+      await rpc('set_field', { entity: 'project', eid, field: 'lon', value: null });
       sheet = null;
-      showToast('Saved', async () => {
-        await rpc('set_field', { entity: 'project', eid, field: 'lat', value: prevLat });
-        await rpc('set_field', { entity: 'project', eid, field: 'lon', value: prevLon });
-        await refresh();
-      });
       await refresh();
+      const hit = await geocodeAddress(text);
+      if (hit) {
+        await rpc('set_field', { entity: 'project', eid, field: 'lat', value: hit.lat });
+        await rpc('set_field', { entity: 'project', eid, field: 'lon', value: hit.lon });
+        notice = null;
+        showToast('Found it on the map.', async () => {
+          await rpc('set_field', { entity: 'project', eid, field: 'lat', value: prevLat });
+          await rpc('set_field', { entity: 'project', eid, field: 'lon', value: prevLon });
+          await rpc('set_field', { entity: 'project', eid, field: 'location_text', value: prevText });
+          await refresh();
+        });
+        await refresh();
+      } else {
+        notice = "Saved the address. Couldn't place it on the map yet.";
+        render();
+      }
       return;
     }
     if (sheet === 'bond') {
@@ -699,16 +825,40 @@
     await refresh();
   }
 
+  async function geocodeAddress(text) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+    const url = 'https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address='
+      + encodeURIComponent(text) + '&benchmark=Public_AR_Current&format=json';
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const match = data && data.result && data.result.addressMatches && data.result.addressMatches[0];
+      if (!match || !match.coordinates) return null;
+      const lat = Number(match.coordinates.y);
+      const lon = Number(match.coordinates.x);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+      if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+      return { lat, lon };
+    } catch (err) {
+      return null;
+    }
+  }
+
   async function directions() {
     const p = findProject();
-    if (!p || typeof p.lat !== 'number') {
-      sheet = 'location';
-      focusSheet = true;
-      sheetError = '';
-      render();
+    if (p && typeof p.lat === 'number') {
+      await rpc('open_directions', { lat: p.lat, lon: p.lon });
       return;
     }
-    await rpc('open_directions', { lat: p.lat, lon: p.lon });
+    if (p && p.location_text) {
+      await rpc('open_directions', { address: p.location_text });
+      return;
+    }
+    sheet = 'location';
+    focusSheet = true;
+    sheetError = '';
+    render();
   }
 
   function openPrompt(kind) {

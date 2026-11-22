@@ -10,6 +10,7 @@ mod index;
 mod logstore;
 mod maptiles;
 mod photos;
+mod place;
 mod view;
 mod webdav;
 

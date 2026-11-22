@@ -283,6 +283,7 @@ pub fn build_screen(
             "green": phase >= 4,
             "lat": lat.map(|n| json!(n)).unwrap_or(Value::Null),
             "lon": lon.map(|n| json!(n)).unwrap_or(Value::Null),
+            "location_text": text(&project.fields, "location_text"),
             "land_manager": land,
             "bond": bond,
             "key_dates": text(&project.fields, "key_dates"),

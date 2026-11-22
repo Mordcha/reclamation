@@ -29,15 +29,15 @@ mod shell {
 
     use reclamation_core::{Core, OpenOptions as CoreOpen, SystemClock, MAX_SKEW_MS};
     use serde_json::{json, Value};
-    use windows::Win32::UI::Controls::Dialogs::{
-        GetOpenFileNameW, OPENFILENAMEW, OFN_FILEMUSTEXIST, OFN_PATHMUSTEXIST,
-    };
-    use windows::Win32::UI::Shell::ShellExecuteW;
     use webview2_com::{
         CoTaskMemPWSTR, CreateCoreWebView2ControllerCompletedHandler,
         CreateCoreWebView2EnvironmentCompletedHandler, Microsoft::Web::WebView2::Win32::*,
         NavigationStartingEventHandler, WebMessageReceivedEventHandler,
     };
+    use windows::Win32::UI::Controls::Dialogs::{
+        GetOpenFileNameW, OFN_FILEMUSTEXIST, OFN_PATHMUSTEXIST, OPENFILENAMEW,
+    };
+    use windows::Win32::UI::Shell::ShellExecuteW;
     use windows::{
         core::*,
         Win32::{
@@ -250,17 +250,41 @@ mod shell {
         }
     }
 
+    fn url_query(text: &str) -> String {
+        let mut out = String::new();
+        for b in text.bytes() {
+            match b {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                    out.push(b as char)
+                }
+                _ => out.push_str(&format!("%{b:02X}")),
+            }
+        }
+        out
+    }
+
     fn open_directions(hwnd: HWND, parsed: &Value) -> String {
         let id = parsed.get("id").cloned().unwrap_or(Value::Null);
         let lat = parsed.pointer("/params/lat").and_then(|v| v.as_f64());
         let lon = parsed.pointer("/params/lon").and_then(|v| v.as_f64());
-        let (Some(lat), Some(lon)) = (lat, lon) else {
+        let address = parsed
+            .pointer("/params/address")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
+        let url = if let (Some(lat), Some(lon)) = (lat, lon) {
+            if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
+                return reply_err(&id, "That location is not on the map.");
+            }
+            format!("https://www.openstreetmap.org/directions?to={lat},{lon}")
+        } else if !address.is_empty() {
+            format!(
+                "https://www.openstreetmap.org/search?query={}",
+                url_query(address)
+            )
+        } else {
             return reply_err(&id, "Set a location first.");
         };
-        if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
-            return reply_err(&id, "That location is not on the map.");
-        }
-        let url = format!("https://www.openstreetmap.org/directions?to={lat},{lon}");
         let wide: Vec<u16> = url.encode_utf16().chain(std::iter::once(0)).collect();
         unsafe {
             ShellExecuteW(
@@ -277,9 +301,7 @@ mod shell {
 
     fn choose_jpeg(hwnd: HWND) -> std::io::Result<Option<Vec<u8>>> {
         let mut file = vec![0u16; 32768];
-        let filter: Vec<u16> = "JPEG photos\0*.jpg;*.jpeg\0\0"
-            .encode_utf16()
-            .collect();
+        let filter: Vec<u16> = "JPEG photos\0*.jpg;*.jpeg\0\0".encode_utf16().collect();
         let title: Vec<u16> = "Choose a photo\0".encode_utf16().collect();
         let mut ofn: OPENFILENAMEW = unsafe { std::mem::zeroed() };
         ofn.lStructSize = std::mem::size_of::<OPENFILENAMEW>() as u32;
