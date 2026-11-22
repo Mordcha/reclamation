@@ -49,10 +49,16 @@
     return `<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Site photo"><rect width="400" height="225" fill="var(--sky)"/><path d="${hills}" fill="var(--hill1)"/><path d="M0 150 C120 120 260 140 400 125 V225 H0Z" fill="var(--hill2)" opacity=".55"/><path d="M0 160 C140 150 260 165 400 150 V225 H0Z" fill="${g}"/>${pad}${tufts}</svg>`;
   }
 
+  function photoSha(spec) {
+    if (!spec) return '';
+    return spec.sha || spec.hero_sha || '';
+  }
+
   function photoMarkup(spec, cls) {
     const extra = cls ? ` ${cls}` : '';
-    if (spec && spec.sha) {
-      const src = 'photos/' + spec.sha + '.thumb.jpg';
+    const sha = photoSha(spec);
+    if (sha) {
+      const src = 'photos/' + sha + '.thumb.jpg';
       return `<span class="photo${extra}"><svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Site photo"><image href="${esc(src)}" width="400" height="225" preserveAspectRatio="xMidYMid slice"/></svg></span>`;
     }
     const n = spec && spec.scene != null ? spec.scene : 0;
@@ -61,8 +67,9 @@
   }
 
   function sceneOf(spec) {
-    if (spec && spec.sha) {
-      const src = 'photos/' + spec.sha + '.jpg';
+    const sha = photoSha(spec);
+    if (sha) {
+      const src = 'photos/' + sha + '.jpg';
       return `<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Site photo"><image href="${esc(src)}" width="400" height="225" preserveAspectRatio="xMidYMid slice"/></svg>`;
     }
     const n = spec && spec.scene != null ? spec.scene : 0;
@@ -84,7 +91,7 @@
   let searchFocused = false;
   let focusSheet = false;
   let loadState = 'loading';
-  let model = { projects: [], needs: [], coming: { overdue: [], week: [], later: [] }, photo_cards: [], sync: { kind: 'info', word: 'Not set up yet', detail: 'Sync will be set up later' }, storage: 'Under 1 KB on this device', version: 'phase-1' };
+  let model = { projects: [], needs: [], coming: { overdue: [], week: [], later: [] }, photo_cards: [], sync: { kind: 'info', word: 'Not set up yet', detail: 'Sync will be set up later' }, storage: 'Under 1 KB on this device', version: '' };
   let pendingPhoto = false;
   let sheetError = '';
   const waiters = new Map();
@@ -117,6 +124,11 @@
       return Promise.resolve({ ok: false, error: 'Could not open your projects' });
     }
     if (method === 'screen') return Promise.resolve({ ok: true, result: fixture.screen });
+    if (method === 'tile' && window.__reclamationTiles) {
+      const key = (params && params.z) + '/' + (params && params.x) + '/' + (params && params.y);
+      const tile = window.__reclamationTiles[key];
+      return Promise.resolve({ ok: true, result: tile || { b64: null } });
+    }
     if (method === 'pick_photo') return Promise.resolve({ ok: true, result: { picked: true } });
     if (method === 'save_pending_photo') return Promise.resolve({ ok: true, result: { eid: 'photo-new', sha256: 'abc' } });
     return Promise.resolve({ ok: true, result: { eid: 'made-' + (params && params.entity || 'x') } });
@@ -220,7 +232,7 @@
     }
     if (loadState === 'error') {
       return `${topbar('Home')}<main class="page-main"><div class="notice" role="alert">${status('late', 'Could not open your projects')}</div>
-   <div class="notice-body"><p>The project list on this device did not open. Nothing was lost. Your changes are kept on this device and will sync when the connection is back.</p>
+   <div class="notice-body"><p>The project list on this device did not open. Nothing was lost. Your changes are kept on this device.</p>
    <div class="row-btns"><button class="btn main" data-act="retry">${ic('sync')}<span>Try again</span></button><a class="btn" href="#settings">${ic('gear')}<span>Open settings</span></a></div></div></main>`;
     }
     if (!(model.projects || []).length) {
@@ -337,10 +349,11 @@
   function settings() {
     const sync = (model && model.sync) || { kind: 'info', word: 'Not set up yet', detail: 'Sync will be set up later' };
     const storage = (model && model.storage) || 'Under 1 KB on this device';
+    const version = model && model.version ? 'Version ' + model.version : '';
     return `${topbar('Settings')}<main class="page-main set">
   <section class="card"><h2>Sync</h2><div class="set-row">${status(sync.kind, sync.word)}<span class="sec">${esc(sync.detail)}</span></div></section>
   <section class="card"><h2>Storage on this device</h2><div class="set-row"><b>Photos and projects</b><span class="sec">${esc(storage)}</span></div></section>
-  <section class="card"><h2>About</h2><div class="set-row"><b>Reclamation</b><span class="sec">Phase 1</span></div></section></main>`;
+  <section class="card"><h2>About</h2><div class="set-row"><b>Reclamation</b><span class="sec">${esc(version)}</span></div></section></main>`;
   }
 
   function field(label, name, placeholder, type) {
@@ -763,7 +776,6 @@
   });
 
   function paintMapIfNeeded() {
-    if (window.__reclamationFixture) return;
     const map = document.querySelector('.map[data-lat]');
     if (!map) return;
     const lat = Number(map.dataset.lat);
