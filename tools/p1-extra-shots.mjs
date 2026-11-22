@@ -94,7 +94,7 @@ const photoProject = proj({
   phase_name: 'Early cleanup',
   status: 'ok',
   next: 'Weed and erosion check',
-  when: 'Add a date',
+  when: '',
   hero_sha: made.before,
   green: true,
   groups: [{
@@ -120,6 +120,7 @@ const mapProject = proj({
 
 const formProject = proj({ eid: 'forms', name: 'Open wash', site: '' });
 const emptyTimeline = proj({ eid: 'empty-photos', name: 'Open wash', site: 'North slope' });
+const newProject = proj({ eid: 'new', name: 'Cedar draw', site: '', phase: 0, phase_name: 'Planning' });
 const searchProjects = [
   proj({ eid: '1', name: 'Cedar draw', site: 'Bench 2' }),
   proj({ eid: '2', name: 'Sample mesa', site: 'Sample area' }),
@@ -160,9 +161,9 @@ const browser = await puppeteer.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--font-render-hinting=none'],
 });
 
-async function open(width, hash, fixture, tiles) {
+async function open(width, height, hash, fixture, tiles) {
   const page = await browser.newPage();
-  await page.setViewport({ width, height: 900, deviceScaleFactor: 1 });
+  await page.setViewport({ width, height, deviceScaleFactor: 1 });
   await page.evaluateOnNewDocument((fx, tileMap) => {
     window.__reclamationFixture = fx;
     if (tileMap) window.__reclamationTiles = tileMap;
@@ -172,60 +173,102 @@ async function open(width, hash, fixture, tiles) {
   return page;
 }
 
-async function save(page, name, full) {
+async function save(page, name) {
   const file = path.join(outDir, name);
-  await page.screenshot({ path: file, fullPage: !!full });
-  console.log('shot', name);
+  await page.screenshot({ path: file, fullPage: false });
+  const box = await page.evaluate(() => ({ w: window.innerWidth, h: window.innerHeight }));
+  console.log('shot', name, box.w + 'x' + box.h);
   await page.close();
 }
 
-for (const [w, suffix] of [[1440, ''], [1280, '-w1280']]) {
-  const mapPage = await open(w, '#project/mesa', { state: 'default', screen: screen([mapProject]) }, made.tiles);
+async function openForm(page, prompt, title) {
+  await page.waitForSelector(`[data-prompt="${prompt}"]`);
+  await page.evaluate((which) => {
+    const btn = document.querySelector(`[data-prompt="${which}"]`);
+    const details = btn.closest('details');
+    if (details) details.open = true;
+    btn.click();
+  }, prompt);
+  await page.waitForFunction((expected) => {
+    const h = document.querySelector('.sheet h2');
+    return h && h.textContent.trim() === expected;
+  }, {}, title);
+}
+
+for (const [w, h, suffix] of [[1440, 900, ''], [1280, 800, '-w1280']]) {
+  const mapPage = await open(w, h, '#project/mesa', { state: 'default', screen: screen([mapProject]) }, made.tiles);
   await mapPage.waitForSelector('.map canvas');
   await mapPage.waitForFunction(() => {
-    const cap = document.querySelector('.map-cap .sec');
-    return cap && cap.textContent.includes('Geological Survey');
+    const cap = document.querySelector('.map-cap');
+    return cap && cap.textContent.includes('Map: U.S. Geological Survey') && cap.textContent.includes('Tap the map');
   });
   await mapPage.evaluate(() => document.querySelector('.mapc').scrollIntoView({ block: 'center' }));
-  await save(mapPage, `extra-map-tiles${suffix}.png`, false);
+  await save(mapPage, `extra-map-tiles${suffix}.png`);
 
-  const photoPage = await open(w, '#project/cedar', { state: 'default', screen: screen([photoProject]) }, null);
-  await photoPage.waitForSelector('.ba image');
-  await save(photoPage, `extra-photo-project${suffix}.png`, true);
+  const photoPage = await open(w, h, '#project/cedar', { state: 'default', screen: screen([photoProject]) }, null);
+  await photoPage.waitForFunction(() => document.body.innerText.includes('No date yet'));
+  await save(photoPage, `extra-photo-project${suffix}.png`);
 
-  const emptyPage = await open(w, '#project/empty-photos', { state: 'default', screen: screen([emptyTimeline]) }, null);
+  const emptyPage = await open(w, h, '#project/empty-photos', { state: 'default', screen: screen([emptyTimeline]) }, null);
   await emptyPage.waitForSelector('.timeline p');
-  await save(emptyPage, `extra-timeline-empty${suffix}.png`, true);
+  await emptyPage.evaluate(() => document.querySelector('.timeline').scrollIntoView({ block: 'start' }));
+  await save(emptyPage, `extra-timeline-empty${suffix}.png`);
 
-  const searchPage = await open(w, '#home', { state: 'default', screen: screen(searchProjects) }, null);
-  await searchPage.waitForSelector('.tile');
-  await searchPage.click('.search input', { clickCount: 3 });
-  await searchPage.type('.search input', 'zzzz');
-  await searchPage.waitForFunction(() => document.body.innerText.includes('No projects match'));
-  await save(searchPage, `extra-search-empty${suffix}.png`, false);
+  const fresh = await open(w, h, '#project/new', { state: 'default', screen: screen([newProject]) }, null);
+  await fresh.waitForFunction(() => document.body.innerText.includes('No date yet'));
+  await save(fresh, `extra-new-project${suffix}.png`);
+
+  const home = await open(w, h, '#home', { state: 'default', screen: screen([newProject]) }, null);
+  await home.waitForFunction(() => document.body.innerText.includes('No date yet') && !document.body.innerText.includes('On track'));
+  await save(home, `extra-home-nodate${suffix}.png`);
 
   const forms = [
     ['approval', 'Approval', 'extra-form-approval'],
     ['bond', 'Cleanup bond', 'extra-form-bond'],
     ['person', 'Person or machine', 'extra-form-people'],
-    ['note', 'Add a note', 'extra-form-notes'],
     ['location', 'Location', 'extra-form-location'],
+    ['land', 'Land manager', 'extra-form-landmanager'],
+    ['dates', 'Key date', 'extra-form-keydates'],
   ];
   for (const [prompt, title, file] of forms) {
-    const page = await open(w, '#project/forms', { state: 'default', screen: screen([formProject]) }, null);
-    await page.waitForSelector(`[data-prompt="${prompt}"]`);
-    await page.evaluate((which) => {
-      const btn = document.querySelector(`[data-prompt="${which}"]`);
-      const details = btn.closest('details');
-      if (details) details.open = true;
-      btn.click();
-    }, prompt);
-    await page.waitForFunction((expected) => {
-      const h = document.querySelector('.sheet h2');
-      return h && h.textContent.trim() === expected;
-    }, {}, title);
-    await save(page, `${file}${suffix}.png`, false);
+    const page = await open(w, h, '#project/forms', { state: 'default', screen: screen([formProject]) }, null);
+    await openForm(page, prompt, title);
+    await save(page, `${file}${suffix}.png`);
   }
+
+  const namePage = await open(w, h, '#new', { state: 'default', screen: screen([newProject]) }, null);
+  await namePage.waitForSelector('.sheet');
+  await namePage.click('[data-act="create"]');
+  await namePage.waitForFunction(() => document.body.innerText.includes('Type a name.'));
+  await save(namePage, `extra-form-errors-name${suffix}.png`);
+
+  const wherePage = await open(w, h, '#project/forms', { state: 'default', screen: screen([formProject]) }, null);
+  await openForm(wherePage, 'location', 'Location');
+  await wherePage.evaluate(() => {
+    const el = document.querySelector('[data-field="where"]');
+    el.value = 'north of town';
+  });
+  await wherePage.click('[data-act="save"]');
+  await wherePage.waitForFunction(() => {
+    const el = document.querySelector('[data-field="where"]');
+    const err = document.querySelector('[data-sheet-error]');
+    return el && el.value === 'north of town' && err && err.textContent.includes('latitude');
+  });
+  await save(wherePage, `extra-form-errors-location${suffix}.png`);
+
+  const datePage = await open(w, h, '#project/forms', { state: 'default', screen: screen([formProject]) }, null);
+  await openForm(datePage, 'dates', 'Key date');
+  await datePage.evaluate(() => {
+    document.querySelector('[data-field="title"]').value = 'Next study';
+    document.querySelector('[data-field="date"]').value = 'tomorrow';
+  });
+  await datePage.click('[data-act="save"]');
+  await datePage.waitForFunction(() => {
+    const date = document.querySelector('[data-field="date"]');
+    const err = document.querySelector('[data-sheet-error]');
+    return date && date.value === 'tomorrow' && err && err.textContent.includes('2026-12-14');
+  });
+  await save(datePage, `extra-form-errors-date${suffix}.png`);
 }
 
 await browser.close();
