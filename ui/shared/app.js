@@ -469,12 +469,28 @@
     return new Date(y, mo - 1, d, 12, 0, 0, 0).getTime();
   }
 
+  function showSheetError(message) {
+    sheetError = message;
+    const box = document.querySelector('.sheet');
+    if (!box) { render(); return; }
+    let note = box.querySelector('[data-sheet-error]');
+    if (!note) {
+      note = document.createElement('span');
+      note.className = 'sec';
+      note.setAttribute('data-sheet-error', '');
+      const end = box.querySelector('.end');
+      if (end) box.insertBefore(note, end);
+      else box.appendChild(note);
+    }
+    note.textContent = message;
+  }
+
   async function createProject() {
     const name = val('name');
     if (!name) {
-      sheetError = 'Type a name.';
-      focusSheet = true;
-      render();
+      showSheetError('Type a name.');
+      const input = document.querySelector('.sheet input');
+      if (input) input.focus();
       return;
     }
     sheetError = '';
@@ -506,7 +522,7 @@
     const eid = p ? p.eid : pid;
     if (sheet === 'note') {
       const body = val('body');
-      if (!body) { sheetError = 'Write a note.'; render(); return; }
+      if (!body) { showSheetError('Write a note.'); return; }
       const made = await rpc('create', { entity: 'note', fields: { project_id: eid, title: 'Note', body, created_ms: Date.now() } });
       sheet = null;
       showToast('Note saved', async () => {
@@ -545,7 +561,7 @@
     if (sheet === 'dates') {
       const title = val('title') || 'Key date';
       const due = parseDay(val('date'));
-      if (!due) { sheetError = 'Use a date like 2026-12-14.'; render(); return; }
+      if (!due) { showSheetError('Use a date like 2026-12-14.'); return; }
       const made = await rpc('create', { entity: 'todo', fields: { project_id: eid, title, due_ms: due } });
       sheet = null;
       showToast('Saved', async () => {
@@ -560,8 +576,7 @@
       const lat = Number(parts[0]);
       const lon = Number(parts[1]);
       if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-        sheetError = 'Type a latitude and a longitude, like 39.74, -105.00.';
-        render();
+        showSheetError('Type a latitude and a longitude, like 39.74, -105.00.');
         return;
       }
       const prevLat = p ? p.lat : null;
@@ -602,7 +617,7 @@
     if (sheet === 'person') {
       const role = val('role');
       const name = val('name');
-      if (!role && !name) { sheetError = 'Type a role or a name.'; render(); return; }
+      if (!role && !name) { showSheetError('Type a role or a name.'); return; }
       const made = await rpc('create', { entity: 'person', fields: { project_id: eid, role, name } });
       sheet = null;
       showToast('Saved', async () => {
@@ -614,7 +629,7 @@
     }
     if (sheet === 'approval') {
       const title = val('title');
-      if (!title) { sheetError = 'Type the approval name.'; render(); return; }
+      if (!title) { showSheetError('Type the approval name.'); return; }
       const issuer = val('issuer');
       const needed = val('needed_by');
       const made = await rpc('create', { entity: 'approval', fields: { project_id: eid, title, issuer, status: 'Waiting', needed_by: needed } });
