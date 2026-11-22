@@ -166,6 +166,28 @@ Screenshots from the emulator are in `evidence/`.
 - The map reader speaks MBTiles (TMS row flip). The screen asks for XYZ tiles and draws them on a canvas. No tile URL leaves the device.
 - The brief's starting accent `#155E9C` (6.75:1), "due soon" `#8A5A00` (5.93:1), and "overdue" `#A3341F` (6.84:1) are under 7:1 on white. The test screen uses `#0F4C81`, `#6B3E00`, and `#7A2E22` so every text pair on the screen clears 7:1. Status is a word plus an icon, not color alone.
 
+## Phone hand-test round 2
+
+The owner installed `dist/reclamation-spike.apk` on a Pixel (arm64). The offline map pin worked. Take photo did not: after the system camera returned, nothing was saved, the app froze, and a force-stop still froze the next launch. Load 500 thumbnails and Measure scroll were never reached.
+
+The freeze came from handling the picture on the UI thread. The capture path lived only in memory, so a recreated activity lost it, and the save read the whole camera file, base64-encoded it, and decoded it before the screen could draw. A 12 megapixel photo is enough to freeze that thread. The next launch could sit on the same work.
+
+What changed in version **spike-r2** (`versionCode` 2):
+
+- The capture path and project id are written to `pending-capture.json` before the camera opens. A recreated activity, including after the process dies, reads that file. The camera app is also granted write permission on the FileProvider URI.
+- Hashing, shrinking, and the thumbnail run on a background thread. The screen says **“Saving photo…”**. The UI thread does not wait. A save that runs longer than 20 seconds is skipped with a plain sentence, and it is not tried forever (two attempts, then skip).
+- A stored photo’s long edge is at most **2560** pixels. The thumbnail is at most 320. The new photo is shown in Photos as soon as the save finishes.
+- **Share log** writes a plain-text note (version, phone model, Android version, the last 200 log lines, and the last crash if one was saved) and opens the Android share sheet. The app cannot read the system ANR file; the note says so.
+- If a launch dies before the screen is up twice in a row, the next open is safe mode: leftover photo work is skipped and the screen still comes up.
+
+Host check: a 3000×1200 JPEG was stored with its long edge at most 2560, and a thumbnail was written. `cargo test -p reclamation-core --lib photos::tests` passed.
+
+The replacement package is `dist/reclamation-spike.apk`. `aapt dump badging` reports `versionCode='2' versionName='spike-r2'` and native code `arm64-v8a` and `x86_64`. It installs over the old one.
+
+Emulator check, and where it stopped: with **Don’t keep activities** on, version spike-r2 opened the system camera (`com.android.camera2`) and logged `SPIKE_PAGE` then `SPIKE_CAMERA_INTENT` without blocking startup (`SPIKE_CORE_READY` in 121 ms). A later retry of the full script (shutter, a 4000×3000 photo, force-stop during save, relaunch) did not run. The emulator process sat idle after “Activated packet streamer for bluetooth emulation” and never reached adb. That script still needs a phone or a working emulator.
+
+On the Pixel, install this build (it should say spike-r2), take a photo, and confirm Photos shows it without a freeze. If it misbehaves, tap **Share log** and send the note.
+
 ## Left undone
 
 - The product UI, phases, and real project flow. This screen is a sun test, a timeline, and a map.

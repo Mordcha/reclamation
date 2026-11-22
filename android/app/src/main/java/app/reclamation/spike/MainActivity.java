@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
     private boolean pageReady;
     private boolean coreReady;
     private boolean resultDelivered;
+    private boolean waitingForCamera;
     private boolean safeMode;
     private boolean phaseStarted;
 
@@ -126,7 +127,7 @@ public class MainActivity extends Activity {
     }
 
     private void resumeIfNoCameraResult() {
-        if (resultDelivered || safeMode || !coreReady) return;
+        if (waitingForCamera || resultDelivered || safeMode || !coreReady) return;
         if ("camera".equals(phase) && !pendingFile().isFile()) return;
         resumeLeftoverPhoto();
     }
@@ -207,6 +208,7 @@ public class MainActivity extends Activity {
                 grantUriPermission(info.activityInfo.packageName, uri,
                         Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             }
+            waitingForCamera = true;
             startActivityForResult(intent, REQ_CAMERA);
             note("SPIKE_CAMERA_INTENT " + dest.getAbsolutePath());
         } catch (Exception err) {
@@ -230,6 +232,7 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != REQ_CAMERA) return;
+        waitingForCamera = false;
         resultDelivered = true;
         note("SPIKE_CAMERA_RESULT " + resultCode);
         if (resultCode != RESULT_OK) {
@@ -269,7 +272,7 @@ public class MainActivity extends Activity {
     }
 
     private void resumeLeftoverPhoto() {
-        if (safeMode || saveQueued.get()) return;
+        if (waitingForCamera || safeMode || saveQueued.get()) return;
         JSONObject pending = readPending();
         if (pending == null) return;
         int attempts = pending.optInt("attempts");
