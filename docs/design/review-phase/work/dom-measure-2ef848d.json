@@ -1,0 +1,2212 @@
+{
+ "m-strip": {
+  "audit": {
+   "vw": 1440,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+   },
+   "minMain": 7.68,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 21,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1440,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "Cedar draw",
+    "Updated: Sat, Nov 21",
+    "Planning",
+    "Phase 1 of 9"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning, current",
+     "w": 117,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 117,
+     "h": 90,
+     "x": 427,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 117,
+     "h": 90,
+     "x": 551,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 117,
+     "h": 90,
+     "x": 674,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 117,
+     "h": 90,
+     "x": 797,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 117,
+     "h": 90,
+     "x": 921,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 117,
+     "h": 90,
+     "x": 1044,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 117,
+     "h": 90,
+     "x": 1167,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release",
+     "w": 117,
+     "h": 90,
+     "x": 1291,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [],
+   "sheetH": [],
+   "toast": [],
+   "focus": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes"
+  }
+ },
+ "m-confirm-fwd": {
+  "audit": {
+   "vw": 1440,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+    "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6
+   },
+   "minMain": 7.68,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 24,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1440,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "Cedar draw",
+    "Updated: Sat, Nov 21",
+    "Planning",
+    "Phase 1 of 9",
+    "Move Cedar draw to Building?",
+    "Cancel",
+    "Move to Building"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nMove Cedar draw to Building?\nCancel\nMove to Building"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning, current",
+     "w": 117,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 117,
+     "h": 90,
+     "x": 427,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 117,
+     "h": 90,
+     "x": 551,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 117,
+     "h": 90,
+     "x": 674,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 117,
+     "h": 90,
+     "x": 797,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 117,
+     "h": 90,
+     "x": 921,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 117,
+     "h": 90,
+     "x": 1044,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 117,
+     "h": 90,
+     "x": 1167,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release",
+     "w": 117,
+     "h": 90,
+     "x": 1291,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [
+    {
+     "t": "Close",
+     "w": 48,
+     "h": 48,
+     "x": 906,
+     "y": 393
+    },
+    {
+     "t": "Cancel",
+     "w": 94,
+     "h": 48,
+     "x": 650,
+     "y": 459
+    },
+    {
+     "t": "Move to Building",
+     "w": 199,
+     "h": 48,
+     "x": 755,
+     "y": 459
+    }
+   ],
+   "sheetH": [
+    {
+     "t": "Move Cedar draw to Building?",
+     "w": 350,
+     "h": 29,
+     "x": 486,
+     "y": 403
+    }
+   ],
+   "toast": [],
+   "focus": "Move to Building"
+  }
+ },
+ "m-toast": {
+  "audit": {
+   "vw": 1440,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+    "rgb(29, 92, 51) on rgb(247, 247, 245)": 7.44
+   },
+   "minMain": 7.44,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 22,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1440,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "Cedar draw",
+    "Updated: Sat, Nov 21",
+    "Planning",
+    "Phase 1 of 9"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nMoved to Building\nUndo"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning, current",
+     "w": 117,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 117,
+     "h": 90,
+     "x": 427,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 117,
+     "h": 90,
+     "x": 551,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 117,
+     "h": 90,
+     "x": 674,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 117,
+     "h": 90,
+     "x": 797,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 117,
+     "h": 90,
+     "x": 921,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 117,
+     "h": 90,
+     "x": 1044,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 117,
+     "h": 90,
+     "x": 1167,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release",
+     "w": 117,
+     "h": 90,
+     "x": 1291,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [],
+   "sheetH": [],
+   "toast": [
+    {
+     "t": "Moved to Building Undo",
+     "w": 300,
+     "h": 64,
+     "x": 570,
+     "y": 808
+    },
+    {
+     "t": "Undo",
+     "w": 81,
+     "h": 48,
+     "x": 779,
+     "y": 816
+    }
+   ],
+   "focus": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nMoved to Building\nUndo"
+  }
+ },
+ "m-key-enter": {
+  "audit": {
+   "vw": 1440,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+    "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6
+   },
+   "minMain": 7.68,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 24,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1440,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "Cedar draw",
+    "Updated: Sat, Nov 21",
+    "Planning",
+    "Phase 1 of 9",
+    "Move Cedar draw to Running?",
+    "Cancel",
+    "Move to Running"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nMove Cedar draw to Running?\nCancel\nMove to Running"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning, current",
+     "w": 117,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 117,
+     "h": 90,
+     "x": 427,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 117,
+     "h": 90,
+     "x": 551,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 117,
+     "h": 90,
+     "x": 674,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 117,
+     "h": 90,
+     "x": 797,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 117,
+     "h": 90,
+     "x": 921,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 117,
+     "h": 90,
+     "x": 1044,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 117,
+     "h": 90,
+     "x": 1167,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release",
+     "w": 117,
+     "h": 90,
+     "x": 1291,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [
+    {
+     "t": "Close",
+     "w": 48,
+     "h": 48,
+     "x": 906,
+     "y": 393
+    },
+    {
+     "t": "Cancel",
+     "w": 94,
+     "h": 48,
+     "x": 648,
+     "y": 459
+    },
+    {
+     "t": "Move to Running",
+     "w": 200,
+     "h": 48,
+     "x": 754,
+     "y": 459
+    }
+   ],
+   "sheetH": [
+    {
+     "t": "Move Cedar draw to Running?",
+     "w": 351,
+     "h": 29,
+     "x": 486,
+     "y": 403
+    }
+   ],
+   "toast": [],
+   "focus": "Move to Running"
+  }
+ },
+ "m-back-long": {
+  "audit": {
+   "vw": 1440,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+    "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6
+   },
+   "minMain": 7.68,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 24,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1440,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "North Fork Pipeline Reclamatio",
+    "Updated: Sat, Nov 21",
+    "Bond release",
+    "Phase 9 of 9",
+    "Move North Fork Pipeline Recla",
+    "This moves the project back a "
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nNorth Fork Pipeline Reclamation Unit 7\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nNorth Fork Pipeline Reclamation Unit 7\nNorth Fork Pipeline Reclamation Unit 7\nUpdated: Sat, Nov 21\nBond release\nPhase 9 of 9\nPlanning\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\ncurrent phase\nWhat's next\nAgency visit\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nMove North Fork Pipeline Reclamation Unit 7 to Planning?\n\nThis moves the project back a step.\n\nCancel\nMove to Planning"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning",
+     "w": 117,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 117,
+     "h": 90,
+     "x": 427,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 117,
+     "h": 90,
+     "x": 551,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 117,
+     "h": 90,
+     "x": 674,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 117,
+     "h": 90,
+     "x": 797,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 117,
+     "h": 90,
+     "x": 921,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 117,
+     "h": 90,
+     "x": 1044,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 117,
+     "h": 90,
+     "x": 1167,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release, current",
+     "w": 117,
+     "h": 90,
+     "x": 1291,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [
+    {
+     "t": "Close",
+     "w": 48,
+     "h": 48,
+     "x": 486,
+     "y": 407
+    },
+    {
+     "t": "Cancel",
+     "w": 94,
+     "h": 48,
+     "x": 645,
+     "y": 514
+    },
+    {
+     "t": "Move to Planning",
+     "w": 203,
+     "h": 48,
+     "x": 751,
+     "y": 514
+    }
+   ],
+   "sheetH": [
+    {
+     "t": "Move North Fork Pipeline Reclamation Unit 7 to Pla",
+     "w": 468,
+     "h": 58,
+     "x": 486,
+     "y": 338
+    }
+   ],
+   "toast": [],
+   "focus": "Move to Planning"
+  }
+ },
+ "m-markdone": {
+  "audit": {
+   "vw": 1440,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(29, 92, 51) on rgb(247, 247, 245)": 7.44,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+   },
+   "minMain": 7.44,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 22,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1440,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "Cedar draw",
+    "Updated: Sat, Nov 21",
+    "Planning",
+    "Phase 1 of 9"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nOn track\nNext study due\nMon, Dec 14\n23 days left\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning, current",
+     "w": 117,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 117,
+     "h": 90,
+     "x": 427,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 117,
+     "h": 90,
+     "x": 551,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 117,
+     "h": 90,
+     "x": 674,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 117,
+     "h": 90,
+     "x": 797,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 117,
+     "h": 90,
+     "x": 921,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 117,
+     "h": 90,
+     "x": 1044,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 117,
+     "h": 90,
+     "x": 1167,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release",
+     "w": 117,
+     "h": 90,
+     "x": 1291,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [],
+   "sheetH": [],
+   "toast": [],
+   "focus": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nOn track\nNext study due\nMon, Dec 14\n23 days left\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes"
+  }
+ },
+ "m-form-err": {
+  "audit": {
+   "vw": 1440,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+    "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85,
+    "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6
+   },
+   "minMain": 7.68,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 25,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1440,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    },
+    {
+     "t": "Latitude, longitude",
+     "hasField": true,
+     "gap": 29,
+     "fieldH": 48,
+     "fieldW": 468
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    },
+    {
+     "name": "text",
+     "lab": true,
+     "ph": "For example, 39.74, -105.00",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "Cedar draw",
+    "Updated: Sat, Nov 21",
+    "Planning",
+    "Phase 1 of 9",
+    "Location",
+    "Latitude, longitude",
+    "Two numbers, separated by a co",
+    "Type a latitude and a longitud"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nLocation\nLatitude, longitude\nTwo numbers, separated by a comma.\nType a latitude and a longitude, like 39.74, -105.00.\nCancel\nSave"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning, current",
+     "w": 117,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 117,
+     "h": 90,
+     "x": 427,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 117,
+     "h": 90,
+     "x": 551,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 117,
+     "h": 90,
+     "x": 674,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 117,
+     "h": 90,
+     "x": 797,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 117,
+     "h": 90,
+     "x": 921,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 117,
+     "h": 90,
+     "x": 1044,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 117,
+     "h": 90,
+     "x": 1167,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release",
+     "w": 117,
+     "h": 90,
+     "x": 1291,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [
+    {
+     "t": "Close",
+     "w": 48,
+     "h": 48,
+     "x": 906,
+     "y": 267
+    },
+    {
+     "t": "Cancel",
+     "w": 94,
+     "h": 48,
+     "x": 740,
+     "y": 585
+    },
+    {
+     "t": "Save",
+     "w": 108,
+     "h": 48,
+     "x": 846,
+     "y": 585
+    }
+   ],
+   "sheetH": [
+    {
+     "t": "Location",
+     "w": 102,
+     "h": 29,
+     "x": 486,
+     "y": 276
+    }
+   ],
+   "toast": [],
+   "focus": "Save"
+  }
+ },
+ "m-strip-w1280": {
+  "audit": {
+   "vw": 1280,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+   },
+   "minMain": 7.68,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 21,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1280,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "Cedar draw",
+    "Updated: Sat, Nov 21",
+    "Planning",
+    "Phase 1 of 9"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning, current",
+     "w": 100,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 100,
+     "h": 90,
+     "x": 410,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 100,
+     "h": 90,
+     "x": 515,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 100,
+     "h": 90,
+     "x": 621,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 100,
+     "h": 90,
+     "x": 726,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 100,
+     "h": 90,
+     "x": 832,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 100,
+     "h": 90,
+     "x": 937,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 100,
+     "h": 90,
+     "x": 1043,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release",
+     "w": 100,
+     "h": 90,
+     "x": 1148,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [],
+   "sheetH": [],
+   "toast": [],
+   "focus": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes"
+  }
+ },
+ "m-confirm-fwd-w1280": {
+  "audit": {
+   "vw": 1280,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+    "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6
+   },
+   "minMain": 7.68,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 24,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1280,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "Cedar draw",
+    "Updated: Sat, Nov 21",
+    "Planning",
+    "Phase 1 of 9",
+    "Move Cedar draw to Building?",
+    "Cancel",
+    "Move to Building"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nMove Cedar draw to Building?\nCancel\nMove to Building"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning, current",
+     "w": 100,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 100,
+     "h": 90,
+     "x": 410,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 100,
+     "h": 90,
+     "x": 515,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 100,
+     "h": 90,
+     "x": 621,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 100,
+     "h": 90,
+     "x": 726,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 100,
+     "h": 90,
+     "x": 832,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 100,
+     "h": 90,
+     "x": 937,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 100,
+     "h": 90,
+     "x": 1043,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release",
+     "w": 100,
+     "h": 90,
+     "x": 1148,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [
+    {
+     "t": "Close",
+     "w": 48,
+     "h": 48,
+     "x": 826,
+     "y": 343
+    },
+    {
+     "t": "Cancel",
+     "w": 94,
+     "h": 48,
+     "x": 570,
+     "y": 409
+    },
+    {
+     "t": "Move to Building",
+     "w": 199,
+     "h": 48,
+     "x": 675,
+     "y": 409
+    }
+   ],
+   "sheetH": [
+    {
+     "t": "Move Cedar draw to Building?",
+     "w": 350,
+     "h": 29,
+     "x": 406,
+     "y": 353
+    }
+   ],
+   "toast": [],
+   "focus": "Move to Building"
+  }
+ },
+ "m-toast-w1280": {
+  "audit": {
+   "vw": 1280,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+    "rgb(29, 92, 51) on rgb(247, 247, 245)": 7.44
+   },
+   "minMain": 7.44,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 22,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1280,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "Cedar draw",
+    "Updated: Sat, Nov 21",
+    "Planning",
+    "Phase 1 of 9"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nMoved to Building\nUndo"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning, current",
+     "w": 100,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 100,
+     "h": 90,
+     "x": 410,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 100,
+     "h": 90,
+     "x": 515,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 100,
+     "h": 90,
+     "x": 621,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 100,
+     "h": 90,
+     "x": 726,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 100,
+     "h": 90,
+     "x": 832,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 100,
+     "h": 90,
+     "x": 937,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 100,
+     "h": 90,
+     "x": 1043,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release",
+     "w": 100,
+     "h": 90,
+     "x": 1148,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [],
+   "sheetH": [],
+   "toast": [
+    {
+     "t": "Moved to Building Undo",
+     "w": 300,
+     "h": 64,
+     "x": 490,
+     "y": 708
+    },
+    {
+     "t": "Undo",
+     "w": 81,
+     "h": 48,
+     "x": 699,
+     "y": 716
+    }
+   ],
+   "focus": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nMoved to Building\nUndo"
+  }
+ },
+ "m-key-enter-w1280": {
+  "audit": {
+   "vw": 1280,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+    "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6
+   },
+   "minMain": 7.68,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 24,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1280,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "Cedar draw",
+    "Updated: Sat, Nov 21",
+    "Planning",
+    "Phase 1 of 9",
+    "Move Cedar draw to Running?",
+    "Cancel",
+    "Move to Running"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nMove Cedar draw to Running?\nCancel\nMove to Running"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning, current",
+     "w": 100,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 100,
+     "h": 90,
+     "x": 410,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 100,
+     "h": 90,
+     "x": 515,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 100,
+     "h": 90,
+     "x": 621,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 100,
+     "h": 90,
+     "x": 726,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 100,
+     "h": 90,
+     "x": 832,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 100,
+     "h": 90,
+     "x": 937,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 100,
+     "h": 90,
+     "x": 1043,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release",
+     "w": 100,
+     "h": 90,
+     "x": 1148,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [
+    {
+     "t": "Close",
+     "w": 48,
+     "h": 48,
+     "x": 826,
+     "y": 343
+    },
+    {
+     "t": "Cancel",
+     "w": 94,
+     "h": 48,
+     "x": 568,
+     "y": 409
+    },
+    {
+     "t": "Move to Running",
+     "w": 200,
+     "h": 48,
+     "x": 674,
+     "y": 409
+    }
+   ],
+   "sheetH": [
+    {
+     "t": "Move Cedar draw to Running?",
+     "w": 351,
+     "h": 29,
+     "x": 406,
+     "y": 353
+    }
+   ],
+   "toast": [],
+   "focus": "Move to Running"
+  }
+ },
+ "m-back-long-w1280": {
+  "audit": {
+   "vw": 1280,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+    "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6
+   },
+   "minMain": 7.68,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 24,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1280,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "North Fork Pipeline Reclamatio",
+    "Updated: Sat, Nov 21",
+    "Bond release",
+    "Phase 9 of 9",
+    "Move North Fork Pipeline Recla",
+    "This moves the project back a ",
+    "Cancel",
+    "Move to Planning"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nNorth Fork Pipeline Reclamation Unit 7\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nNorth Fork Pipeline Reclamation Unit 7\nNorth Fork Pipeline Reclamation Unit 7\nUpdated: Sat, Nov 21\nBond release\nPhase 9 of 9\nPlanning\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\ncurrent phase\nWhat's next\nAgency visit\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nMove North Fork Pipeline Reclamation Unit 7 to Planning?\n\nThis moves the project back a step.\n\nCancel\nMove to Planning"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning",
+     "w": 100,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 100,
+     "h": 90,
+     "x": 410,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 100,
+     "h": 90,
+     "x": 515,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 100,
+     "h": 90,
+     "x": 621,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 100,
+     "h": 90,
+     "x": 726,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 100,
+     "h": 90,
+     "x": 832,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 100,
+     "h": 90,
+     "x": 937,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 100,
+     "h": 90,
+     "x": 1043,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release, current",
+     "w": 100,
+     "h": 90,
+     "x": 1148,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [
+    {
+     "t": "Close",
+     "w": 48,
+     "h": 48,
+     "x": 406,
+     "y": 357
+    },
+    {
+     "t": "Cancel",
+     "w": 94,
+     "h": 48,
+     "x": 565,
+     "y": 464
+    },
+    {
+     "t": "Move to Planning",
+     "w": 203,
+     "h": 48,
+     "x": 671,
+     "y": 464
+    }
+   ],
+   "sheetH": [
+    {
+     "t": "Move North Fork Pipeline Reclamation Unit 7 to Pla",
+     "w": 468,
+     "h": 58,
+     "x": 406,
+     "y": 288
+    }
+   ],
+   "toast": [],
+   "focus": "Move to Planning"
+  }
+ },
+ "m-markdone-w1280": {
+  "audit": {
+   "vw": 1280,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(29, 92, 51) on rgb(247, 247, 245)": 7.44,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+   },
+   "minMain": 7.44,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 22,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1280,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "Cedar draw",
+    "Updated: Sat, Nov 21",
+    "Planning",
+    "Phase 1 of 9"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nOn track\nNext study due\nMon, Dec 14\n23 days left\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning, current",
+     "w": 100,
+     "h": 90,
+     "x": 304,
+     "y": 514
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 100,
+     "h": 90,
+     "x": 410,
+     "y": 514
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 100,
+     "h": 90,
+     "x": 515,
+     "y": 514
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 100,
+     "h": 90,
+     "x": 621,
+     "y": 514
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 100,
+     "h": 90,
+     "x": 726,
+     "y": 514
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 100,
+     "h": 90,
+     "x": 832,
+     "y": 514
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 100,
+     "h": 90,
+     "x": 937,
+     "y": 514
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 100,
+     "h": 90,
+     "x": 1043,
+     "y": 514
+    },
+    {
+     "t": "Phase 9 of 9, Bond release",
+     "w": 100,
+     "h": 90,
+     "x": 1148,
+     "y": 514
+    }
+   ],
+   "sheetBtns": [],
+   "sheetH": [],
+   "toast": [],
+   "focus": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nOn track\nNext study due\nMon, Dec 14\n23 days left\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes"
+  }
+ },
+ "m-form-err-w1280": {
+  "audit": {
+   "vw": 1280,
+   "pairs": {
+    "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+    "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+    "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+    "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+    "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+    "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+    "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+    "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+    "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+    "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+    "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+    "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+    "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+    "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85,
+    "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6
+   },
+   "minMain": 7.68,
+   "minSec": 8.26,
+   "minFont": 15,
+   "small": [],
+   "taps": 25,
+   "smallTaps": [],
+   "clipped": [],
+   "hScroll": false,
+   "docW": 1280,
+   "fonts": [
+    "Inter 500 loaded",
+    "Inter 600 loaded",
+    "Inter 700 loaded",
+    "Inter 800 loaded"
+   ],
+   "sideW": 272,
+   "labels": [
+    {
+     "t": "",
+     "hasField": true,
+     "gap": 0,
+     "fieldH": 48,
+     "fieldW": 247
+    },
+    {
+     "t": "Latitude, longitude",
+     "hasField": true,
+     "gap": 29,
+     "fieldH": 48,
+     "fieldW": 468
+    }
+   ],
+   "fields": [
+    {
+     "name": "search",
+     "lab": true,
+     "ph": "Search projects",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    },
+    {
+     "name": "text",
+     "lab": true,
+     "ph": "For example, 39.74, -105.00",
+     "h": 48,
+     "phColor": "rgb(69, 68, 63)"
+    }
+   ],
+   "overPhoto": [
+    "Cedar draw",
+    "Updated: Sat, Nov 21",
+    "Planning",
+    "Phase 1 of 9"
+   ],
+   "tiles": [],
+   "needs": [],
+   "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nFill in when you're ready\nAdd the location\nAdd the land manager\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nLocation\nLatitude, longitude\nTwo numbers, separated by a comma.\nType a latitude and a longitude, like 39.74, -105.00.\nCancel\nSave"
+  },
+  "extra": {
+   "phases": [
+    {
+     "t": "Phase 1 of 9, Planning, current",
+     "w": 100,
+     "h": 90,
+     "x": 304,
+     "y": 82
+    },
+    {
+     "t": "Phase 2 of 9, Getting approvals",
+     "w": 100,
+     "h": 90,
+     "x": 410,
+     "y": 82
+    },
+    {
+     "t": "Phase 3 of 9, Building",
+     "w": 100,
+     "h": 90,
+     "x": 515,
+     "y": 82
+    },
+    {
+     "t": "Phase 4 of 9, Running",
+     "w": 100,
+     "h": 90,
+     "x": 621,
+     "y": 82
+    },
+    {
+     "t": "Phase 5 of 9, Early cleanup",
+     "w": 100,
+     "h": 90,
+     "x": 726,
+     "y": 82
+    },
+    {
+     "t": "Phase 6 of 9, Closing earthwork",
+     "w": 100,
+     "h": 90,
+     "x": 832,
+     "y": 82
+    },
+    {
+     "t": "Phase 7 of 9, Final reseeding",
+     "w": 100,
+     "h": 90,
+     "x": 937,
+     "y": 82
+    },
+    {
+     "t": "Phase 8 of 9, Watching regrowth",
+     "w": 100,
+     "h": 90,
+     "x": 1043,
+     "y": 82
+    },
+    {
+     "t": "Phase 9 of 9, Bond release",
+     "w": 100,
+     "h": 90,
+     "x": 1148,
+     "y": 82
+    }
+   ],
+   "sheetBtns": [
+    {
+     "t": "Close",
+     "w": 48,
+     "h": 48,
+     "x": 826,
+     "y": 217
+    },
+    {
+     "t": "Cancel",
+     "w": 94,
+     "h": 48,
+     "x": 660,
+     "y": 535
+    },
+    {
+     "t": "Save",
+     "w": 108,
+     "h": 48,
+     "x": 766,
+     "y": 535
+    }
+   ],
+   "sheetH": [
+    {
+     "t": "Location",
+     "w": 102,
+     "h": 29,
+     "x": 406,
+     "y": 226
+    }
+   ],
+   "toast": [],
+   "focus": "Save"
+  }
+ }
+}

@@ -1,0 +1,13 @@
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+import { createRequire } from 'node:module';
+const require = createRequire('/tmp/face-audit/package.json'); const puppeteer = require('puppeteer-core');
+const ui=process.argv[2]||'/tmp/face-phase/ui';
+const server=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join(ui,path.normalize(u==='/'?'/index.html':u));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});fs.createReadStream(f).pipe(r)});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const p=await b.newPage();await p.setViewport({width:1440,height:900});
+const proj={eid:'cedar',name:'Cedar draw',site:'',phase:0,phase_name:'Planning',status:'ok',next:'Next study due',when:'Mon, Dec 14',left:'23 days left',updated:'Updated',hero_sha:null,scene:0,green:false,lat:null,lon:null,land_manager:'',bond:{holder:'',type:'',amount:'',posted:''},fill:[],mark_done:true,next_todo:'t',approvals:[],people:[],notes:[],groups:[],before:null,after:null};
+await p.evaluateOnNewDocument(f=>{window.__reclamationFixture=f},{state:'default',toast:'Saved',screen:{version:'0.1.0',sync:{kind:'info',word:'x',detail:'y'},storage:'',projects:[proj],needs:[],coming:{overdue:[],week:[],later:[]},photo_cards:[]}});
+await p.goto(`http://127.0.0.1:${server.address().port}/index.html#project/cedar`,{waitUntil:'networkidle0'});
+console.log(await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>getComputedStyle(el).color==='rgb(29, 92, 51)'&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>el.className+' | '+el.textContent.trim()+' | '+getComputedStyle(el).fontSize+' '+getComputedStyle(el).fontWeight+' | parent '+el.parentElement.className)));
+await b.close();server.close();

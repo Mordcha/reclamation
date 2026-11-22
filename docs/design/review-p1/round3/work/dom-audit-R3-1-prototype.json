@@ -1,0 +1,3376 @@
+[
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 22,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Sample mesa",
+   "Sample area · Updated: Sat, No",
+   "Planning",
+   "Phase 1 of 9"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nSample mesa\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nSample mesa\nSample mesa\nSample area · Updated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the land manager\nAdd key dates\nMap\nDirections\nSite location\nTap the map to move the pin\nMap: U.S. Geological Survey\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes",
+  "name": "extra-map-tiles.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 28,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "range",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(25, 25, 25)"
+   }
+  ],
+  "overPhoto": [
+   "Home",
+   "›",
+   "Cedar draw",
+   "Cedar draw",
+   "Bench 2 · Updated: Sat, Nov 21",
+   "Early cleanup",
+   "Phase 5 of 9"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nBench 2 · Updated: Sat, Nov 21\nEarly cleanup\nPhase 5 of 9\nPlanning\nGetting approvals\nBuilding\nRunning\nEarly cleanup\ncurrent phase\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nWeed and erosion check\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\nEarly cleanup · This phase\nSat, Nov 21\nAdd caption\nSat, Nov 21\nAfter the rain\nBefore and after\nBefore · Sat, Nov 21\nAfter · Sat, Nov 21\nDrag to compare before and after\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes",
+  "name": "extra-photo-project.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 25,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "North slope · Updated: Sat, No",
+   "Planning",
+   "Phase 1 of 9"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nNorth slope · Updated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes",
+  "name": "extra-timeline-empty.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 25,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Cedar draw",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes",
+  "name": "extra-new-project.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(18, 78, 131) on rgb(247, 247, 245)": 8.01
+  },
+  "minMain": 7.68,
+  "minSec": 8.72,
+  "minFont": 15,
+  "small": [],
+  "taps": 11,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [],
+  "tiles": [
+   538,
+   538
+  ],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\nNew project\nCedar draw\nPlanning · Phase 1 of 9\nNext study due\nNo date yet\nUpdated: Sat, Nov 21\nNew project\nAdd a name and a photo. Fill in the rest later.",
+  "name": "extra-home-nodate.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 31,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Approval name",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Who issues it",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Date needed",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, Permit to drill",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Year, month, day",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Approval",
+   "Approval name",
+   "Who issues it"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nApproval\nApproval name\nWho issues it\nDate needed\nCancel\nSave",
+  "name": "extra-form-approval.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 32,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Who holds the bond",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Bond type",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Amount",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Date posted",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Type what is written down",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Cleanup bond",
+   "Who holds the bond",
+   "Bond type",
+   "Amount"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nCleanup bond\nWho holds the bond\nBond type\nAmount\nDate posted\nKept exactly as you type it. Nothing is calculated.\nCancel\nSave",
+  "name": "extra-form-bond.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 30,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Role",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Name",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, Operator",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Person or machine",
+   "Role",
+   "Name"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nPerson or machine\nRole\nName\nCancel\nSave",
+  "name": "extra-form-people.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 29,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Latitude, longitude",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, 39.74, -105.00",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Location",
+   "Latitude, longitude",
+   "Two numbers, separated by a co"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nLocation\nLatitude, longitude\nTwo numbers, separated by a comma.\nCancel\nSave",
+  "name": "extra-form-location.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 29,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Land manager",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Who manages this land",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Land manager",
+   "Land manager"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nLand manager\nLand manager\nCancel\nSave",
+  "name": "extra-form-landmanager.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 30,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "What is due",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Date",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, Next study due",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Year, month, day",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Key date",
+   "What is due",
+   "Date"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nKey date\nWhat is due\nDate\nYear, month, day. For example 2026-12-14.\nCancel\nSave",
+  "name": "extra-form-keydates.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(18, 78, 131) on rgb(247, 247, 245)": 8.01,
+   "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85
+  },
+  "minMain": 7.68,
+  "minSec": 8.72,
+  "minFont": 15,
+  "small": [],
+  "taps": 17,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Project name",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Type a name",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "New project",
+   "Project name"
+  ],
+  "tiles": [
+   538,
+   538
+  ],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\nNew project\nCedar draw\nPlanning · Phase 1 of 9\nNext study due\nNo date yet\nUpdated: Sat, Nov 21\nNew project\nAdd a name and a photo. Fill in the rest later.\nNew project\nProject name\nPhoto\nTake photo\nChoose photo\nThe location is read from the photo if it has one.\nType a name.\nCancel\nCreate",
+  "name": "extra-form-errors-name.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+   "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 29,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Latitude, longitude",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, 39.74, -105.00",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Location",
+   "Latitude, longitude",
+   "Two numbers, separated by a co",
+   "Type a latitude and a longitud"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nLocation\nLatitude, longitude\nTwo numbers, separated by a comma.\nType a latitude and a longitude, like 39.74, -105.00.\nCancel\nSave",
+  "name": "extra-form-errors-location.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+   "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 30,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "What is due",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Date",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, Next study due",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Year, month, day",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Key date",
+   "What is due",
+   "Date"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nKey date\nWhat is due\nDate\nYear, month, day. For example 2026-12-14.\nUse a date like 2026-12-14.\nCancel\nSave",
+  "name": "extra-form-errors-date.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76
+  },
+  "minMain": 7.68,
+  "minSec": 8.72,
+  "minFont": 15,
+  "small": [],
+  "taps": 8,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nNew project\nNot set up yet\nSync will be set up later\nHome\nNew project\n\nNo projects match.",
+  "name": "face-search-empty.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 29,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Note",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Write a note",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Add a note",
+   "Note"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nAdd a note\nNote\nCancel\nSave",
+  "name": "face-form-notes.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+   "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 29,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Note",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Write a note",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Add a note",
+   "Note",
+   "Write a note."
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nAdd a note\nNote\nWrite a note.\nCancel\nSave",
+  "name": "face-form-errors-note.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+   "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 30,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Role",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Name",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, Operator",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Person or machine",
+   "Role",
+   "Name"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nPerson or machine\nRole\nName\nType a role or a name.\nCancel\nSave",
+  "name": "face-form-errors-person.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+   "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 31,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Approval name",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Who issues it",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Date needed",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, Permit to drill",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Year, month, day",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Approval",
+   "Approval name",
+   "Who issues it",
+   "Date needed"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nApproval\nApproval name\nWho issues it\nDate needed\nType the approval name.\nCancel\nSave",
+  "name": "face-form-errors-approval.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(18, 78, 131) on rgb(247, 247, 245)": 8.01
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 13,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Cedar draw"
+  ],
+  "tiles": [
+   538,
+   538,
+   538
+  ],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nSample mesa\nNew project\nNot set up yet\nSync will be set up later\nHome\nNew project\nCedar draw\nBench 2\nEarly cleanup · Phase 5 of 9\nWeed and erosion check\nNo date yet\nUpdated: Sat, Nov 21\nSample mesa\nSample area\nPlanning · Phase 1 of 9\nNext study due\nNo date yet\nUpdated: Sat, Nov 21\nNew project\nAdd a name and a photo. Fill in the rest later.",
+  "name": "face-home-photo-tile.png"
+ },
+ {
+  "vw": 1440,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 8,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1440,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nPhotos\nCedar draw\nSat, Nov 21",
+  "name": "face-photos-real.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 22,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Sample mesa",
+   "Sample area · Updated: Sat, No",
+   "Planning",
+   "Phase 1 of 9"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nSample mesa\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nSample mesa\nSample mesa\nSample area · Updated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the land manager\nAdd key dates\nMap\nDirections\nSite location\nTap the map to move the pin\nMap: U.S. Geological Survey\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes",
+  "name": "extra-map-tiles-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 28,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "range",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(25, 25, 25)"
+   }
+  ],
+  "overPhoto": [
+   "Home",
+   "›",
+   "Cedar draw",
+   "Cedar draw",
+   "Bench 2 · Updated: Sat, Nov 21",
+   "Early cleanup",
+   "Phase 5 of 9"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nBench 2 · Updated: Sat, Nov 21\nEarly cleanup\nPhase 5 of 9\nPlanning\nGetting approvals\nBuilding\nRunning\nEarly cleanup\ncurrent phase\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nWeed and erosion check\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\nEarly cleanup · This phase\nSat, Nov 21\nAdd caption\nSat, Nov 21\nAfter the rain\nBefore and after\nBefore · Sat, Nov 21\nAfter · Sat, Nov 21\nDrag to compare before and after\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes",
+  "name": "extra-photo-project-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 25,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "North slope · Updated: Sat, No",
+   "Planning",
+   "Phase 1 of 9"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nNorth slope · Updated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes",
+  "name": "extra-timeline-empty-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 25,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Cedar draw",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nCedar draw\nCedar draw\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes",
+  "name": "extra-new-project-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(18, 78, 131) on rgb(247, 247, 245)": 8.01
+  },
+  "minMain": 7.68,
+  "minSec": 8.72,
+  "minFont": 15,
+  "small": [],
+  "taps": 11,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [],
+  "tiles": [
+   458,
+   458
+  ],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\nNew project\nCedar draw\nPlanning · Phase 1 of 9\nNext study due\nNo date yet\nUpdated: Sat, Nov 21\nNew project\nAdd a name and a photo. Fill in the rest later.",
+  "name": "extra-home-nodate-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 31,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Approval name",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Who issues it",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Date needed",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, Permit to drill",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Year, month, day",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Approval",
+   "Approval name",
+   "Who issues it",
+   "Date needed"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nApproval\nApproval name\nWho issues it\nDate needed\nCancel\nSave",
+  "name": "extra-form-approval-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 32,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Who holds the bond",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Bond type",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Amount",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Date posted",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Type what is written down",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Cleanup bond",
+   "Who holds the bond",
+   "Bond type",
+   "Amount",
+   "Date posted"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nCleanup bond\nWho holds the bond\nBond type\nAmount\nDate posted\nKept exactly as you type it. Nothing is calculated.\nCancel\nSave",
+  "name": "extra-form-bond-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 30,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Role",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Name",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, Operator",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Person or machine",
+   "Role",
+   "Name"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nPerson or machine\nRole\nName\nCancel\nSave",
+  "name": "extra-form-people-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 29,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Latitude, longitude",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, 39.74, -105.00",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Location",
+   "Latitude, longitude",
+   "Two numbers, separated by a co",
+   "Cancel"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nLocation\nLatitude, longitude\nTwo numbers, separated by a comma.\nCancel\nSave",
+  "name": "extra-form-location-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 29,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Land manager",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Who manages this land",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Land manager",
+   "Land manager",
+   "Cancel",
+   "Save"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nLand manager\nLand manager\nCancel\nSave",
+  "name": "extra-form-landmanager-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 30,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "What is due",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Date",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, Next study due",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Year, month, day",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Key date",
+   "What is due",
+   "Date",
+   "Year, month, day. For example "
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nKey date\nWhat is due\nDate\nYear, month, day. For example 2026-12-14.\nCancel\nSave",
+  "name": "extra-form-keydates-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(18, 78, 131) on rgb(247, 247, 245)": 8.01,
+   "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85
+  },
+  "minMain": 7.68,
+  "minSec": 8.72,
+  "minFont": 15,
+  "small": [],
+  "taps": 17,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Project name",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Type a name",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "New project",
+   "Project name"
+  ],
+  "tiles": [
+   458,
+   458
+  ],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nHome\nNew project\nCedar draw\nPlanning · Phase 1 of 9\nNext study due\nNo date yet\nUpdated: Sat, Nov 21\nNew project\nAdd a name and a photo. Fill in the rest later.\nNew project\nProject name\nPhoto\nTake photo\nChoose photo\nThe location is read from the photo if it has one.\nType a name.\nCancel\nCreate",
+  "name": "extra-form-errors-name-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+   "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 29,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Latitude, longitude",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, 39.74, -105.00",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Location",
+   "Latitude, longitude",
+   "Two numbers, separated by a co",
+   "Type a latitude and a longitud"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nLocation\nLatitude, longitude\nTwo numbers, separated by a comma.\nType a latitude and a longitude, like 39.74, -105.00.\nCancel\nSave",
+  "name": "extra-form-errors-location-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+   "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 30,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "What is due",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Date",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, Next study due",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Year, month, day",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Key date",
+   "What is due",
+   "Date",
+   "Year, month, day. For example "
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nKey date\nWhat is due\nDate\nYear, month, day. For example 2026-12-14.\nUse a date like 2026-12-14.\nCancel\nSave",
+  "name": "extra-form-errors-date-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76
+  },
+  "minMain": 7.68,
+  "minSec": 8.72,
+  "minFont": 15,
+  "small": [],
+  "taps": 8,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nNew project\nNot set up yet\nSync will be set up later\nHome\nNew project\n\nNo projects match.",
+  "name": "face-search-empty-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 29,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Note",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Write a note",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Add a note",
+   "Note",
+   "Cancel",
+   "Save"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nAdd a note\nNote\nCancel\nSave",
+  "name": "face-form-notes-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+   "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 29,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Note",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Write a note",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Add a note",
+   "Note",
+   "Write a note."
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nAdd a note\nNote\nWrite a note.\nCancel\nSave",
+  "name": "face-form-errors-note-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+   "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 30,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Role",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Name",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, Operator",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Person or machine",
+   "Role",
+   "Name",
+   "Type a role or a name."
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nPerson or machine\nRole\nName\nType a role or a name.\nCancel\nSave",
+  "name": "face-form-errors-person-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(69, 68, 63) on rgb(255, 255, 255) (secondary)": 9.76,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(69, 68, 63) on rgb(247, 247, 245)": 9.1,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(18, 78, 131) on rgb(255, 255, 255)": 8.6,
+   "rgb(142, 42, 23) on rgb(247, 247, 245)": 7.85
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 31,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   },
+   {
+    "t": "Approval name",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Who issues it",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   },
+   {
+    "t": "Date needed",
+    "hasField": true,
+    "gap": 29,
+    "fieldH": 48,
+    "fieldW": 468
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "For example, Permit to drill",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   },
+   {
+    "name": "text",
+    "lab": true,
+    "ph": "Year, month, day",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Open wash",
+   "Updated: Sat, Nov 21",
+   "Planning",
+   "Phase 1 of 9",
+   "Approval",
+   "Approval name",
+   "Who issues it",
+   "Date needed"
+  ],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nOpen wash\nNew project\nNot set up yet\nSync will be set up later\nHome\n›\nOpen wash\nOpen wash\nUpdated: Sat, Nov 21\nPlanning\nPhase 1 of 9\nPlanning\ncurrent phase\nGetting approvals\nBuilding\nRunning\nEarly cleanup\nClosing earthwork\nFinal reseeding\nWatching regrowth\nBond release\nWhat's next\nNext study due\nNo date yet\nMark done\nFill in when you're ready\nAdd the location\nAdd the land manager\nAdd the permit date\nAdd the bond details\nAdd key dates\nMap\nDirections\nSite location\nFrom the first photo, or tap to set it by hand\nPhoto timeline\nAdd photo\n\nPhotos you add will show here, grouped by phase.\n\nDetails\nApprovals\nAdd the permit date\nCleanup bond\nPeople and equipment\nNotes\nApproval\nApproval name\nWho issues it\nDate needed\nType the approval name.\nCancel\nSave",
+  "name": "face-form-errors-approval-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(255, 255, 255) on rgb(18, 78, 131)": 8.6,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26,
+   "rgb(25, 25, 25) on rgb(247, 247, 245)": 16.39,
+   "rgb(69, 68, 63) on rgb(247, 247, 245) (secondary)": 9.1,
+   "rgb(18, 78, 131) on rgb(247, 247, 245)": 8.01
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 13,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [
+   "Cedar draw"
+  ],
+  "tiles": [
+   458,
+   458,
+   458
+  ],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nSample mesa\nNew project\nNot set up yet\nSync will be set up later\nHome\nNew project\nCedar draw\nBench 2\nEarly cleanup · Phase 5 of 9\nWeed and erosion check\nNo date yet\nUpdated: Sat, Nov 21\nSample mesa\nSample area\nPlanning · Phase 1 of 9\nNext study due\nNo date yet\nUpdated: Sat, Nov 21\nNew project\nAdd a name and a photo. Fill in the rest later.",
+  "name": "face-home-photo-tile-w1280.png"
+ },
+ {
+  "vw": 1280,
+  "pairs": {
+   "rgb(25, 25, 25) on rgb(243, 242, 239)": 15.7,
+   "rgb(25, 25, 25) on rgb(230, 238, 246)": 15.01,
+   "rgb(69, 68, 63) on rgb(243, 242, 239)": 8.72,
+   "rgb(18, 78, 131) on rgb(243, 242, 239)": 7.68,
+   "rgb(69, 68, 63) on rgb(243, 242, 239) (secondary)": 8.72,
+   "rgb(25, 25, 25) on rgb(255, 255, 255)": 17.58,
+   "rgb(25, 25, 25) on rgb(237, 236, 232)": 14.87,
+   "rgb(69, 68, 63) on rgb(237, 236, 232) (secondary)": 8.26
+  },
+  "minMain": 7.68,
+  "minSec": 8.26,
+  "minFont": 15,
+  "small": [],
+  "taps": 8,
+  "smallTaps": [],
+  "clipped": [],
+  "hScroll": false,
+  "docW": 1280,
+  "fonts": [
+   "Inter 500 loaded",
+   "Inter 600 loaded",
+   "Inter 700 loaded",
+   "Inter 800 loaded"
+  ],
+  "sideW": 272,
+  "labels": [
+   {
+    "t": "",
+    "hasField": true,
+    "gap": 0,
+    "fieldH": 48,
+    "fieldW": 247
+   }
+  ],
+  "fields": [
+   {
+    "name": "search",
+    "lab": true,
+    "ph": "Search projects",
+    "h": 48,
+    "phColor": "rgb(69, 68, 63)"
+   }
+  ],
+  "overPhoto": [],
+  "tiles": [],
+  "needs": [],
+  "text": "Reclamation\nHome\nComing up\nPhotos\nSettings\nProjects\nCedar draw\nNew project\nNot set up yet\nSync will be set up later\nPhotos\nCedar draw\nSat, Nov 21",
+  "name": "face-photos-real-w1280.png"
+ }
+]
