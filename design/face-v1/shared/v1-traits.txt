@@ -1,0 +1,8 @@
+Roomy tiles
+Paper
+light mode only
+main text at least 7:1
+tap targets at least 48 px
+status as word plus icon
+no disclaimer
+neutral placeholder text
