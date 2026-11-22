@@ -16,7 +16,7 @@ use crate::maptiles::MapTiles;
 use crate::photos::{self, marked_jpeg, PhotoStore};
 use crate::webdav::WebDav;
 
-pub const VERSION: &str = "phase-1";
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub struct OpenOptions {
     pub dir: PathBuf,
