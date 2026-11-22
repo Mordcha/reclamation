@@ -39,16 +39,23 @@ impl PhotoStore {
         self.dir.join(format!("{sha256}.thumb.jpg"))
     }
 
+    /// Screen copy used by the hero and other large pictures.
+    pub fn screen_path_for(&self, sha256: &str) -> PathBuf {
+        self.dir.join(format!("{sha256}.screen.jpg"))
+    }
+
     pub fn has(&self, sha256: &str) -> bool {
         self.path_for(sha256).is_file()
     }
 
-    /// Store a JPEG under its SHA-256. The same bytes always land on the same
-    /// name, so two devices never overwrite each other's photos.
+    /// Store a JPEG under the SHA-256 of the original bytes. The file on disk
+    /// is those bytes, untouched. A screen copy (long side 2560, JPEG quality
+    /// 90) is written beside it when the original is larger than that. A 320
+    /// px thumbnail is the only smaller copy.
     ///
-    /// Phone cameras hand us 12 megapixel files. Those are shrunk so the long
-    /// edge is at most 2560 pixels before they are stored. The hash is of the
-    /// bytes we keep. Smaller files are stored unchanged.
+    /// The previous store replaced anything over 2560 px with a Triangle
+    /// resize at JPEG quality 80, and named the file by the hash of that
+    /// smaller file. The screen then showed the 320 px thumbnail.
     pub fn save_jpeg(&self, bytes: &[u8]) -> Result<StoredPhoto> {
         self.save_jpeg_max_edge(bytes, 2560)
     }
@@ -58,43 +65,38 @@ impl PhotoStore {
             return Err(Error::new("photo is not a jpeg"));
         }
         let decoded = image::load_from_memory(bytes)?;
+        let sha256 = sha256_hex(bytes);
+        let path = self.path_for(&sha256);
+        if !path.exists() {
+            write_atomic(&path, bytes)?;
+        }
+        let screen_path = self.screen_path_for(&sha256);
+        let thumb_path = self.thumb_path_for(&sha256);
         let long_edge = decoded.width().max(decoded.height());
-        let stored = if max_edge > 0 && long_edge > max_edge {
-            let scaled = decoded.resize(max_edge, max_edge, FilterType::Triangle);
-            let encoded = encode_jpeg(&scaled.to_rgb8(), 80)?;
-            let sha256 = sha256_hex(&encoded);
-            self.write_original_and_thumb(&sha256, &encoded, &scaled)?;
-            return Ok(StoredPhoto {
-                sha256,
-                bytes: encoded.len(),
-            });
+        if max_edge > 0 && long_edge > max_edge {
+            let scaled = decoded.resize(max_edge, max_edge, FilterType::Lanczos3);
+            if !screen_path.exists() {
+                write_atomic(&screen_path, &encode_jpeg(&scaled.to_rgb8(), 90)?)?;
+            }
+            if !thumb_path.exists() {
+                let thumb = scaled.thumbnail(320, 320).to_rgb8();
+                write_atomic(&thumb_path, &encode_jpeg(&thumb, 70)?)?;
+            }
         } else {
-            bytes.to_vec()
-        };
-        let sha256 = sha256_hex(&stored);
-        self.write_original_and_thumb(&sha256, &stored, &decoded)?;
+            if !screen_path.exists() {
+                // Already small enough. The screen copy is the original file,
+                // not a second compression.
+                write_atomic(&screen_path, bytes)?;
+            }
+            if !thumb_path.exists() {
+                let thumb = decoded.thumbnail(320, 320).to_rgb8();
+                write_atomic(&thumb_path, &encode_jpeg(&thumb, 70)?)?;
+            }
+        }
         Ok(StoredPhoto {
             sha256,
-            bytes: stored.len(),
+            bytes: bytes.len(),
         })
-    }
-
-    fn write_original_and_thumb(
-        &self,
-        sha256: &str,
-        original: &[u8],
-        image: &image::DynamicImage,
-    ) -> Result<()> {
-        let path = self.path_for(sha256);
-        if !path.exists() {
-            write_atomic(&path, original)?;
-        }
-        let thumb_path = self.thumb_path_for(sha256);
-        if !thumb_path.exists() {
-            let thumb = image.thumbnail(320, 320).to_rgb8();
-            write_atomic(&thumb_path, &encode_jpeg(&thumb, 70)?)?;
-        }
-        Ok(())
     }
 
     pub fn read(&self, sha256: &str) -> Result<Vec<u8>> {
@@ -454,22 +456,27 @@ mod tests {
                     .unwrap_or(false)
             })
             .count();
-        // Original plus thumbnail.
-        assert_eq!(jpg_count, 2);
+        // Original, screen copy, and thumbnail.
+        assert_eq!(jpg_count, 3);
         assert!(store.thumb_path_for(&first.sha256).is_file());
+        assert_eq!(
+            std::fs::read(store.screen_path_for(&first.sha256)).unwrap(),
+            jpeg
+        );
     }
 
     #[test]
-    fn large_photo_is_shrunk_before_it_is_stored() {
+    fn large_photo_keeps_the_original_and_a_screen_copy() {
         let dir = tempfile::tempdir().unwrap();
         let store = PhotoStore::open(dir.path()).unwrap();
         let jpeg = solid_jpeg(3000, 1200, [40, 90, 60]).unwrap();
         let stored = store.save_jpeg(&jpeg).unwrap();
-        let kept = store.read(&stored.sha256).unwrap();
-        let decoded = image::load_from_memory(&kept).unwrap();
-        assert!(decoded.width().max(decoded.height()) <= 2560);
-        assert!(decoded.width() >= 2000, "width {}", decoded.width());
-        assert!(store.thumb_path_for(&stored.sha256).is_file());
+        assert_eq!(store.read(&stored.sha256).unwrap(), jpeg);
+        let screen_bytes = std::fs::read(store.screen_path_for(&stored.sha256)).unwrap();
+        assert_ne!(screen_bytes, jpeg);
+        let screen = image::load_from_memory(&screen_bytes).unwrap();
+        assert_eq!(screen.width().max(screen.height()), 2560);
+        assert!(screen.width() >= 2000, "width {}", screen.width());
         let thumb = image::load_from_memory(&store.read_thumb(&stored.sha256).unwrap()).unwrap();
         assert!(thumb.width() <= 320 && thumb.height() <= 320);
     }

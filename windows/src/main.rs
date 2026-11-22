@@ -29,15 +29,15 @@ mod shell {
 
     use reclamation_core::{Core, OpenOptions as CoreOpen, SystemClock, MAX_SKEW_MS};
     use serde_json::{json, Value};
-    use windows::Win32::UI::Controls::Dialogs::{
-        GetOpenFileNameW, OPENFILENAMEW, OFN_FILEMUSTEXIST, OFN_PATHMUSTEXIST,
-    };
-    use windows::Win32::UI::Shell::ShellExecuteW;
     use webview2_com::{
         CoTaskMemPWSTR, CreateCoreWebView2ControllerCompletedHandler,
         CreateCoreWebView2EnvironmentCompletedHandler, Microsoft::Web::WebView2::Win32::*,
         NavigationStartingEventHandler, WebMessageReceivedEventHandler,
     };
+    use windows::Win32::UI::Controls::Dialogs::{
+        GetOpenFileNameW, OFN_FILEMUSTEXIST, OFN_PATHMUSTEXIST, OPENFILENAMEW,
+    };
+    use windows::Win32::UI::Shell::ShellExecuteW;
     use windows::{
         core::*,
         Win32::{
@@ -198,6 +198,7 @@ mod shell {
             .unwrap_or("");
         match method {
             "pick_photo" => pick_photo(host, parsed.as_ref().unwrap()),
+            "clear_photo" => clear_photo(host, parsed.as_ref().unwrap()),
             "save_pending_photo" => save_pending_photo(host, parsed.as_ref().unwrap()),
             "open_directions" => open_directions(host.hwnd, parsed.as_ref().unwrap()),
             _ => host.core.handle_json(text),
@@ -215,14 +216,29 @@ mod shell {
     fn pick_photo(host: &mut Host, parsed: &Value) -> String {
         let id = parsed.get("id").cloned().unwrap_or(Value::Null);
         match choose_jpeg(host.hwnd) {
-            Ok(Some(bytes)) => {
-                let len = bytes.len();
+            Ok(Some((name, bytes))) => {
+                let meta = reclamation_core::jpeg_meta(&bytes);
+                let located = meta.lat.is_some() && meta.lon.is_some();
+                let preview = host.core.photos_dir().join("_pending.jpg");
+                if let Err(err) = std::fs::write(&preview, &bytes) {
+                    return reply_err(&id, &err.to_string());
+                }
                 host.pending_photo = Some(bytes);
-                reply_ok(&id, json!({"picked": true, "bytes": len}))
+                reply_ok(
+                    &id,
+                    json!({"picked": true, "name": name, "located": located, "src": "photos/_pending.jpg"}),
+                )
             }
             Ok(None) => reply_ok(&id, json!({"picked": false})),
             Err(err) => reply_err(&id, &err.to_string()),
         }
+    }
+
+    fn clear_photo(host: &mut Host, parsed: &Value) -> String {
+        let id = parsed.get("id").cloned().unwrap_or(Value::Null);
+        host.pending_photo = None;
+        let _ = std::fs::remove_file(host.core.photos_dir().join("_pending.jpg"));
+        reply_ok(&id, json!({"cleared": true}))
     }
 
     fn save_pending_photo(host: &mut Host, parsed: &Value) -> String {
@@ -239,10 +255,13 @@ mod shell {
             .and_then(|v| v.as_i64())
             .unwrap_or(0) as i32;
         match host.core.save_photo_tz(eid, &bytes, None, None, tz) {
-            Ok(saved) => reply_ok(
-                &id,
-                json!({"eid": saved.eid, "sha256": saved.sha256, "bytes": saved.bytes}),
-            ),
+            Ok(saved) => {
+                let _ = std::fs::remove_file(host.core.photos_dir().join("_pending.jpg"));
+                reply_ok(
+                    &id,
+                    json!({"eid": saved.eid, "sha256": saved.sha256, "bytes": saved.bytes}),
+                )
+            }
             Err(err) => {
                 host.pending_photo = Some(bytes);
                 reply_err(&id, &err.to_string())
@@ -250,17 +269,41 @@ mod shell {
         }
     }
 
+    fn url_query(text: &str) -> String {
+        let mut out = String::new();
+        for b in text.bytes() {
+            match b {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                    out.push(b as char)
+                }
+                _ => out.push_str(&format!("%{b:02X}")),
+            }
+        }
+        out
+    }
+
     fn open_directions(hwnd: HWND, parsed: &Value) -> String {
         let id = parsed.get("id").cloned().unwrap_or(Value::Null);
         let lat = parsed.pointer("/params/lat").and_then(|v| v.as_f64());
         let lon = parsed.pointer("/params/lon").and_then(|v| v.as_f64());
-        let (Some(lat), Some(lon)) = (lat, lon) else {
+        let address = parsed
+            .pointer("/params/address")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
+        let url = if let (Some(lat), Some(lon)) = (lat, lon) {
+            if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
+                return reply_err(&id, "That location is not on the map.");
+            }
+            format!("https://www.openstreetmap.org/directions?to={lat},{lon}")
+        } else if !address.is_empty() {
+            format!(
+                "https://www.openstreetmap.org/search?query={}",
+                url_query(address)
+            )
+        } else {
             return reply_err(&id, "Set a location first.");
         };
-        if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
-            return reply_err(&id, "That location is not on the map.");
-        }
-        let url = format!("https://www.openstreetmap.org/directions?to={lat},{lon}");
         let wide: Vec<u16> = url.encode_utf16().chain(std::iter::once(0)).collect();
         unsafe {
             ShellExecuteW(
@@ -275,11 +318,9 @@ mod shell {
         reply_ok(&id, json!({"opened": true}))
     }
 
-    fn choose_jpeg(hwnd: HWND) -> std::io::Result<Option<Vec<u8>>> {
+    fn choose_jpeg(hwnd: HWND) -> std::io::Result<Option<(String, Vec<u8>)>> {
         let mut file = vec![0u16; 32768];
-        let filter: Vec<u16> = "JPEG photos\0*.jpg;*.jpeg\0\0"
-            .encode_utf16()
-            .collect();
+        let filter: Vec<u16> = "JPEG photos\0*.jpg;*.jpeg\0\0".encode_utf16().collect();
         let title: Vec<u16> = "Choose a photo\0".encode_utf16().collect();
         let mut ofn: OPENFILENAMEW = unsafe { std::mem::zeroed() };
         ofn.lStructSize = std::mem::size_of::<OPENFILENAMEW>() as u32;
@@ -295,6 +336,11 @@ mod shell {
         }
         let end = file.iter().position(|c| *c == 0).unwrap_or(file.len());
         let path = String::from_utf16_lossy(&file[..end]);
+        let name = std::path::Path::new(&path)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("Photo")
+            .to_string();
         let bytes = std::fs::read(path)?;
         if bytes.len() > 40_000_000 {
             return Err(std::io::Error::other("That photo is too large."));
@@ -302,7 +348,7 @@ mod shell {
         if bytes.len() < 3 || bytes[0] != 0xFF || bytes[1] != 0xD8 {
             return Err(std::io::Error::other("Choose a JPEG photo."));
         }
-        Ok(Some(bytes))
+        Ok(Some((name, bytes)))
     }
 
     fn create_window() -> Result<HWND> {

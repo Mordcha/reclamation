@@ -14,6 +14,7 @@ use crate::index::Index;
 use crate::logstore::{Event, LogStore};
 use crate::maptiles::MapTiles;
 use crate::photos::{self, marked_jpeg, PhotoStore};
+use crate::place::parse_coordinates;
 use crate::webdav::WebDav;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -543,6 +544,13 @@ impl Core {
                 "rebuild_ms": self.last_rebuild_ms as u64,
                 "max_skew_ms": self.max_skew_ms,
             })),
+            "parse_place" => {
+                let text = req_str(params, "text")?;
+                match parse_coordinates(text) {
+                    Some((lat, lon)) => Ok(json!({"kind": "coordinates", "lat": lat, "lon": lon})),
+                    None => Ok(json!({"kind": "address"})),
+                }
+            }
             "create" => {
                 let entity = req_str(params, "entity")?;
                 let eid = params
@@ -1016,7 +1024,7 @@ fn field_kind(entity: &str, field: &str) -> Option<FieldKind> {
             | "seed_applied" | "seasons_done" | "release_requested" | "bond_still_held",
         ) => FieldKind::Short,
         ("project", "phase") => FieldKind::Phase,
-        ("project", "note" | "key_dates") => FieldKind::Long,
+        ("project", "note" | "key_dates" | "location_text") => FieldKind::Long,
         ("project", "hero_sha256") => FieldKind::Sha,
         ("project", "lat") | ("photo", "lat") => FieldKind::Lat,
         ("project", "lon") | ("photo", "lon") => FieldKind::Lon,
