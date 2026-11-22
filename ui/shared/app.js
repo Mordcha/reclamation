@@ -82,6 +82,7 @@
   let view = 'home';
   let pid = '';
   let sheet = null;
+  let moveTo = 0;
   let toast = null;
   let toastUndo = null;
   let toastTimer = null;
@@ -250,7 +251,11 @@
   }
 
   function phaseStrip(p) {
-    return `<ol class="phases">${PHASES.map((n, i) => `<li class="${i < p.phase ? 'past' : i === p.phase ? 'now' : 'future'}">${i < p.phase ? ic('done') : i === p.phase ? ic('pin') : '<span class="dot" aria-hidden="true"></span>'}<span>${n}</span>${i === p.phase ? '<span class="visually-hidden">current phase</span>' : ''}</li>`).join('')}</ol>`;
+    return `<ol class="phases">${PHASES.map((n, i) => {
+      const state = i < p.phase ? 'past' : i === p.phase ? 'now' : 'future';
+      const name = `Phase ${i + 1} of 9, ${n}${i === p.phase ? ', current' : ''}`;
+      return `<li class="${state}" role="button" tabindex="0" data-act="phase" data-phase="${i}" aria-label="${esc(name)}">${i < p.phase ? ic('done') : i === p.phase ? ic('pin') : '<span class="dot" aria-hidden="true"></span>'}<span>${n}</span>${i === p.phase ? '<span class="visually-hidden">current phase</span>' : ''}</li>`;
+    }).join('')}</ol>`;
   }
 
   function timeline(p) {
@@ -307,9 +312,10 @@
     const when = hasDate ? esc(p.when) : 'No date yet';
     const st = hasDate ? status(p.status || 'ok') : '';
     const fills = (p.fill || []).map((label) => `<li><button class="btn prompt" data-act="prompt" data-prompt="${promptId(label)}">${ic('plus')}<span>${esc(label)}</span></button></li>`).join('');
+    const done = p.mark_done ? `<button class="btn main next-done" data-act="mark-done">${ic('done')}<span>Mark done</span></button>` : '';
     return `<section class="card next ${late ? 'is-late' : ''}"><div class="card-h"><h2>What's next</h2>${st}</div>
   <div class="next-main"><div><div class="sec">${esc(p.next || '')}</div><div class="big-date">${when}</div><div class="sec">${esc(p.left || '')}</div></div>
-  <button class="btn main next-done" data-act="mark-done">${ic('done')}<span>Mark done</span></button></div>
+  ${done}</div>
   <ul class="fill"><li><b>Fill in when you're ready</b></li>${fills}</ul></section>`;
   }
 
@@ -369,7 +375,7 @@
 
   function sheetHtml() {
     if (!sheet) return '';
-    const err = sheetError ? `<span class="sec">${esc(sheetError)}</span>` : '';
+    const err = sheetError ? sheetNotice(sheetError) : '';
     let body = '';
     let title = 'New project';
     if (sheet === 'new') {
@@ -405,6 +411,13 @@
     } else if (sheet === 'approval') {
       title = 'Approval';
       body = `${field('Approval name', 'title', 'For example, Permit to drill')}${field('Who issues it', 'issuer', '')}${field('Date needed', 'needed_by', 'Year, month, day')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+    } else if (sheet === 'move') {
+      const p = findProject();
+      const dest = PHASES[moveTo] || '';
+      const back = p && moveTo < p.phase;
+      title = `Move ${p ? p.name : 'this project'} to ${dest}?`;
+      const note = back ? '<p>This moves the project back a step.</p>' : '';
+      body = `${note}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="confirm-phase">${ic('done')}<span>Move to ${esc(dest)}</span></button></div>`;
     }
     return `<div class="scrim" data-act="close-sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qc-h">
   <div class="card-h"><h2 id="qc-h">${title}</h2><button class="btn quiet iconbtn" type="button" data-act="close-sheet" aria-label="Close">${ic('x')}</button></div>
@@ -428,7 +441,9 @@
       searchFocused = false;
     } else if (focusSheet) {
       const input = document.querySelector('.sheet input');
+      const main = document.querySelector('.sheet .btn.main');
       if (input) input.focus();
+      else if (sheet === 'move' && main) main.focus();
       focusSheet = false;
     }
     paintMapIfNeeded();
@@ -469,20 +484,22 @@
     return new Date(y, mo - 1, d, 12, 0, 0, 0).getTime();
   }
 
+  function sheetNotice(message) {
+    return `<div class="notice" role="alert" data-sheet-error>${status('late', message)}</div>`;
+  }
+
   function showSheetError(message) {
     sheetError = message;
     const box = document.querySelector('.sheet');
     if (!box) { render(); return; }
-    let note = box.querySelector('[data-sheet-error]');
-    if (!note) {
-      note = document.createElement('span');
-      note.className = 'sec';
-      note.setAttribute('data-sheet-error', '');
-      const end = box.querySelector('.end');
-      if (end) box.insertBefore(note, end);
-      else box.appendChild(note);
-    }
-    note.textContent = message;
+    const existing = box.querySelector('[data-sheet-error]');
+    if (existing) existing.remove();
+    const wrap = document.createElement('div');
+    wrap.innerHTML = sheetNotice(message);
+    const note = wrap.firstElementChild;
+    const end = box.querySelector('.end');
+    if (end) box.insertBefore(note, end);
+    else box.appendChild(note);
   }
 
   async function createProject() {
@@ -701,6 +718,32 @@
     render();
   }
 
+  function askPhase(index) {
+    const p = findProject();
+    if (!p || !Number.isInteger(index) || index < 0 || index >= PHASES.length || index === p.phase) return;
+    moveTo = index;
+    sheet = 'move';
+    sheetError = '';
+    focusSheet = true;
+    render();
+  }
+
+  async function confirmPhase() {
+    const p = findProject();
+    if (!p || moveTo === p.phase) { sheet = null; render(); return; }
+    const dest = PHASES[moveTo];
+    const previous = p.phase_name || PHASES[p.phase] || 'Planning';
+    const eid = p.eid;
+    const saved = await rpc('set_field', { entity: 'project', eid, field: 'phase', value: dest });
+    if (!saved.ok) { loadState = 'error'; render(); return; }
+    sheet = null;
+    showToast('Moved to ' + dest, async () => {
+      await rpc('set_field', { entity: 'project', eid, field: 'phase', value: previous });
+      await refresh();
+    });
+    await refresh();
+  }
+
   document.addEventListener('click', (e) => {
     const fig = e.target.closest('figure[data-href]');
     if (fig && !e.target.closest('[data-act]')) {
@@ -716,7 +759,7 @@
     if (!el) return;
     const act = el.dataset.act;
     if (act === 'close-sheet-bg' && e.target !== el) return;
-    if (['fold', 'unfold', 'menu', 'retry', 'undo', 'create', 'close-sheet', 'close-sheet-bg', 'pick', 'save', 'mark-done', 'add-photo', 'prompt', 'caption', 'directions'].includes(act)) {
+    if (['fold', 'unfold', 'menu', 'retry', 'undo', 'create', 'close-sheet', 'close-sheet-bg', 'pick', 'save', 'mark-done', 'add-photo', 'prompt', 'caption', 'directions', 'phase', 'confirm-phase'].includes(act)) {
       e.preventDefault();
     }
     if (act === 'fold') {
@@ -757,6 +800,8 @@
     }
     if (act === 'create') createProject();
     if (act === 'save') saveSheet();
+    if (act === 'phase') askPhase(Number(el.dataset.phase));
+    if (act === 'confirm-phase') confirmPhase();
     if (act === 'mark-done') markDone();
     if (act === 'add-photo') addPhoto();
     if (act === 'directions') directions();
@@ -782,6 +827,11 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('map')) {
       openPrompt('location');
+    }
+    const step = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-act="phase"]');
+    if (step) {
+      e.preventDefault();
+      step.click();
     }
     if (e.key === 'Escape' && sheet) {
       sheet = null;

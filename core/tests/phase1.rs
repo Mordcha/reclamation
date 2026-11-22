@@ -203,6 +203,58 @@ fn photo_gps_sets_the_project_pin_without_replacing_a_hand_set_one() {
     assert!((lat - 39.5).abs() < 0.001, "{lat}");
 }
 
+#[test]
+fn phase_change_and_undo_stay_in_the_log_after_rebuild() {
+    let dir = tempfile::tempdir().unwrap();
+    let now = at(2026, 11, 21);
+    let shared = clock(now);
+    let mut core = Core::open(dir.path(), "laptop", shared.clone()).unwrap();
+    let eid = core
+        .create(
+            "project",
+            None,
+            serde_json::Map::from_iter([
+                ("name".into(), json!("Cedar draw")),
+                ("phase".into(), json!("Planning")),
+            ]),
+        )
+        .unwrap();
+    core.set_field("project", &eid, "phase", json!("Building"))
+        .unwrap();
+    let moved = core.screen(now, 0).unwrap();
+    assert_eq!(moved["projects"][0]["phase_name"], json!("Building"));
+    assert_eq!(moved["projects"][0]["phase"], json!(2));
+    assert_eq!(moved["projects"][0]["next"], json!("Last inspection"));
+    // Undo is a new line. The earlier phase stays in the log.
+    core.set_field("project", &eid, "phase", json!("Planning"))
+        .unwrap();
+    let phases: Vec<_> = core
+        .export_events()
+        .unwrap()
+        .into_iter()
+        .filter(|event| event.entity == "project" && event.eid == eid && event.field == "phase")
+        .map(|event| event.value)
+        .collect();
+    assert_eq!(
+        phases,
+        vec![json!("Planning"), json!("Building"), json!("Planning")]
+    );
+    drop(core);
+    std::fs::remove_file(dir.path().join("index.sqlite")).unwrap();
+    let core = Core::open(dir.path(), "laptop", shared).unwrap();
+    let screen = core.screen(now, 0).unwrap();
+    assert_eq!(screen["projects"][0]["phase_name"], json!("Planning"));
+    assert_eq!(screen["projects"][0]["next"], json!("Next study due"));
+    let again: Vec<_> = core
+        .export_events()
+        .unwrap()
+        .into_iter()
+        .filter(|event| event.field == "phase")
+        .map(|event| event.value)
+        .collect();
+    assert_eq!(again, phases);
+}
+
 fn exif_jpeg() -> Vec<u8> {
     let plain = reclamation_core::solid_jpeg(16, 12, [30, 80, 40]).unwrap();
     // Reuse the same layout the photo unit test writes. Inline a tiny copy
