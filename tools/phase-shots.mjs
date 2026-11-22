@@ -128,7 +128,13 @@ async function save(page, name) {
   await page.close();
 }
 
+const only = process.env.PHASE_ONLY || '';
+function wanted(base) {
+  return !only || only === base;
+}
+
 for (const [w, h, suffix] of [[1440, 900, ''], [1280, 800, '-w1280']]) {
+  if (wanted('phase-before')) {
   const start = await open(w, h, '#project/cedar', screen([before]));
   await start.waitForSelector('[data-act="phase"]');
   const small = await start.evaluate(() => [...document.querySelectorAll('[data-act="phase"]')].filter((el) => {
@@ -137,40 +143,55 @@ for (const [w, h, suffix] of [[1440, 900, ''], [1280, 800, '-w1280']]) {
   }).map((el) => el.getAttribute('aria-label')));
   if (small.length) console.log('UNDER 48', w, small);
   await save(start, `phase-before${suffix}.png`);
+  }
 
+  if (wanted('phase-confirm-forward')) {
   const forward = await open(w, h, '#project/cedar', screen([before]));
   await forward.waitForSelector('[data-phase="2"]');
   await forward.click('[data-phase="2"]');
   await forward.waitForFunction(() => document.body.innerText.includes('Move Cedar draw to Building?'));
   await save(forward, `phase-confirm-forward${suffix}.png`);
+  }
 
+  if (wanted('phase-confirm-back')) {
   const backward = await open(w, h, '#project/cedar', screen([backFrom]));
   await backward.waitForSelector('[data-phase="1"]');
   await backward.click('[data-phase="1"]');
-  await backward.waitForFunction(() => document.body.innerText.includes('back a step'));
+  await backward.waitForFunction(() => document.body.innerText.includes('earlier phase'));
   await save(backward, `phase-confirm-back${suffix}.png`);
+  }
 
+  if (wanted('phase-after')) {
   const after = await open(w, h, '#project/cedar', screen([building], 'Moved to Building'));
   await after.waitForFunction(() => document.body.innerText.includes('Moved to Building') && document.body.innerText.includes('Phase 3 of 9'));
   await save(after, `phase-after${suffix}.png`);
+  }
 
+  if (wanted('phase-home-after')) {
   const home = await open(w, h, '#home', screen([building]));
   await home.waitForFunction(() => document.body.innerText.includes('Last inspection') && document.body.innerText.includes('Phase 3 of 9'));
   await save(home, `phase-home-after${suffix}.png`);
+  }
 
+  if (wanted('phase-last')) {
   const end = await open(w, h, '#project/bond', screen([last]));
   await end.waitForFunction(() => document.body.innerText.includes('Bond release') && document.body.innerText.includes('Phase 9 of 9'));
   await save(end, `phase-last${suffix}.png`);
+  }
 
+  if (wanted('phase-no-next')) {
   const quiet = await open(w, h, '#project/quiet', screen([noNext]));
   await quiet.waitForFunction(() => document.body.innerText.includes('No date yet') && !document.body.innerText.includes('Mark done'));
   await save(quiet, `phase-no-next${suffix}.png`);
+  }
 
+  if (wanted('phase-form-warning')) {
   const warn = await open(w, h, '#new', screen([before]));
   await warn.waitForSelector('.sheet');
   await warn.click('[data-act="create"]');
   await warn.waitForSelector('.sheet .notice');
   await save(warn, `phase-form-warning${suffix}.png`);
+  }
 }
 
 await browser.close();

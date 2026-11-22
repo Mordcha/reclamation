@@ -416,7 +416,7 @@
       const dest = PHASES[moveTo] || '';
       const back = p && moveTo < p.phase;
       title = `Move ${p ? p.name : 'this project'} to ${dest}?`;
-      const note = back ? '<p>This moves the project back a step.</p>' : '';
+      const note = back ? '<p>This moves the project back to an earlier phase.</p>' : '';
       body = `${note}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="confirm-phase">${ic('done')}<span>Move to ${esc(dest)}</span></button></div>`;
     }
     return `<div class="scrim" data-act="close-sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qc-h">
@@ -738,7 +738,11 @@
     if (!saved.ok) { loadState = 'error'; render(); return; }
     sheet = null;
     showToast('Moved to ' + dest, async () => {
-      await rpc('set_field', { entity: 'project', eid, field: 'phase', value: previous });
+      const undone = await rpc('set_field', { entity: 'project', eid, field: 'phase', value: previous });
+      if (!undone || !undone.ok) {
+        showToast("Couldn't undo. The project is still in " + dest, null);
+        return;
+      }
       await refresh();
     });
     await refresh();
