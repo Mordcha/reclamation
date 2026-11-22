@@ -200,12 +200,17 @@
   <div class="top-act">${homeBtn}</div></header>`;
   }
 
+  function scheduled(p) {
+    return !!(p && p.when);
+  }
+
   function tile(p) {
-    const when = p.when ? esc(p.when) : 'Add a date';
+    const when = scheduled(p) ? esc(p.when) : 'No date yet';
+    const st = scheduled(p) ? status(p.status || 'ok') : '';
     return `<a class="tile" href="#project/${esc(p.eid)}">${photoMarkup(p)}
    <div class="t-name strip"><b class="t-title">${esc(p.name)}</b><span class="sec">${esc(p.site || '')}</span></div>
    <div class="t-body"><div class="t-phase">${phaseLine(p.phase, p.phase_name)}${bar(p.phase || 0)}</div>
-   <div class="t-next"><div><div class="sec">${esc(p.next || '')}</div><b class="t-when">${when}</b></div>${status(p.status || 'ok')}</div>
+   <div class="t-next"><div><div class="sec">${esc(p.next || '')}</div><b class="t-when">${when}</b></div>${st}</div>
    <div class="sec t-upd">${esc(p.updated || '')}</div></div></a>`;
   }
 
@@ -297,10 +302,12 @@
   }
 
   function whatsNext(p) {
-    const late = p.status === 'late';
-    const when = p.when ? esc(p.when) : 'Add a date';
+    const hasDate = scheduled(p);
+    const late = hasDate && p.status === 'late';
+    const when = hasDate ? esc(p.when) : 'No date yet';
+    const st = hasDate ? status(p.status || 'ok') : '';
     const fills = (p.fill || []).map((label) => `<li><button class="btn prompt" data-act="prompt" data-prompt="${promptId(label)}">${ic('plus')}<span>${esc(label)}</span></button></li>`).join('');
-    return `<section class="card next ${late ? 'is-late' : ''}"><div class="card-h"><h2>What's next</h2>${status(p.status || 'ok')}</div>
+    return `<section class="card next ${late ? 'is-late' : ''}"><div class="card-h"><h2>What's next</h2>${st}</div>
   <div class="next-main"><div><div class="sec">${esc(p.next || '')}</div><div class="big-date">${when}</div><div class="sec">${esc(p.left || '')}</div></div>
   <button class="btn main next-done" data-act="mark-done">${ic('done')}<span>Mark done</span></button></div>
   <ul class="fill"><li><b>Fill in when you're ready</b></li>${fills}</ul></section>`;
@@ -383,21 +390,21 @@
       body = `${field('Land manager', 'land_manager', 'Who manages this land')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'dates') {
       title = 'Key date';
-      body = `${field('What is due', 'title', 'Next study due')}${field('Date', 'date', '2026-12-14')}<span class="sec">Year, month, day. For example 2026-12-14.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      body = `${field('What is due', 'title', 'For example, Next study due')}${field('Date', 'date', 'Year, month, day')}<span class="sec">Year, month, day. For example 2026-12-14.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'location') {
       title = 'Location';
       const p = findProject();
       const preset = p && typeof p.lat === 'number' ? `${p.lat}, ${p.lon}` : '';
-      body = `<label class="field"><b>Latitude, longitude</b><input type="text" data-field="where" placeholder="39.74, -105.00" value="${esc(preset)}"></label><span class="sec">Two numbers, separated by a comma.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      body = `<label class="field"><b>Latitude, longitude</b><input type="text" data-field="where" placeholder="For example, 39.74, -105.00" value="${esc(preset)}"></label><span class="sec">Two numbers, separated by a comma.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'bond') {
       title = 'Cleanup bond';
-      body = `${field('Who holds the bond', 'bond_holder', '')}${field('Bond type', 'bond_type', '')}${field('Amount', 'bond_amount', 'Type what is written down')}${field('Date posted', 'bond_posted', '')}<span class="sec">Saved as you type it. Nothing is calculated.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      body = `${field('Who holds the bond', 'bond_holder', '')}${field('Bond type', 'bond_type', '')}${field('Amount', 'bond_amount', 'Type what is written down')}${field('Date posted', 'bond_posted', '')}<span class="sec">Kept exactly as you type it. Nothing is calculated.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'person') {
       title = 'Person or machine';
-      body = `${field('Role', 'role', 'Operator')}${field('Name', 'name', '')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      body = `${field('Role', 'role', 'For example, Operator')}${field('Name', 'name', '')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'approval') {
       title = 'Approval';
-      body = `${field('Approval name', 'title', 'Permit to drill')}${field('Who issues it', 'issuer', '')}${field('Date needed', 'needed_by', '2026-12-14')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      body = `${field('Approval name', 'title', 'For example, Permit to drill')}${field('Who issues it', 'issuer', '')}${field('Date needed', 'needed_by', 'Year, month, day')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     }
     return `<div class="scrim" data-act="close-sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qc-h">
   <div class="card-h"><h2 id="qc-h">${title}</h2><button class="btn quiet iconbtn" type="button" data-act="close-sheet" aria-label="Close">${ic('x')}</button></div>
@@ -462,12 +469,28 @@
     return new Date(y, mo - 1, d, 12, 0, 0, 0).getTime();
   }
 
+  function showSheetError(message) {
+    sheetError = message;
+    const box = document.querySelector('.sheet');
+    if (!box) { render(); return; }
+    let note = box.querySelector('[data-sheet-error]');
+    if (!note) {
+      note = document.createElement('span');
+      note.className = 'sec';
+      note.setAttribute('data-sheet-error', '');
+      const end = box.querySelector('.end');
+      if (end) box.insertBefore(note, end);
+      else box.appendChild(note);
+    }
+    note.textContent = message;
+  }
+
   async function createProject() {
     const name = val('name');
     if (!name) {
-      sheetError = 'Type a name.';
-      focusSheet = true;
-      render();
+      showSheetError('Type a name.');
+      const input = document.querySelector('.sheet input');
+      if (input) input.focus();
       return;
     }
     sheetError = '';
@@ -499,7 +522,7 @@
     const eid = p ? p.eid : pid;
     if (sheet === 'note') {
       const body = val('body');
-      if (!body) { sheetError = 'Write a note.'; render(); return; }
+      if (!body) { showSheetError('Write a note.'); return; }
       const made = await rpc('create', { entity: 'note', fields: { project_id: eid, title: 'Note', body, created_ms: Date.now() } });
       sheet = null;
       showToast('Note saved', async () => {
@@ -538,7 +561,7 @@
     if (sheet === 'dates') {
       const title = val('title') || 'Key date';
       const due = parseDay(val('date'));
-      if (!due) { sheetError = 'Use a date like 2026-12-14.'; render(); return; }
+      if (!due) { showSheetError('Use a date like 2026-12-14.'); return; }
       const made = await rpc('create', { entity: 'todo', fields: { project_id: eid, title, due_ms: due } });
       sheet = null;
       showToast('Saved', async () => {
@@ -553,8 +576,7 @@
       const lat = Number(parts[0]);
       const lon = Number(parts[1]);
       if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-        sheetError = 'Type a latitude and a longitude, like 39.74, -105.00.';
-        render();
+        showSheetError('Type a latitude and a longitude, like 39.74, -105.00.');
         return;
       }
       const prevLat = p ? p.lat : null;
@@ -595,7 +617,7 @@
     if (sheet === 'person') {
       const role = val('role');
       const name = val('name');
-      if (!role && !name) { sheetError = 'Type a role or a name.'; render(); return; }
+      if (!role && !name) { showSheetError('Type a role or a name.'); return; }
       const made = await rpc('create', { entity: 'person', fields: { project_id: eid, role, name } });
       sheet = null;
       showToast('Saved', async () => {
@@ -607,7 +629,7 @@
     }
     if (sheet === 'approval') {
       const title = val('title');
-      if (!title) { sheetError = 'Type the approval name.'; render(); return; }
+      if (!title) { showSheetError('Type the approval name.'); return; }
       const issuer = val('issuer');
       const needed = val('needed_by');
       const made = await rpc('create', { entity: 'approval', fields: { project_id: eid, title, issuer, status: 'Waiting', needed_by: needed } });
@@ -833,8 +855,13 @@
     drawPin(ctx, w / 2, h / 2);
     map.textContent = '';
     map.appendChild(canvas);
-    const cap = map.parentElement && map.parentElement.querySelector('.map-cap .sec');
-    if (cap) cap.textContent = 'U.S. Geological Survey';
+    const cap = map.parentElement && map.parentElement.querySelector('.map-cap');
+    if (cap && !cap.querySelector('.map-source')) {
+      const line = document.createElement('span');
+      line.className = 'sec map-source';
+      line.textContent = 'Map: U.S. Geological Survey';
+      cap.appendChild(line);
+    }
   }
 
   function drawPin(ctx, x, y) {
