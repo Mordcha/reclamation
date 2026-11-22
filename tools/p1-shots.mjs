@@ -87,7 +87,7 @@ const needs = [
 
 function screen(list) {
   return {
-    version: 'phase-1',
+    version: '0.1.0',
     sync: { kind: 'info', word: 'Not set up yet', detail: 'Sync will be set up later' },
     storage: 'Under 1 KB on this device',
     projects: list,
@@ -152,9 +152,11 @@ const browser = await puppeteer.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--font-render-hinting=none'],
 });
 
+const only = process.env.P1_ONLY ? process.env.P1_ONLY.split(',') : null;
 const sizes = [[1440, 900], [1280, 800]];
 for (const [w, h] of sizes) {
   for (const [name, hash, state] of cases) {
+    if (only && !only.includes(name)) continue;
     const page = await browser.newPage();
     await page.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
     const populated = state !== 'empty';
