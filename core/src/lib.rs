@@ -11,6 +11,7 @@ mod logstore;
 mod maptiles;
 mod photos;
 mod place;
+mod tilecache;
 mod view;
 mod webdav;
 

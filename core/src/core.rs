@@ -15,6 +15,7 @@ use crate::logstore::{Event, LogStore};
 use crate::maptiles::MapTiles;
 use crate::photos::{self, marked_jpeg, PhotoStore};
 use crate::place::parse_coordinates;
+use crate::tilecache::{image_mime, TileBytes, TileCache, TileGap, TileLook};
 use crate::webdav::WebDav;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -44,6 +45,7 @@ pub struct Core {
     hlc: HlcClock,
     clock: Arc<dyn Clock>,
     map: Option<MapTiles>,
+    tiles: TileCache,
     cursor_path: PathBuf,
     published: HashSet<String>,
     seen_batches: HashSet<String>,
@@ -88,6 +90,7 @@ impl Core {
             Some(path) => Some(MapTiles::open(&path)?),
             None => None,
         };
+        let tiles = TileCache::open(opts.dir.join("map-tiles"))?;
         let cursor_path = opts.dir.join("sync-cursors.txt");
         let (published, seen_batches) = load_cursors(&cursor_path)?;
 
@@ -100,6 +103,7 @@ impl Core {
             hlc,
             clock: opts.clock,
             map,
+            tiles,
             cursor_path,
             published,
             seen_batches,
@@ -362,10 +366,28 @@ impl Core {
     }
 
     pub fn tile_bytes(&self, z: u32, x: u32, y: u32) -> Result<Option<Vec<u8>>> {
-        match &self.map {
-            Some(map) => map.get_xyz(z, x, y),
-            None => Ok(None),
+        match self.lookup_tile(z, x, y)? {
+            TileLook::Image(img) => Ok(Some(img.bytes)),
+            TileLook::Gap(TileGap::Offline | TileGap::Unavailable) => Ok(None),
         }
+    }
+
+    /// Cache folder first, then a bundled MBTiles file, then USGS.
+    /// A tile that was shown is written under `map-tiles/` so the next
+    /// open works with no network.
+    fn lookup_tile(&self, z: u32, x: u32, y: u32) -> Result<TileLook> {
+        if let Some(hit) = self.tiles.read(z, x, y)? {
+            return Ok(TileLook::Image(hit));
+        }
+        if let Some(map) = &self.map {
+            if let Some(bytes) = map.get_xyz(z, x, y)? {
+                if let Some(mime) = image_mime(&bytes) {
+                    let _ = self.tiles.store(z, x, y, &bytes);
+                    return Ok(TileLook::Image(TileBytes { bytes, mime }));
+                }
+            }
+        }
+        self.tiles.download(z, x, y)
     }
 
     pub fn export_events(&self) -> Result<Vec<Event>> {
@@ -630,19 +652,17 @@ impl Core {
                 let z = req_u32(params, "z")?;
                 let x = req_u32(params, "x")?;
                 let y = req_u32(params, "y")?;
-                match self.tile_bytes(z, x, y)? {
-                    Some(bytes) => {
-                        let mime = if bytes.starts_with(&[0xFF, 0xD8]) {
-                            "image/jpeg"
-                        } else {
-                            "image/png"
-                        };
-                        Ok(json!({
-                            "b64": base64::engine::general_purpose::STANDARD.encode(bytes),
-                            "mime": mime,
-                        }))
+                match self.lookup_tile(z, x, y)? {
+                    TileLook::Image(img) => Ok(json!({
+                        "b64": base64::engine::general_purpose::STANDARD.encode(img.bytes),
+                        "mime": img.mime,
+                    })),
+                    TileLook::Gap(TileGap::Offline) => {
+                        Ok(json!({"b64": Value::Null, "reason": "offline"}))
                     }
-                    None => Ok(json!({"b64": Value::Null})),
+                    TileLook::Gap(TileGap::Unavailable) => {
+                        Ok(json!({"b64": Value::Null, "reason": "missing"}))
+                    }
                 }
             }
             "sync" => {
@@ -1209,5 +1229,70 @@ mod tests {
         assert_eq!(pong["result"]["version"], json!(VERSION));
         let bad = core.set_field("project", "p1", "permit_number", json!("nope"));
         assert!(bad.is_err());
+    }
+
+    struct OfflineFetch;
+
+    impl crate::tilecache::TileFetch for OfflineFetch {
+        fn fetch(
+            &self,
+            _z: u32,
+            _x: u32,
+            _y: u32,
+        ) -> std::result::Result<Vec<u8>, crate::tilecache::TileGap> {
+            Err(crate::tilecache::TileGap::Offline)
+        }
+    }
+
+    fn tile_message(z: u32, x: u32, y: u32) -> String {
+        json!({"id": 7, "method": "tile", "params": {"z": z, "x": x, "y": y}}).to_string()
+    }
+
+    #[test]
+    fn tile_message_reads_the_cache_folder_and_skips_the_network() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut core = Core::open(dir.path(), "laptop", clock(1_700_000_000_000)).unwrap();
+        let jpeg = solid_jpeg(8, 8, [40, 90, 140]).unwrap();
+        core.tiles.store(13, 1592, 3121, &jpeg).unwrap();
+        core.tiles.set_fetch(Box::new(OfflineFetch));
+        let reply: Value =
+            serde_json::from_str(&core.handle_json(&tile_message(13, 1592, 3121))).unwrap();
+        assert_eq!(reply["ok"], json!(true));
+        assert_eq!(reply["result"]["mime"], json!("image/jpeg"));
+        let encoded = base64::engine::general_purpose::STANDARD.encode(&jpeg);
+        assert_eq!(reply["result"]["b64"], json!(encoded));
+    }
+
+    #[test]
+    fn tile_message_says_offline_when_the_square_is_not_saved() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut core = Core::open(dir.path(), "laptop", clock(1_700_000_000_000)).unwrap();
+        core.tiles.set_fetch(Box::new(OfflineFetch));
+        let reply: Value =
+            serde_json::from_str(&core.handle_json(&tile_message(13, 4, 5))).unwrap();
+        assert_eq!(reply["ok"], json!(true));
+        assert_eq!(reply["result"]["b64"], Value::Null);
+        assert_eq!(reply["result"]["reason"], json!("offline"));
+        assert!(!dir.path().join("map-tiles/13/4/5.jpg").exists());
+    }
+
+    #[test]
+    fn bundled_mbtiles_is_copied_into_the_cache_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let sample =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../fixtures/usgs-topo-sample.mbtiles");
+        std::fs::copy(&sample, dir.path().join("map.mbtiles")).unwrap();
+        let mut core = Core::open(dir.path(), "laptop", clock(1_700_000_000_000)).unwrap();
+        core.tiles.set_fetch(Box::new(OfflineFetch));
+        let reply: Value =
+            serde_json::from_str(&core.handle_json(&tile_message(12, 796, 1560))).unwrap();
+        assert_eq!(reply["ok"], json!(true));
+        assert_eq!(reply["result"]["mime"], json!("image/jpeg"));
+        assert!(reply["result"]["b64"].as_str().unwrap().len() > 1000);
+        let saved = dir.path().join("map-tiles/12/796/1560.jpg");
+        assert!(saved.is_file(), "missing {}", saved.display());
+        let again: Value =
+            serde_json::from_str(&core.handle_json(&tile_message(12, 796, 1560))).unwrap();
+        assert_eq!(again["result"]["b64"], reply["result"]["b64"]);
     }
 }
