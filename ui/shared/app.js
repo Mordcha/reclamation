@@ -321,10 +321,11 @@
     const typed = p.location_text || '';
     const cap = has ? (typed || 'Tap the map to move the pin') : 'From the first photo, or tap to set it by hand';
     const attrs = has ? ` data-lat="${p.lat}" data-lon="${p.lon}"` : '';
+    const tapAttr = has && !typed ? ' data-tap="1"' : '';
     const label = has ? 'Map with one pin at the site' : 'Map';
     return `<section class="card mapc"><div class="card-h"><h2>Map</h2><button class="btn" data-act="directions">${ic('route')}<span>Directions</span></button></div>
   <div class="map" tabindex="0" role="img" aria-label="${label}"${attrs}><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">${MAP_GROUND}${has ? MAP_PIN : ''}</svg></div>
-  <div class="map-cap"><span>${ic('pin')}<b>Site location</b></span><span class="sec">${esc(cap)}</span></div></section>`;
+  <div class="map-cap"><span>${ic('pin')}<b>Site location</b></span><span class="sec"${tapAttr}>${esc(cap)}</span></div></section>`;
   }
 
   function details(p) {
@@ -1085,7 +1086,7 @@
         const result = res && res.ok ? res.result : null;
         const b64 = result && result.b64;
         if (!b64) {
-          if (!res || !res.ok || (result && result.reason === 'offline')) offline = true;
+          if (result && result.reason === 'offline') offline = true;
           else missing = true;
           continue;
         }
@@ -1102,14 +1103,16 @@
     if (map.dataset.paint !== token) return;
     if (!any) {
       const text = offline
-        ? "Map pictures for this place aren't on this computer yet."
+        ? "You're offline, and the map for this place isn't saved on this computer yet."
         : "This map picture isn't available.";
       showMapNote(map, text);
+      hideTapHint(map);
       return;
     }
     drawPin(ctx, w / 2, h / 2);
     map.textContent = '';
     map.appendChild(canvas);
+    showTapHint(map);
     const cap = map.parentElement && map.parentElement.querySelector('.map-cap');
     if (cap && !cap.querySelector('.map-source')) {
       const line = document.createElement('span');
@@ -1119,7 +1122,7 @@
     }
     if (offline || missing) {
       const text = offline
-        ? "Part of this map isn't saved on this computer yet."
+        ? "You're offline. Part of this map isn't saved on this computer yet."
         : "Part of this map isn't available.";
       if (cap && !cap.querySelector('.map-gap')) {
         const line = document.createElement('span');
@@ -1137,6 +1140,20 @@
     note.className = 'sec map-note';
     note.textContent = text;
     map.appendChild(note);
+  }
+
+  function tapHint(map) {
+    return map.parentElement && map.parentElement.querySelector('[data-tap]');
+  }
+
+  function hideTapHint(map) {
+    const hint = tapHint(map);
+    if (hint) hint.hidden = true;
+  }
+
+  function showTapHint(map) {
+    const hint = tapHint(map);
+    if (hint) hint.hidden = false;
   }
 
   function drawPin(ctx, x, y) {

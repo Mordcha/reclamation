@@ -211,6 +211,11 @@ async function shoot(name, width, height, hash, mode, projects) {
       source: (document.querySelector('.map-source') || {}).textContent || '',
       note: (document.querySelector('.map-note') || {}).textContent || '',
       gap: (document.querySelector('.map-gap') || {}).textContent || '',
+      tap: (() => {
+        const hint = document.querySelector('[data-tap]');
+        if (!hint || hint.hidden) return '';
+        return hint.textContent || '';
+      })(),
       alert: !!document.querySelector('[role="alert"]'),
       canvas: !!canvas,
       svg: !!(map && map.querySelector('svg')),
@@ -224,11 +229,13 @@ async function shoot(name, width, height, hash, mode, projects) {
 }
 
 const projects = [unplaced, placed];
+const only = process.env.MAP_ONLY || '';
+const want = (name) => !only || name.includes(only);
 const results = [];
-results.push(await shoot('project-map.png', 1440, 900, '#project/2', 'cached', projects));
-results.push(await shoot('project-map-w1280.png', 1280, 800, '#project/2', 'cached', projects));
-results.push(await shoot('project-map-offline.png', 1440, 900, '#project/2', 'offline', projects));
-const empty = await shoot('project-map-empty-check.png', 1440, 900, '#project/1', 'empty', projects);
+if (want('project-map.png')) results.push(await shoot('project-map.png', 1440, 900, '#project/2', 'cached', projects));
+if (want('project-map-w1280.png')) results.push(await shoot('project-map-w1280.png', 1280, 800, '#project/2', 'cached', projects));
+if (want('offline')) results.push(await shoot('project-map-offline.png', 1440, 900, '#project/2', 'offline', projects));
+const empty = want('empty') ? await shoot('project-map-empty-check.png', 1440, 900, '#project/1', 'empty', projects) : null;
 
 await browser.close();
 server.close();
@@ -238,16 +245,21 @@ function fail(msg) {
   process.exitCode = 1;
 }
 
-for (const shot of results.slice(0, 2)) {
+for (const shot of results) {
+  if (shot.file.endsWith('project-map-offline.png')) continue;
   if (!shot.report.canvas || shot.report.ink < 2) fail(shot.file + ' did not paint map ink');
   if (shot.report.source !== 'Map: U.S. Geological Survey') fail(shot.file + ' missing USGS line');
   if (shot.report.note || shot.report.gap || shot.report.alert) fail(shot.file + ' showed a note or an alert');
+  if (shot.report.tap !== 'Tap the map to move the pin') fail(shot.file + ' hid the tap line');
   if (shot.blocked.length) fail(shot.file + ' reached USGS');
 }
-const offline = results[2];
-if (offline.report.canvas || offline.report.svg) fail('offline shot still drew a map picture');
-if (offline.report.note !== "Map pictures for this place aren't on this computer yet.") fail('offline note mismatch');
-if (offline.report.alert) fail('offline shot used an error notice');
-if (!empty.report.svg || empty.report.canvas || empty.report.note) fail('empty location state changed');
+const offline = results.find((shot) => shot.file.endsWith('project-map-offline.png'));
+if (offline) {
+  if (offline.report.canvas || offline.report.svg) fail('offline shot still drew a map picture');
+  if (offline.report.note !== "You're offline, and the map for this place isn't saved on this computer yet.") fail('offline note mismatch: ' + offline.report.note);
+  if (offline.report.tap) fail('offline shot still says to tap the map');
+  if (offline.report.alert) fail('offline shot used an error notice');
+}
+if (empty && (!empty.report.svg || empty.report.canvas || empty.report.note)) fail('empty location state changed');
 if (process.exitCode) process.exit(process.exitCode);
 console.log('ok', outDir);
