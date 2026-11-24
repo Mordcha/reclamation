@@ -674,6 +674,10 @@ impl Core {
                     "downloaded_photos": report.downloaded_photos,
                 }))
             }
+            "migrate_pairs" => {
+                let migrated = self.migrate_photo_pairs()?;
+                Ok(json!({"migrated": migrated}))
+            }
             "seed_timeline" => self.seed_timeline(params),
             "write_report" => {
                 let path = self.dir.join("spike-report.json");
@@ -702,6 +706,7 @@ impl Core {
         let mut notes = Vec::new();
         let mut approvals = Vec::new();
         let mut people = Vec::new();
+        let mut pairs = Vec::new();
         for ((entity, eid), fields) in grouped {
             if fields.get("_deleted").and_then(|v| v.as_bool()) == Some(true) {
                 continue;
@@ -720,6 +725,7 @@ impl Core {
                 "note" => notes.push(Value::Object(obj)),
                 "approval" => approvals.push(Value::Object(obj)),
                 "person" => people.push(Value::Object(obj)),
+                "pair" => pairs.push(Value::Object(obj)),
                 _ => {}
             }
         }
@@ -731,8 +737,83 @@ impl Core {
             "notes": notes,
             "approvals": approvals,
             "people": people,
+            "pairs": pairs,
             "events": self.index.event_count()?,
         }))
+    }
+
+    /// Write the old single comparison (earliest and latest photo) as the
+    /// first stored pair, once. Later photos do not move that pair. A removed
+    /// pair is a deleted record, so this does not put it back.
+    pub fn migrate_photo_pairs(&mut self) -> Result<usize> {
+        let fields = self.index.current_fields()?;
+        let mut grouped: BTreeMap<(String, String), BTreeMap<String, Value>> = BTreeMap::new();
+        for row in fields {
+            grouped
+                .entry((row.entity, row.eid))
+                .or_default()
+                .insert(row.field, row.value);
+        }
+        let mut projects = Vec::new();
+        let mut photos: BTreeMap<String, Vec<(String, u64)>> = BTreeMap::new();
+        let mut already = BTreeSet::new();
+        for ((entity, eid), fields) in grouped {
+            let deleted = fields.get("_deleted").and_then(|v| v.as_bool()) == Some(true);
+            match entity.as_str() {
+                "project" if !deleted => projects.push(eid),
+                "photo" if !deleted => {
+                    let Some(project) = fields.get("project_id").and_then(|v| v.as_str()) else {
+                        continue;
+                    };
+                    if project.is_empty() {
+                        continue;
+                    }
+                    let taken = fields.get("taken_ms").and_then(|v| v.as_u64()).unwrap_or(0);
+                    photos
+                        .entry(project.to_string())
+                        .or_default()
+                        .push((eid, taken));
+                }
+                "pair" => {
+                    if let Some(project) = fields.get("project_id").and_then(|v| v.as_str()) {
+                        if !project.is_empty() {
+                            already.insert(project.to_string());
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        projects.sort();
+        let mut made = 0;
+        for project in projects {
+            if already.contains(&project) {
+                continue;
+            }
+            let Some(list) = photos.get_mut(&project) else {
+                continue;
+            };
+            list.sort_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)));
+            if list.len() < 2 || list.first().map(|p| &p.0) == list.last().map(|p| &p.0) {
+                continue;
+            }
+            let before_eid = list[0].0.clone();
+            let after_eid = list.last().map(|p| p.0.clone()).unwrap_or_default();
+            let created_ms = list[0].1;
+            self.create(
+                "pair",
+                None,
+                serde_json::Map::from_iter([
+                    ("project_id".into(), json!(project)),
+                    ("label".into(), json!("")),
+                    ("before_eid".into(), json!(before_eid)),
+                    ("after_eid".into(), json!(after_eid)),
+                    ("created_ms".into(), json!(created_ms)),
+                ]),
+            )?;
+            made += 1;
+        }
+        Ok(made)
     }
 
     fn thumbs_for(&self, project_eid: &str) -> Result<Vec<Value>> {
@@ -965,7 +1046,7 @@ fn validate_eid(eid: &str) -> Result<()> {
 fn validate_entity(entity: &str) -> Result<()> {
     if matches!(
         entity,
-        "project" | "todo" | "photo" | "note" | "approval" | "person"
+        "project" | "todo" | "photo" | "note" | "approval" | "person" | "pair"
     ) {
         Ok(())
     } else {
@@ -1054,20 +1135,25 @@ fn field_kind(entity: &str, field: &str) -> Option<FieldKind> {
         | ("photo", "_deleted")
         | ("note", "_deleted")
         | ("approval", "_deleted")
-        | ("person", "_deleted") => FieldKind::Flag,
+        | ("person", "_deleted")
+        | ("pair", "_deleted") => FieldKind::Flag,
         ("todo", "project_id")
         | ("photo", "project_id")
         | ("note", "project_id")
         | ("approval", "project_id")
-        | ("person", "project_id") => FieldKind::Id,
+        | ("person", "project_id")
+        | ("pair", "project_id")
+        | ("pair", "before_eid" | "after_eid") => FieldKind::Id,
         ("todo", "title")
         | ("note", "title")
         | ("approval", "title" | "issuer" | "needed_by")
-        | ("person", "role" | "name") => FieldKind::Short,
+        | ("person", "role" | "name")
+        | ("pair", "label") => FieldKind::Short,
         ("todo", "done") => FieldKind::Flag,
-        ("todo", "due_ms" | "done_ms") | ("photo", "taken_ms") | ("note", "created_ms") => {
-            FieldKind::Millis
-        }
+        ("todo", "due_ms" | "done_ms")
+        | ("photo", "taken_ms")
+        | ("note", "created_ms")
+        | ("pair", "created_ms") => FieldKind::Millis,
         ("photo", "sha256") => FieldKind::Sha,
         ("photo", "caption") | ("note", "body") => FieldKind::Long,
         ("photo", "phase") | ("approval", "status") => FieldKind::Phase,
