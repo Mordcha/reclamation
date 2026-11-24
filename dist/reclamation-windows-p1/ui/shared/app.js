@@ -102,6 +102,9 @@
   let pendingPhoto = null;
   let sheetError = '';
   let notice = null;
+  let pairEid = '';
+  let pairSide = 'before';
+  let pairMode = 'add';
   const waiters = new Map();
   let seq = 1;
 
@@ -296,17 +299,43 @@
     }).join('')}</ol>`;
   }
 
+  function pairList(p) {
+    if (Array.isArray(p.pairs)) return p.pairs;
+    if (p.before && p.after) return [{ eid: '', label: '', legacy: true, before: p.before, after: p.after }];
+    return [];
+  }
+
+  function pairWhen(side, word) {
+    if (!side) return esc(word);
+    return `${esc(word)} · ${esc(side.when || 'Photo date')}`;
+  }
+
+  function pairLayer(side, which) {
+    if (side && photoSha(side)) return sceneOf(side);
+    const name = which === 'After' ? 'after' : 'before';
+    return `<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="No ${name} photo yet"><rect width="400" height="225" fill="var(--sky)"/></svg>`;
+  }
+
+  function pairBlock(pair, index) {
+    const eid = pair.eid || '';
+    const id = 'ba-' + (eid || ('legacy-' + index));
+    const heading = pair.label ? `<h3 class="grp-h">${esc(pair.label)}</h3>` : '';
+    const beforeBtn = pair.before ? 'Change before photo' : 'Choose before photo';
+    const afterBtn = pair.after ? 'Change after photo' : 'Choose after photo';
+    return `<div class="pair" data-pair="${esc(eid)}">
+  ${heading}<div class="ba" style="--cut:50%"><div class="layer photo">${pairLayer(pair.before, 'Before')}</div><div class="layer photo after">${pairLayer(pair.after, 'After')}</div><div class="handle"></div></div>
+  <div class="ba-labels strip"><b>${pairWhen(pair.before, 'Before')}</b><b>${pairWhen(pair.after, 'After')}</b></div>
+  <label class="visually-hidden" for="${esc(id)}">Drag to compare before and after</label><input id="${esc(id)}" type="range" min="0" max="100" value="50" data-act="ba">
+  <div class="pair-actions"><button class="btn" data-act="edit-pair" data-pair="${esc(eid)}">${ic('note')}<span>Edit label</span></button><button class="btn" data-act="pair-photo" data-pair="${esc(eid)}" data-side="before">${ic('photo')}<span>${beforeBtn}</span></button><button class="btn" data-act="pair-photo" data-pair="${esc(eid)}" data-side="after">${ic('photo')}<span>${afterBtn}</span></button><button class="btn quiet" data-act="remove-pair" data-pair="${esc(eid)}">${ic('x')}<span>Remove</span></button></div></div>`;
+  }
+
   function timeline(p) {
     const groups = p.groups || [];
     const groupHtml = groups.map((g) => `<h3 class="grp-h">${esc(g.phase_name)} <span class="sec">· ${esc(g.label)}</span></h3><div class="thumbs">${(g.photos || []).map((ph) => `<figure>${photoMarkup(ph)}<figcaption class="strip"><b>${esc(ph.when || 'Photo date')}</b><button class="btn quiet cap" data-act="caption" data-photo="${esc(ph.eid || '')}">${ic('note')}<span>${ph.caption ? esc(ph.caption) : 'Add caption'}</span></button></figcaption></figure>`).join('')}</div>`).join('');
-    let compare = '';
-    if (p.before && p.after) {
-      compare = `<h3 class="grp-h">Before and after</h3>
-  <div class="ba" style="--cut:50%"><div class="layer">${sceneOf(p.before)}</div><div class="layer after">${sceneOf(p.after)}</div><div class="handle"></div></div>
-  <div class="ba-labels strip"><b>Before · ${esc(p.before.when || 'Photo date')}</b><b>After · ${esc(p.after.when || 'Photo date')}</b></div>
-  <label class="visually-hidden" for="ba-r">Drag to compare before and after</label><input id="ba-r" type="range" min="0" max="100" value="50" data-act="ba">`;
-    }
-    const empty = !groups.length && !compare ? '<p class="sec">Photos you add will show here, grouped by phase.</p>' : '';
+    const pairs = pairList(p).map((pair, index) => pairBlock(pair, index)).join('');
+    const compare = `<div class="card-h"><h3 class="grp-h">Before and after</h3><button class="btn" data-act="add-pair">${ic('plus')}<span>Add a pair</span></button></div>
+  ${pairs}`;
+    const empty = !groups.length ? '<p class="sec">Photos you add will show here, grouped by phase.</p>' : '';
     return `<section class="card timeline"><div class="card-h"><h2>Photo timeline</h2><button class="btn" data-act="add-photo">${ic('camera')}<span>Add photo</span></button></div>
   ${empty}${groupHtml}${compare}</section>`;
   }
@@ -428,7 +457,7 @@
     const src = result && result.src ? result.src + (String(result.src).indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now() : '';
     pendingPhoto = { name: (result && result.name) || 'Photo', located: !!(result && result.located), src };
     const slot = document.querySelector('.sheet [data-photo-slot]');
-    if (slot && sheet === 'new') slot.outerHTML = photoSlot();
+    if (slot && (sheet === 'new' || sheet === 'pair-photo')) slot.outerHTML = photoSlot();
     else render();
   }
 
@@ -472,6 +501,19 @@
     } else if (sheet === 'approval') {
       title = 'Approval';
       body = `${field('Approval name', 'title', 'For example, Permit to drill')}${field('Who issues it', 'issuer', '')}${field('Date needed', 'needed_by', 'Year, month, day')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+    } else if (sheet === 'pair-label') {
+      const current = pairMode === 'edit' ? ((findPair(pairEid) || {}).label || '') : '';
+      title = pairMode === 'edit' ? 'Edit label' : 'Add a pair';
+      const action = pairMode === 'edit' ? 'Save' : 'Add a pair';
+      body = `<label class="field"><b>Label</b><input type="text" data-field="label" placeholder="For example, North pad slope" value="${esc(current)}"></label><span class="sec">Optional. A short name for this pair.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>${action}</span></button></div>`;
+    } else if (sheet === 'pair-photo') {
+      title = pairSide === 'after' ? 'After photo' : 'Before photo';
+      body = `${photoSlot()}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+    } else if (sheet === 'remove-pair') {
+      const pair = findPair(pairEid);
+      const label = pair && pair.label ? pair.label : '';
+      title = label ? `Remove ${esc(label)}?` : 'Remove this pair?';
+      body = `<p>This takes the pair off the project. The photos stay in the timeline.</p>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="confirm-remove-pair">${ic('x')}<span>Remove</span></button></div>`;
     } else if (sheet === 'move') {
       const p = findProject();
       const dest = PHASES[moveTo] || '';
@@ -564,7 +606,11 @@
       const input = document.querySelector('.sheet input');
       const mainBtn = document.querySelector('.sheet .btn.main');
       if (input) input.focus();
-      else if (sheet === 'move' && mainBtn) mainBtn.focus();
+      else if (sheet === 'pair-photo') {
+        const pick = document.querySelector('.sheet [data-act="pick"]');
+        if (pick) pick.focus();
+        else if (mainBtn) mainBtn.focus();
+      } else if ((sheet === 'move' || sheet === 'remove-pair') && mainBtn) mainBtn.focus();
     }
     searchFocused = false;
     focusSheet = false;
@@ -580,7 +626,23 @@
     render();
   }
 
+  function findPair(eid) {
+    const pairs = ((findProject() || {}).pairs) || [];
+    if (!eid) return pairs.find((pair) => pair.legacy) || null;
+    return pairs.find((pair) => pair.eid === eid) || null;
+  }
+
+  async function materializePair(eid) {
+    if (eid) return eid;
+    const migrated = await rpc('migrate_pairs', {});
+    if (!migrated.ok) return '';
+    await refresh();
+    const stored = (((findProject() || {}).pairs) || []).find((pair) => pair.eid && !pair.legacy);
+    return stored ? stored.eid : '';
+  }
+
   async function refresh() {
+    await rpc('migrate_pairs', {});
     const res = await rpc('screen', { now_ms: Date.now(), tz_offset_min: tzOff() });
     if (!res || !res.ok) {
       loadState = 'error';
@@ -813,6 +875,82 @@
       });
       await refresh();
     }
+    if (sheet === 'pair-label') {
+      await savePairLabel();
+      return;
+    }
+    if (sheet === 'pair-photo') {
+      await savePairPhoto();
+    }
+  }
+
+  async function savePairLabel() {
+    const text = val('label');
+    if (text.length > 200) { showSheetError('Use a shorter label.'); return; }
+    if (pairMode !== 'edit') {
+      await rpc('migrate_pairs', {});
+      const made = await rpc('create', {
+        entity: 'pair',
+        fields: { project_id: pid, label: text, created_ms: Date.now() },
+      });
+      if (!made.ok) { showSheetError('Could not add the pair.'); return; }
+      const eid = made.result.eid;
+      sheet = null;
+      showToast('Pair added', async () => {
+        await rpc('set_field', { entity: 'pair', eid, field: '_deleted', value: true });
+        await refresh();
+      });
+      await refresh();
+      return;
+    }
+    const existing = findPair(pairEid);
+    const prev = existing && existing.label ? existing.label : '';
+    const eid = await materializePair(pairEid);
+    if (!eid) { showSheetError('Could not save the label.'); return; }
+    const wrote = await rpc('set_field', { entity: 'pair', eid, field: 'label', value: text });
+    if (!wrote.ok) { showSheetError('Use a shorter label.'); return; }
+    sheet = null;
+    showToast('Label saved', async () => {
+      await rpc('set_field', { entity: 'pair', eid, field: 'label', value: prev });
+      await refresh();
+    });
+    await refresh();
+  }
+
+  async function savePairPhoto() {
+    if (!pendingPhoto) { showSheetError('Choose a photo.'); return; }
+    const side = pairSide === 'after' ? 'after' : 'before';
+    const field = side === 'after' ? 'after_eid' : 'before_eid';
+    const existing = findPair(pairEid);
+    const prev = existing && existing[side] && existing[side].eid ? existing[side].eid : '';
+    const eid = await materializePair(pairEid);
+    if (!eid) { showSheetError('Choose a photo.'); return; }
+    const saved = await rpc('save_pending_photo', { project_eid: pid, tz_offset_min: tzOff() });
+    if (!saved.ok) { showSheetError('Choose a photo.'); return; }
+    pendingPhoto = null;
+    const wrote = await rpc('set_field', { entity: 'pair', eid, field, value: saved.result.eid });
+    if (!wrote.ok) { showSheetError('Choose a photo.'); return; }
+    const photoEid = saved.result.eid;
+    sheet = null;
+    showToast('Photo saved', async () => {
+      await rpc('set_field', { entity: 'pair', eid, field, value: prev || null });
+      await rpc('set_field', { entity: 'photo', eid: photoEid, field: '_deleted', value: true });
+      await refresh();
+    });
+    await refresh();
+  }
+
+  async function confirmRemovePair() {
+    const eid = await materializePair(pairEid);
+    if (!eid) { sheet = null; render(); return; }
+    const saved = await rpc('set_field', { entity: 'pair', eid, field: '_deleted', value: true });
+    if (!saved.ok) { showSheetError('Could not remove the pair.'); return; }
+    sheet = null;
+    showToast('Pair removed', async () => {
+      await rpc('set_field', { entity: 'pair', eid, field: '_deleted', value: false });
+      await refresh();
+    });
+    await refresh();
   }
 
   let sheetPhoto = '';
@@ -938,7 +1076,7 @@
     if (!el) return;
     const act = el.dataset.act;
     if (act === 'close-sheet-bg' && e.target !== el) return;
-    if (['fold', 'unfold', 'menu', 'retry', 'undo', 'create', 'close-sheet', 'close-sheet-bg', 'pick', 'save', 'mark-done', 'add-photo', 'prompt', 'caption', 'directions', 'phase', 'confirm-phase'].includes(act)) {
+    if (['fold', 'unfold', 'menu', 'retry', 'undo', 'create', 'close-sheet', 'close-sheet-bg', 'pick', 'save', 'mark-done', 'add-photo', 'prompt', 'caption', 'directions', 'phase', 'confirm-phase', 'add-pair', 'edit-pair', 'pair-photo', 'remove-pair', 'confirm-remove-pair'].includes(act)) {
       e.preventDefault();
     }
     if (act === 'fold') {
@@ -986,6 +1124,27 @@
     if (act === 'save') saveSheet();
     if (act === 'phase') askPhase(Number(el.dataset.phase));
     if (act === 'confirm-phase') confirmPhase();
+    if (act === 'add-pair') {
+      pairMode = 'add';
+      pairEid = '';
+      pairSide = 'before';
+      openPrompt('pair-label');
+    }
+    if (act === 'edit-pair') {
+      pairMode = 'edit';
+      pairEid = el.dataset.pair || '';
+      openPrompt('pair-label');
+    }
+    if (act === 'pair-photo') {
+      pairEid = el.dataset.pair || '';
+      pairSide = el.dataset.side === 'after' ? 'after' : 'before';
+      openPrompt('pair-photo');
+    }
+    if (act === 'remove-pair') {
+      pairEid = el.dataset.pair || '';
+      openPrompt('remove-pair');
+    }
+    if (act === 'confirm-remove-pair') confirmRemovePair();
     if (act === 'mark-done') markDone();
     if (act === 'add-photo') addPhoto();
     if (act === 'directions') directions();
@@ -1003,7 +1162,8 @@
       render();
     }
     if (e.target.dataset && e.target.dataset.act === 'ba') {
-      const box = document.querySelector('.ba');
+      const pair = e.target.closest('.pair');
+      const box = pair ? pair.querySelector('.ba') : document.querySelector('.ba');
       if (box) box.style.setProperty('--cut', e.target.value + '%');
     }
   });
@@ -1018,6 +1178,8 @@
       step.click();
     }
     if (e.key === 'Escape' && sheet) {
+      if (pendingPhoto) rpc('clear_photo', {});
+      pendingPhoto = null;
       sheet = null;
       sheetError = '';
       render();

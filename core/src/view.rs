@@ -3,7 +3,7 @@
 //! Dates are friendly words ("Due Mon, Dec 14", "in 3 weeks", "2 days overdue").
 //! Nothing here invents a permit number, a bond amount, or a project.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{json, Value};
 
@@ -47,6 +47,8 @@ pub fn build_screen(
     let notes = grouped.remove("note").unwrap_or_default();
     let approvals = grouped.remove("approval").unwrap_or_default();
     let people = grouped.remove("person").unwrap_or_default();
+    let pairs = grouped.remove("pair").unwrap_or_default();
+    let projects_with_pairs = pair_projects(fields);
 
     let mut project_views = Vec::new();
     let mut needs = Vec::new();
@@ -94,6 +96,15 @@ pub fn build_screen(
             .iter()
             .filter(|p| text(&p.fields, "project_id") == project.eid)
             .collect();
+        let mut own_pairs: Vec<&Record> = pairs
+            .iter()
+            .filter(|p| text(&p.fields, "project_id") == project.eid)
+            .collect();
+        own_pairs.sort_by(|a, b| {
+            num_u64(&a.fields, "created_ms")
+                .cmp(&num_u64(&b.fields, "created_ms"))
+                .then(a.eid.cmp(&b.eid))
+        });
 
         let mut related = vec![project.eid.clone()];
         for rec in own_todos
@@ -102,6 +113,7 @@ pub fn build_screen(
             .chain(own_notes.iter())
             .chain(own_approvals.iter())
             .chain(own_people.iter())
+            .chain(own_pairs.iter())
         {
             related.push(rec.eid.clone());
         }
@@ -197,6 +209,12 @@ pub fn build_screen(
 
         let groups = photo_groups(phase, &photo_rows, tz_offset_min);
         let (before, after) = before_after(&photo_rows, tz_offset_min);
+        let pair_rows = pair_list(
+            &own_pairs,
+            &photo_rows,
+            projects_with_pairs.contains(&project.eid),
+            tz_offset_min,
+        );
 
         let lat = num_f64(&project.fields, "lat");
         let lon = num_f64(&project.fields, "lon");
@@ -298,6 +316,7 @@ pub fn build_screen(
             "groups": groups,
             "before": before,
             "after": after,
+            "pairs": pair_rows,
             "metric": metric_line(phase, &project.fields),
         }));
     }
@@ -502,6 +521,77 @@ fn photo_groups(phase: usize, photos: &[&Record], tz_offset_min: i32) -> Vec<Val
             json!({"phase": idx, "phase_name": phase_name, "label": label, "photos": rows})
         })
         .collect()
+}
+
+fn pair_projects(fields: &[FieldRow]) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for row in fields {
+        if row.entity == "pair" && row.field == "project_id" {
+            if let Some(id) = row.value.as_str() {
+                if !id.is_empty() {
+                    out.insert(id.to_string());
+                }
+            }
+        }
+    }
+    out
+}
+
+fn pair_list(
+    pairs: &[&Record],
+    photos: &[&Record],
+    already_recorded: bool,
+    tz_offset_min: i32,
+) -> Vec<Value> {
+    let mut out: Vec<Value> = pairs
+        .iter()
+        .map(|pair| {
+            json!({
+                "eid": pair.eid,
+                "label": text(&pair.fields, "label"),
+                "legacy": false,
+                "before": pair_side(photos, text(&pair.fields, "before_eid"), false, tz_offset_min),
+                "after": pair_side(photos, text(&pair.fields, "after_eid"), true, tz_offset_min),
+            })
+        })
+        .collect();
+    if out.is_empty() && !already_recorded {
+        if let Some(legacy) = legacy_pair(photos, tz_offset_min) {
+            out.push(legacy);
+        }
+    }
+    out
+}
+
+fn pair_side(photos: &[&Record], eid: &str, green: bool, tz_offset_min: i32) -> Value {
+    if eid.is_empty() {
+        return Value::Null;
+    }
+    let Some(photo) = photos.iter().find(|photo| photo.eid == eid) else {
+        return Value::Null;
+    };
+    if text(&photo.fields, "sha256").is_empty() {
+        return Value::Null;
+    }
+    photo_end(photo, green, tz_offset_min)
+}
+
+fn legacy_pair(photos: &[&Record], tz_offset_min: i32) -> Option<Value> {
+    if photos.len() < 2 {
+        return None;
+    }
+    let first = photos.first()?;
+    let last = photos.last()?;
+    if first.eid == last.eid {
+        return None;
+    }
+    Some(json!({
+        "eid": "",
+        "label": "",
+        "legacy": true,
+        "before": photo_end(first, false, tz_offset_min),
+        "after": photo_end(last, true, tz_offset_min),
+    }))
 }
 
 fn before_after(photos: &[&Record], tz_offset_min: i32) -> (Value, Value) {
