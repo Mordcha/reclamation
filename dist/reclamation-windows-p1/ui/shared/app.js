@@ -313,7 +313,7 @@
   function pairLayer(side, which) {
     if (side && photoSha(side)) return sceneOf(side);
     const name = which === 'After' ? 'after' : 'before';
-    return `<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="No ${name} photo yet"><rect width="400" height="225" fill="var(--sky)"/></svg>`;
+    return `<span class="sec pair-missing">Add the ${name} photo</span>`;
   }
 
   function pairBlock(pair, index) {
