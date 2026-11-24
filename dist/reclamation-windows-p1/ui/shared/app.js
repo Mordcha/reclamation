@@ -135,10 +135,12 @@
       return Promise.resolve({ ok: false, error: 'Could not open your projects' });
     }
     if (method === 'screen') return Promise.resolve({ ok: true, result: fixture.screen });
-    if (method === 'tile' && window.__reclamationTiles) {
+    if (method === 'tile' && (window.__reclamationTiles || window.__reclamationTilesOffline)) {
       const key = (params && params.z) + '/' + (params && params.x) + '/' + (params && params.y);
-      const tile = window.__reclamationTiles[key];
-      return Promise.resolve({ ok: true, result: tile || { b64: null } });
+      const tile = window.__reclamationTiles && window.__reclamationTiles[key];
+      if (tile && tile.b64) return Promise.resolve({ ok: true, result: tile });
+      const reason = window.__reclamationTilesOffline ? 'offline' : 'missing';
+      return Promise.resolve({ ok: true, result: { b64: null, reason: reason } });
     }
     if (method === 'pick_photo') {
       return Promise.resolve({ ok: true, result: { picked: true, name: 'meadow.jpg', located: true, src: 'photos/meadow.jpg' } });
@@ -348,10 +350,11 @@
     const typed = p.location_text || '';
     const cap = has ? (typed || 'Tap the map to move the pin') : 'From the first photo, or tap to set it by hand';
     const attrs = has ? ` data-lat="${p.lat}" data-lon="${p.lon}"` : '';
+    const tapAttr = has && !typed ? ' data-tap="1"' : '';
     const label = has ? 'Map with one pin at the site' : 'Map';
     return `<section class="card mapc"><div class="card-h"><h2>Map</h2><button class="btn" data-act="directions">${ic('route')}<span>Directions</span></button></div>
   <div class="map" tabindex="0" role="img" aria-label="${label}"${attrs}><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">${MAP_GROUND}${has ? MAP_PIN : ''}</svg></div>
-  <div class="map-cap"><span>${ic('pin')}<b>Site location</b></span><span class="sec">${esc(cap)}</span></div></section>`;
+  <div class="map-cap"><span>${ic('pin')}<b>Site location</b></span><span class="sec"${tapAttr}>${esc(cap)}</span></div></section>`;
   }
 
   function details(p) {
@@ -1215,7 +1218,7 @@
     const zoom = 13;
     const w = map.clientWidth || 400;
     const h = map.clientHeight || 200;
-    const token = String(lat) + ',' + String(lon) + ':' + w;
+    const token = String(lat) + ',' + String(lon) + ':' + w + 'x' + h;
     map.dataset.paint = token;
     const center = worldPx(lat, lon, zoom);
     const originX = center.x - w / 2;
@@ -1235,22 +1238,43 @@
     ctx.fillStyle = '#F7F7F5';
     ctx.fillRect(0, 0, w, h);
     let any = false;
+    let offline = false;
+    let missing = false;
     for (let tx = x0; tx <= x1; tx++) {
       for (let ty = y0; ty <= y1; ty++) {
         if (tx < 0 || ty < 0) continue;
         const res = await rpc('tile', { z: zoom, x: tx, y: ty });
         if (map.dataset.paint !== token) return;
-        const b64 = res && res.ok && res.result && res.result.b64;
-        if (!b64) continue;
-        any = true;
-        const img = await loadImage('data:' + (res.result.mime || 'image/jpeg') + ';base64,' + b64);
-        ctx.drawImage(img, tx * 256 - originX, ty * 256 - originY, 256, 256);
+        const result = res && res.ok ? res.result : null;
+        const b64 = result && result.b64;
+        if (!b64) {
+          if (result && result.reason === 'offline') offline = true;
+          else missing = true;
+          continue;
+        }
+        try {
+          const img = await loadImage('data:' + (result.mime || 'image/jpeg') + ';base64,' + b64);
+          if (map.dataset.paint !== token) return;
+          ctx.drawImage(img, tx * 256 - originX, ty * 256 - originY, 256, 256);
+          any = true;
+        } catch (e) {
+          missing = true;
+        }
       }
     }
-    if (!any || map.dataset.paint !== token) return;
+    if (map.dataset.paint !== token) return;
+    if (!any) {
+      const text = offline
+        ? "You're offline, and the map for this place isn't saved on this computer yet."
+        : "This map picture isn't available.";
+      showMapNote(map, text);
+      hideTapHint(map);
+      return;
+    }
     drawPin(ctx, w / 2, h / 2);
     map.textContent = '';
     map.appendChild(canvas);
+    showTapHint(map);
     const cap = map.parentElement && map.parentElement.querySelector('.map-cap');
     if (cap && !cap.querySelector('.map-source')) {
       const line = document.createElement('span');
@@ -1258,6 +1282,40 @@
       line.textContent = 'Map: U.S. Geological Survey';
       cap.appendChild(line);
     }
+    if (offline || missing) {
+      const text = offline
+        ? "You're offline. Part of this map isn't saved on this computer yet."
+        : "Part of this map isn't available.";
+      if (cap && !cap.querySelector('.map-gap')) {
+        const line = document.createElement('span');
+        line.className = 'sec map-gap';
+        line.textContent = text;
+        cap.appendChild(line);
+      }
+    }
+  }
+
+  function showMapNote(map, text) {
+    map.textContent = '';
+    map.setAttribute('aria-label', text);
+    const note = document.createElement('p');
+    note.className = 'sec map-note';
+    note.textContent = text;
+    map.appendChild(note);
+  }
+
+  function tapHint(map) {
+    return map.parentElement && map.parentElement.querySelector('[data-tap]');
+  }
+
+  function hideTapHint(map) {
+    const hint = tapHint(map);
+    if (hint) hint.hidden = true;
+  }
+
+  function showTapHint(map) {
+    const hint = tapHint(map);
+    if (hint) hint.hidden = false;
   }
 
   function drawPin(ctx, x, y) {
