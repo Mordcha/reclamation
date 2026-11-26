@@ -63,7 +63,7 @@ fn needs_are_overdue_first_and_capped_at_five() {
     let week = screen["coming"]["week"].as_array().unwrap();
     assert_eq!(week.len(), 1);
     assert_eq!(week[0]["what"], json!("Weed and erosion check"));
-    assert_eq!(week[0]["when"], json!("Due Tue, Nov 24"));
+    assert_eq!(week[0]["when"], json!("Due Nov 24, 2026"));
 }
 
 #[test]
@@ -217,7 +217,7 @@ fn photo_gps_sets_the_project_pin_without_replacing_a_hand_set_one() {
         .as_array()
         .unwrap();
     assert_eq!(photos.len(), 1);
-    assert_eq!(photos[0]["when"], json!("Sat, Nov 21"));
+    assert_eq!(photos[0]["when"], json!("Nov 21, 2026"));
 
     let other = core
         .create(
@@ -403,7 +403,7 @@ fn an_existing_before_and_after_becomes_the_first_stored_pair() {
     assert_eq!(shown[0]["label"], json!(""));
     assert_eq!(shown[0]["before"]["eid"], json!(before.eid));
     assert_eq!(shown[0]["before"]["sha"], json!(before.sha256));
-    assert_eq!(shown[0]["before"]["when"], json!("Sat, Jun 1"));
+    assert_eq!(shown[0]["before"]["when"], json!("Jun 1, 2024"));
     assert_eq!(shown[0]["after"]["eid"], json!(after.eid));
     assert_eq!(shown[0]["after"]["sha"], json!(after.sha256));
 

@@ -358,14 +358,14 @@
   }
 
   function details(p) {
-    const approvals = (p.approvals || []).map((a) => `<div class="det-row"><b>${esc(a.title)}</b>${a.issuer ? `<span class="sec">${esc(a.issuer)}</span>` : ''}${status(a.kind || 'info', a.status || 'Waiting')}${a.needed_by ? `<span class="sec">${esc(a.needed_by)}</span>` : ''}</div>`).join('');
+    const approvals = (p.approvals || []).map((a) => `<div class="det-row"><b>${esc(a.title)}</b>${a.issuer ? `<span class="sec">${esc(a.issuer)}</span>` : ''}${status(a.kind || 'info', a.status || 'Waiting')}${a.needed_by ? `<span class="sec">${esc(showDate(a.needed_by))}</span>` : ''}</div>`).join('');
     const bond = p.bond || {};
     const bondBits = [];
     if (bond.holder) bondBits.push(`<b>${esc(bond.holder)}</b>`);
     if (bond.type) bondBits.push(`<span class="sec">${esc(bond.type)}</span>`);
     if (p.bond_word) bondBits.push(status(p.bond_kind || 'info', p.bond_word));
     if (bond.amount) bondBits.push(`<b>${esc(bond.amount)}</b>`);
-    if (bond.posted) bondBits.push(`<span class="sec">${esc(bond.posted)}</span>`);
+    if (bond.posted) bondBits.push(`<span class="sec">${esc(showDate(bond.posted))}</span>`);
     const bondRow = bondBits.length ? `<div class="det-row">${bondBits.join('')}</div>` : '';
     const people = (p.people || []).map((n) => `<div class="det-row"><b>${esc(n.role)}</b><span class="sec">${esc(n.name)}</span></div>`).join('');
     const notes = (p.notes || []).map((n) => `<div class="det-row"><b>${esc(n.title || 'Note')}</b><span class="sec">${esc(n.when || n.body || '')}</span></div>`).join('');
@@ -468,6 +468,35 @@
     return `<label class="field"><b>${label}</b><input type="${type || 'text'}" data-field="${name}" placeholder="${esc(placeholder || '')}"></label>`;
   }
 
+  function dateField(label, name) {
+    return `<label class="field"><b>${label}</b><input type="date" data-field="${name}"></label>`;
+  }
+
+  function showDate(text) {
+    const raw = String(text || '').trim();
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(raw);
+    let y = 0;
+    let mo = 0;
+    let d = 0;
+    if (iso) {
+      y = +iso[1];
+      mo = +iso[2];
+      d = +iso[3];
+    } else if (us) {
+      mo = +us[1];
+      d = +us[2];
+      y = +us[3];
+    } else {
+      return raw;
+    }
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return raw;
+    const check = new Date(y, mo - 1, d);
+    if (check.getFullYear() !== y || check.getMonth() !== mo - 1 || check.getDate() !== d) return raw;
+    return months[mo - 1] + ' ' + d + ', ' + y;
+  }
+
   function sheetHtml() {
     if (!sheet) return '';
     const err = sheetError ? sheetNotice(sheetError) : '';
@@ -489,7 +518,7 @@
       body = `${field('Land manager', 'land_manager', 'Who manages this land')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'dates') {
       title = 'Key date';
-      body = `${field('What is due', 'title', 'For example, Next study due')}${field('Date', 'date', 'Year, month, day')}<span class="sec">Year, month, day. For example 2026-12-14.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      body = `${field('What is due', 'title', 'For example, Next study due')}${dateField('Date', 'date')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'location') {
       title = 'Location';
       const p = findProject();
@@ -497,13 +526,13 @@
       body = `<label class="field"><b>Address or coordinates</b><input type="text" data-field="where" placeholder="For example, 39.74, -105.00" value="${esc(preset)}"></label><span class="sec">Paste from Google Maps, or type two numbers like 43.05, -106.59.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'bond') {
       title = 'Cleanup bond';
-      body = `${field('Who holds the bond', 'bond_holder', '')}${field('Bond type', 'bond_type', '')}${field('Amount', 'bond_amount', 'Type what is written down')}${field('Date posted', 'bond_posted', '')}<span class="sec">Kept exactly as you type it. Nothing is calculated.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      body = `${field('Who holds the bond', 'bond_holder', '')}${field('Bond type', 'bond_type', '')}${field('Amount', 'bond_amount', 'Type what is written down')}${dateField('Date posted', 'bond_posted')}<span class="sec">The amount is kept exactly as you type it. Nothing is calculated.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'person') {
       title = 'Person or machine';
       body = `${field('Role', 'role', 'For example, Operator')}${field('Name', 'name', '')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'approval') {
       title = 'Approval';
-      body = `${field('Approval name', 'title', 'For example, Permit to drill')}${field('Who issues it', 'issuer', '')}${field('Date needed', 'needed_by', 'Year, month, day')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      body = `${field('Approval name', 'title', 'For example, Permit to drill')}${field('Who issues it', 'issuer', '')}${dateField('Date needed', 'needed_by')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'pair-label') {
       const current = pairMode === 'edit' ? ((findPair(pairEid) || {}).label || '') : '';
       title = pairMode === 'edit' ? 'Edit label' : 'Add a pair';
@@ -663,12 +692,25 @@
   }
 
   function parseDay(text) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-    if (!m) return null;
-    const y = +m[1];
-    const mo = +m[2];
-    const d = +m[3];
+    const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+    const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text);
+    let y = 0;
+    let mo = 0;
+    let d = 0;
+    if (iso) {
+      y = +iso[1];
+      mo = +iso[2];
+      d = +iso[3];
+    } else if (us) {
+      mo = +us[1];
+      d = +us[2];
+      y = +us[3];
+    } else {
+      return null;
+    }
     if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    const check = new Date(y, mo - 1, d);
+    if (check.getFullYear() !== y || check.getMonth() !== mo - 1 || check.getDate() !== d) return null;
     return new Date(y, mo - 1, d, 12, 0, 0, 0).getTime();
   }
 
@@ -766,7 +808,7 @@
     if (sheet === 'dates') {
       const title = val('title') || 'Key date';
       const due = parseDay(val('date'));
-      if (!due) { showSheetError('Use a date like 2026-12-14.'); return; }
+      if (!due) { showSheetError('Use a date like 12/14/2026.'); return; }
       const made = await rpc('create', { entity: 'todo', fields: { project_id: eid, title, due_ms: due } });
       sheet = null;
       showToast('Saved', async () => {

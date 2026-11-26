@@ -1,6 +1,6 @@
 //! What the screens show. Built from the change log's current fields.
 //!
-//! Dates are friendly words ("Due Mon, Dec 14", "in 3 weeks", "2 days overdue").
+//! Dates are friendly US words ("Due Dec 14, 2026", "in 3 weeks", "2 days overdue").
 //! Nothing here invents a permit number, a bond amount, or a project.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -22,7 +22,6 @@ pub const PHASES: [&str; 9] = [
     "Bond release",
 ];
 
-const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
@@ -682,21 +681,17 @@ fn day_index(ms: u64, tz_offset_min: i32) -> i64 {
 }
 
 pub fn day_words(ms: u64, tz_offset_min: i32) -> String {
-    let (y, m, d, weekday) = parts(ms, tz_offset_min);
+    let (y, m, d) = parts(ms, tz_offset_min);
     let month = MONTHS
         .get((m as usize).wrapping_sub(1))
         .copied()
         .unwrap_or("Jan");
-    let day_name = WEEKDAYS.get(weekday).copied().unwrap_or("Sun");
-    let _ = y;
-    format!("{day_name}, {month} {d}")
+    format!("{month} {d}, {y}")
 }
 
-fn parts(ms: u64, tz_offset_min: i32) -> (i32, u32, u32, usize) {
+fn parts(ms: u64, tz_offset_min: i32) -> (i32, u32, u32) {
     let days = day_index(ms, tz_offset_min);
-    let (y, m, d) = civil_from_days(days);
-    let weekday = (days + 4).rem_euclid(7) as usize;
-    (y, m, d, weekday)
+    civil_from_days(days)
 }
 
 pub fn civil_to_unix_ms(
@@ -821,10 +816,10 @@ mod tests {
         assert_eq!(days_from_civil(1970, 1, 1), 0);
         assert_eq!(civil_from_days(0), (1970, 1, 1));
         let dec14 = civil_to_unix_ms(2026, 12, 14, 12, 0, 0, 0);
-        assert_eq!(day_words(dec14, 0), "Mon, Dec 14");
+        assert_eq!(day_words(dec14, 0), "Dec 14, 2026");
         let now = civil_to_unix_ms(2026, 11, 21, 12, 0, 0, 0);
         let friendly = friendly_due(dec14, now, 0);
-        assert_eq!(friendly.when, "Due Mon, Dec 14");
+        assert_eq!(friendly.when, "Due Dec 14, 2026");
         assert_eq!(friendly.left, "in 3 weeks");
         assert_eq!(friendly.status, "ok");
         assert_eq!(friendly.delta, 23);
