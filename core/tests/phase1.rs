@@ -218,6 +218,11 @@ fn photo_gps_sets_the_project_pin_without_replacing_a_hand_set_one() {
         .unwrap();
     assert_eq!(photos.len(), 1);
     assert_eq!(photos[0]["when"], json!("Nov 21, 2026"));
+    assert_eq!(photos[0]["uploaded"], json!("Nov 21, 2026"));
+    assert_eq!(photos[0]["phase_name"], json!("Planning"));
+    let gps = photos[0]["gps"].as_str().unwrap();
+    assert!(gps.starts_with("39.5"), "{gps}");
+    assert!(gps.contains("-105.25"), "{gps}");
 
     let other = core
         .create(
@@ -397,12 +402,18 @@ fn timeline_photos_do_not_become_a_pair() {
     let after = save_color(&mut core, &project, [90, 70, 40], at(2026, 11, 1));
 
     let screen = core.screen(now, 0).unwrap();
-    assert!(screen["projects"][0]["pairs"].as_array().unwrap().is_empty());
+    assert!(screen["projects"][0]["pairs"]
+        .as_array()
+        .unwrap()
+        .is_empty());
     assert!(screen["projects"][0]["before"].is_null());
     assert!(screen["projects"][0]["after"].is_null());
     assert_eq!(core.migrate_photo_pairs().unwrap(), 0);
     let screen = core.screen(now, 0).unwrap();
-    assert!(screen["projects"][0]["pairs"].as_array().unwrap().is_empty());
+    assert!(screen["projects"][0]["pairs"]
+        .as_array()
+        .unwrap()
+        .is_empty());
 
     let pair = core
         .create(

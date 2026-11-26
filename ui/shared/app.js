@@ -22,6 +22,8 @@
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     chev: '<path d="m9 6 6 6-6 6"/>',
     back: '<path d="m15 6-6 6 6 6"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    arrows: '<path d="M8 9 5 12l3 3M16 9l3 3-3 3"/>',
     route: '<path d="M5 19 19 5M19 5h-6M19 5v6"/>',
     done: '<path d="m5 12 4 4 10-10"/>',
     load: '<path d="M12 3a9 9 0 1 0 9 9"/>',
@@ -108,7 +110,13 @@
   let pairPickBefore = null;
   let pairPickAfter = null;
   let pairLabelDraft = '';
-  let previewEid = '';
+  let phaseFilter = 'All';
+  let galleryPhase = 'All';
+  let gallerySort = 'newest';
+  let galleryGpsOnly = false;
+  let galleryPick = '';
+  let activePairEid = '';
+  const pairCut = {};
   let rebuildSheet = false;
   const waiters = new Map();
   let seq = 1;
@@ -312,16 +320,11 @@
     return p.pairs.filter((pair) => pair && pair.eid && pair.legacy !== true);
   }
 
-  function pairWhen(side, word) {
-    if (!side) return esc(word);
-    return `${esc(word)} · ${esc(side.when || 'Photo date')}`;
-  }
-
   function projectPhotos(p) {
     const out = [];
     ((p && p.groups) || []).forEach((g) => {
       (g.photos || []).forEach((ph) => {
-        if (ph && ph.eid) out.push(ph);
+        if (ph && ph.eid) out.push(Object.assign({ phase_name: g.phase_name || '' }, ph));
       });
     });
     return out;
@@ -353,40 +356,128 @@
     if (el) pairLabelDraft = el.value;
   }
 
-  function pairLayer(side, which, eid) {
-    const name = which === 'After' ? 'after' : 'before';
-    if (side && photoSha(side)) return sceneOf(side);
-    return `<button type="button" class="pair-missing" data-act="pair-photo" data-pair="${esc(eid)}" data-side="${name}">Add the ${name} photo</button>`;
+  function photoTakenMs(ph) {
+    const n = Number(ph && ph.taken_ms);
+    return Number.isFinite(n) ? n : 0;
   }
 
-  function pairStage(pair, suffix) {
-    const eid = pair.eid || '';
-    const id = 'ba-' + (eid || 'new') + (suffix || '');
-    return `<div class="ba" style="--cut:50%"><div class="layer photo">${pairLayer(pair.before, 'Before', eid)}</div><div class="layer photo after">${pairLayer(pair.after, 'After', eid)}</div><div class="handle"></div></div>
-  <div class="ba-labels strip"><b>${pairWhen(pair.before, 'Before')}</b><b>${pairWhen(pair.after, 'After')}</b></div>
-  <label class="visually-hidden" for="${esc(id)}">Drag to compare before and after</label><input id="${esc(id)}" type="range" min="0" max="100" value="50" data-act="ba">`;
+  function sortedPhotos(list, oldest) {
+    const copy = list.slice();
+    copy.sort((a, b) => {
+      const delta = photoTakenMs(a) - photoTakenMs(b);
+      if (delta !== 0) return oldest ? delta : -delta;
+      return String(a.eid || '').localeCompare(String(b.eid || ''));
+    });
+    return copy;
   }
 
-  function pairBlock(pair) {
-    const eid = pair.eid || '';
-    const heading = pair.label ? `<h3 class="grp-h">${esc(pair.label)}</h3>` : '';
-    const beforeBtn = pair.before ? 'Change before photo' : 'Choose before photo';
-    const afterBtn = pair.after ? 'Change after photo' : 'Choose after photo';
-    return `<div class="pair" data-pair="${esc(eid)}">
-  ${heading}${pairStage(pair, '')}
-  <div class="pair-actions"><button class="btn" data-act="view-pair" data-pair="${esc(eid)}">${ic('photo')}<span>View larger</span></button><button class="btn" data-act="edit-pair" data-pair="${esc(eid)}">${ic('note')}<span>Edit label</span></button><button class="btn" data-act="pair-photo" data-pair="${esc(eid)}" data-side="before">${ic('photo')}<span>${beforeBtn}</span></button><button class="btn" data-act="pair-photo" data-pair="${esc(eid)}" data-side="after">${ic('photo')}<span>${afterBtn}</span></button><button class="btn quiet" data-act="remove-pair" data-pair="${esc(eid)}">${ic('x')}<span>Remove</span></button></div></div>`;
+  function phaseCounts(p) {
+    const all = projectPhotos(p);
+    const counts = [];
+    PHASES.forEach((name) => {
+      const n = all.filter((ph) => ph.phase_name === name).length;
+      if (n) counts.push([name, n]);
+    });
+    return counts;
+  }
+
+  function photosForPhase(p, phase, oldest) {
+    const all = projectPhotos(p);
+    const filtered = !phase || phase === 'All' ? all : all.filter((ph) => ph.phase_name === phase);
+    return sortedPhotos(filtered, !!oldest);
+  }
+
+  function phaseChips(p, current, act) {
+    const all = projectPhotos(p);
+    const rows = [['All', all.length]].concat(phaseCounts(p));
+    return rows.map(([name, n]) => {
+      const on = current === name;
+      return `<button type="button" class="mc-chip" data-act="${act}" data-phase="${esc(name)}" aria-pressed="${on ? 'true' : 'false'}"><span>${esc(name)}</span><span class="mc-cnt">(${n})</span></button>`;
+    }).join('');
+  }
+
+  function hoverBar(ph) {
+    if (!ph) {
+      return `<div class="mc-hover-bar" id="hover-bar" aria-live="polite"><span class="sec">Hover or focus any photo above to see Date taken, Uploaded date, Phase, and GPS location.</span></div>`;
+    }
+    const gps = ph.gps
+      ? `<span class="mc-hover-kv">${ic('pin')}<b>GPS:</b> <span>${esc(ph.gps)}</span></span>`
+      : `<span class="mc-hover-kv"><b>GPS:</b> <span>No GPS tag</span></span>`;
+    return `<div class="mc-hover-bar is-active" id="hover-bar" data-photo="${esc(ph.eid || '')}" aria-live="polite"><span class="mc-hover-kv"><b>Taken:</b> <span>${esc(ph.when || 'Photo date')}</span></span><span class="mc-hover-kv"><b>Uploaded:</b> <span>${esc(ph.uploaded || 'Not recorded')}</span></span><span class="mc-hover-kv"><b>Phase:</b> <span>${esc(ph.phase_name || '')}</span></span>${gps}</div>`;
+  }
+
+  function thumbCard(ph) {
+    const gps = ph.gps ? `<span class="mc-thumb-gps" aria-label="Has GPS">${ic('pin')}</span>` : '';
+    return `<button type="button" class="mc-thumb-card" data-act="open-gallery" data-photo="${esc(ph.eid || '')}" data-photo-id="${esc(ph.eid || '')}"><span class="mc-thumb-img">${photoMarkup(ph)}</span><span class="mc-thumb-foot"><span class="mc-thumb-date">${esc(ph.when || 'Photo date')}</span><span class="mc-thumb-meta"><span>${esc(ph.phase_name || '')}</span>${gps}</span></span></button>`;
+  }
+
+  function hasSide(side) {
+    return !!(side && (photoSha(side) || side.eid));
+  }
+
+  function pairSub(pair) {
+    const before = hasSide(pair.before);
+    const after = hasSide(pair.after);
+    if (before && after) return (pair.before.when || 'Photo date') + ' → ' + (pair.after.when || 'Photo date');
+    if (!before && !after) return 'Add before and after';
+    return before ? 'Needs after photo' : 'Needs before photo';
+  }
+
+  function paneFilled(side, word) {
+    return `<div class="mc-pane-filled"><div class="mc-pane-img">${sceneOf(side)}</div><div class="mc-pane-bar"><span>${esc(word)} · ${esc(side.when || 'Photo date')}</span></div></div>`;
+  }
+
+  function paneEmpty(pair, side) {
+    const name = side === 'after' ? 'after' : 'before';
+    return `<button type="button" class="mc-pane-empty" data-act="pair-photo" data-pair="${esc(pair.eid || '')}" data-side="${name}"><span class="mc-pane-cta">${ic('plus')}<span>Add ${name} photo</span></span><span class="mc-pane-hint">Click to choose ${name === 'after' ? 'an' : 'a'} ${name} photo</span></button>`;
+  }
+
+  function pairViewer(pair) {
+    if (!pair) return '<div class="mc-viewer"><p class="sec">Add a pair when you want to compare two photos.</p></div>';
+    const before = hasSide(pair.before);
+    const after = hasSide(pair.after);
+    const name = pair.label || 'Comparison';
+    const beforeBtn = before ? 'Change before' : 'Add before';
+    const afterBtn = after ? 'Change after' : 'Add after';
+    let stage = '';
+    let slider = '';
+    if (before && after) {
+      const cut = pairCut[pair.eid] == null ? 50 : pairCut[pair.eid];
+      const id = 'ba-' + pair.eid;
+      stage = `<div class="mc-stage" id="ba-stage" style="--cut:${cut}%"><div class="layer">${sceneOf(pair.before)}</div><div class="layer after">${sceneOf(pair.after)}</div><div class="handle"><div class="handle-knob">${ic('arrows')}</div></div></div><div class="mc-stage-labels"><span>Before · ${esc(pair.before.when || 'Photo date')}</span><span>After · ${esc(pair.after.when || 'Photo date')}</span></div>`;
+      slider = `<div class="mc-slider-row"><label class="visually-hidden" for="${esc(id)}">Drag to compare before and after</label><input id="${esc(id)}" type="range" min="0" max="100" value="${cut}" data-act="ba" data-pair="${esc(pair.eid)}"></div>`;
+    } else {
+      const left = before ? paneFilled(pair.before, 'Before') : paneEmpty(pair, 'before');
+      const right = after ? paneFilled(pair.after, 'After') : paneEmpty(pair, 'after');
+      stage = `<div class="mc-stage-panes">${left}${right}</div>`;
+    }
+    return `<div class="mc-viewer"><div class="mc-viewer-head"><h3 class="mc-viewer-title">${esc(name)}</h3><div class="mc-pair-actions"><button type="button" class="btn" data-act="edit-pair" data-pair="${esc(pair.eid)}">${ic('note')}<span>Edit label</span></button><button type="button" class="btn" data-act="pair-photo" data-pair="${esc(pair.eid)}" data-side="before">${ic('photo')}<span>${beforeBtn}</span></button><button type="button" class="btn" data-act="pair-photo" data-pair="${esc(pair.eid)}" data-side="after">${ic('photo')}<span>${afterBtn}</span></button><button type="button" class="btn quiet" data-act="remove-pair" data-pair="${esc(pair.eid)}">${ic('x')}<span>Remove</span></button></div></div>${stage}${slider}</div>`;
+  }
+
+  function pairsSection(p) {
+    const pairs = pairList(p);
+    if (activePairEid && !pairs.some((pair) => pair.eid === activePairEid)) activePairEid = '';
+    if (!activePairEid && pairs[0]) activePairEid = pairs[0].eid;
+    const rows = pairs.map((pair) => {
+      const on = pair.eid === activePairEid;
+      const hasBefore = hasSide(pair.before);
+      const hasAfter = hasSide(pair.after);
+      return `<button type="button" class="mc-pair-item${on ? ' is-selected' : ''}" data-act="select-pair" data-pair="${esc(pair.eid)}" role="option" aria-selected="${on ? 'true' : 'false'}"><span class="mc-pair-mini"><span class="${hasBefore ? '' : 'mini-empty'}">${hasBefore ? photoMarkup(pair.before, 'thumb') : ''}</span><span class="${hasAfter ? '' : 'mini-empty'}">${hasAfter ? photoMarkup(pair.after, 'thumb') : ''}</span></span><span class="mc-pair-text"><span class="mc-pair-name">${esc(pair.label || 'Comparison')}</span><span class="mc-pair-sub">${esc(pairSub(pair))}</span></span></button>`;
+    }).join('');
+    const active = pairs.find((pair) => pair.eid === activePairEid) || null;
+    return `<section class="card" id="section-pairs"><div class="card-h"><h2>Before and after</h2><button class="btn" data-act="add-pair">${ic('plus')}<span>Add a pair</span></button></div><div class="mc-ba-split"><div class="mc-pair-list-wrap"><div class="mc-pair-list-head"><span>Pairs (${pairs.length})</span><span class="sec">Scroll</span></div><div class="mc-pair-list mc-scroll" role="listbox" aria-label="Before and after pairs">${rows || '<p class="sec">No pairs yet.</p>'}</div></div>${pairViewer(active)}</div></section>`;
   }
 
   function timeline(p) {
-    const groups = p.groups || [];
-    const groupHtml = groups.map((g) => `<h3 class="grp-h">${esc(g.phase_name)} <span class="sec">· ${esc(g.label)}</span></h3><div class="thumbs">${(g.photos || []).map((ph) => `<figure><button type="button" class="shot" data-act="preview-photo" data-photo="${esc(ph.eid || '')}" aria-label="View photo">${photoMarkup(ph)}</button><figcaption class="strip"><b>${esc(ph.when || 'Photo date')}</b><button class="btn quiet cap" data-act="caption" data-photo="${esc(ph.eid || '')}">${ic('note')}<span>${ph.caption ? esc(ph.caption) : 'Add caption'}</span></button></figcaption></figure>`).join('')}</div>`).join('');
-    const pairs = pairList(p).map((pair) => pairBlock(pair)).join('');
-    const emptyPairs = pairs ? '' : '<p class="sec">Add a pair when you want to compare two photos.</p>';
-    const compare = `<div class="compare"><div class="card-h"><h3 class="grp-h">Before and after</h3><button class="btn" data-act="add-pair">${ic('plus')}<span>Add a pair</span></button></div>
-  <div class="pairs">${pairs}${emptyPairs}</div></div>`;
-    const empty = !groups.length ? '<p class="sec">Photos you add will show here, grouped by phase.</p>' : '';
-    return `<section class="card timeline"><div class="card-h"><h2>Photo timeline</h2><button class="btn" data-act="add-photo">${ic('camera')}<span>Add photo</span></button></div>
-  ${empty}${groupHtml}${compare}</section>`;
+    const all = projectPhotos(p);
+    if (phaseFilter !== 'All' && !all.some((ph) => ph.phase_name === phaseFilter)) phaseFilter = 'All';
+    const shown = photosForPhase(p, phaseFilter, false);
+    const cards = shown.map(thumbCard).join('');
+    const empty = !all.length
+      ? '<p class="sec">Photos you add will show here, grouped by phase.</p>'
+      : (!shown.length ? '<p class="sec">No photos in this phase.</p>' : '');
+    const strip = all.length ? `<div class="mc-strip-wrap"><button type="button" class="mc-strip-nav" data-act="strip-prev" aria-label="Scroll photos left">${ic('back')}</button><div class="mc-strip-track mc-scroll" id="strip-track">${cards}</div><button type="button" class="mc-strip-nav" data-act="strip-next" aria-label="Scroll photos right">${ic('chev')}</button></div>` : '';
+    return `<section class="card" id="section-timeline"><div class="card-h"><h2>Photo timeline</h2><div class="mc-card-actions"><button type="button" class="btn" data-act="open-gallery">${ic('grid')}<span>View all (${all.length})</span></button><button type="button" class="btn" data-act="add-photo">${ic('camera')}<span>Add photo</span></button></div></div><div class="mc-filters mc-scroll" role="group" aria-label="Filter photos by phase">${phaseChips(p, phaseFilter, 'filter-phase')}</div>${empty}${strip}${hoverBar(null)}</section>${pairsSection(p)}`;
   }
 
   const MAP_GROUND = `<rect width="400" height="200" fill="var(--card)"/><g fill="none" stroke="var(--hair)" stroke-width="2"><path d="M-10 40 C80 20 160 70 260 40 S380 30 420 50"/><path d="M-10 90 C70 70 170 120 270 90 S370 80 420 100"/><path d="M-10 140 C90 120 180 170 280 140 S380 130 420 150"/></g><path d="M0 170 C120 150 220 185 400 160" stroke="var(--line)" stroke-width="5" fill="none"/>`;
@@ -572,7 +663,36 @@
     return months[mo - 1] + ' ' + d + ', ' + y;
   }
 
+  function galleryList() {
+    const oldest = gallerySort === 'oldest';
+    let list = photosForPhase(findProject(), galleryPhase, oldest);
+    if (galleryGpsOnly) list = list.filter((ph) => ph.gps);
+    return list;
+  }
+
+  function galleryDetail(ph) {
+    if (!ph) return '';
+    const cap = ph.caption ? 'Edit caption' : 'Add caption';
+    return `<div class="mc-gallery-detail" id="gallery-detail"><span class="mc-hover-kv"><b>Taken:</b> <span>${esc(ph.when || 'Photo date')}</span></span><span class="mc-hover-kv"><b>Uploaded:</b> <span>${esc(ph.uploaded || 'Not recorded')}</span></span><span class="mc-hover-kv"><b>Phase:</b> <span>${esc(ph.phase_name || '')}</span></span><span class="mc-hover-kv"><b>GPS:</b> <span>${esc(ph.gps || 'No GPS tag')}</span></span><button type="button" class="btn" data-act="caption" data-photo="${esc(ph.eid || '')}">${ic('note')}<span>${cap}</span></button></div>`;
+  }
+
+  function gallerySheet() {
+    const p = findProject();
+    const total = projectPhotos(p).length;
+    const list = galleryList();
+    if (!list.some((ph) => ph.eid === galleryPick)) galleryPick = list.length ? list[0].eid : '';
+    const picked = list.find((ph) => ph.eid === galleryPick) || null;
+    const cards = list.map((ph) => {
+      const on = picked && picked.eid === ph.eid;
+      const gps = ph.gps ? `<span class="mc-thumb-gps" title="Has GPS">${ic('pin')}</span>` : '';
+      return `<button type="button" class="mc-gallery-card${on ? ' is-picked' : ''}" data-act="gallery-pick" data-photo="${esc(ph.eid)}"><span class="mc-thumb-img">${photoMarkup(ph)}</span><span class="mc-thumb-foot"><span class="mc-thumb-date">${esc(ph.when || 'Photo date')}</span><span class="mc-thumb-meta"><span>${esc(ph.phase_name || '')}</span>${gps}</span></span></button>`;
+    }).join('');
+    const empty = list.length ? '' : '<p class="sec">No photos match.</p>';
+    return `<div class="scrim" data-kind="gallery" data-act="close-sheet-bg"><div class="mc-gallery-sheet" role="dialog" aria-modal="true" aria-label="All project photos"><div class="mc-gallery-head"><h2>All project photos (${list.length} of ${total})</h2><div class="mc-card-actions"><button type="button" class="btn" data-act="add-photo">${ic('camera')}<span>Add photo</span></button><button type="button" class="btn iconbtn" data-act="close-sheet" aria-label="Close gallery">${ic('x')}</button></div></div><div class="mc-gallery-controls"><div class="mc-filters mc-scroll">${phaseChips(p, galleryPhase, 'gallery-phase')}</div><div class="mc-gallery-sort"><button type="button" class="mc-chip" data-act="gallery-gps" aria-pressed="${galleryGpsOnly ? 'true' : 'false'}">${ic('pin')}<span>Has GPS</span></button><label class="visually-hidden" for="gal-sort">Sort photos</label><select id="gal-sort"><option value="newest"${gallerySort === 'newest' ? ' selected' : ''}>Newest first</option><option value="oldest"${gallerySort === 'oldest' ? ' selected' : ''}>Oldest first</option></select></div></div>${galleryDetail(picked)}<div class="mc-gallery-grid mc-scroll">${cards}${empty}</div></div></div>`;
+  }
+
   function sheetHtml() {
+    if (sheet === 'gallery') return gallerySheet();
     if (!sheet) return '';
     const err = sheetError ? sheetNotice(sheetError) : '';
     let body = '';
@@ -617,16 +737,6 @@
     } else if (sheet === 'pair-photo') {
       title = pairSide === 'after' ? 'After photo' : 'Before photo';
       body = `${photoChoices(pairSide, false)}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
-    } else if (sheet === 'photo-preview') {
-      const ph = findPhoto(previewEid) || {};
-      title = 'Photo';
-      const cap = ph.caption ? `<b>${esc(ph.caption)}</b>` : '';
-      const when = ph.when ? `<span class="sec">${esc(ph.when)}</span>` : '';
-      body = `<div class="preview-photo">${photoMarkup(ph)}</div><div class="preview-cap">${cap}${when}</div><div class="end"><button class="btn" type="button" data-act="close-sheet">Close</button><button class="btn main" type="button" data-act="caption" data-photo="${esc(previewEid)}">${ic('note')}<span>${ph.caption ? 'Edit caption' : 'Add caption'}</span></button></div>`;
-    } else if (sheet === 'pair-view') {
-      const pair = findPair(pairEid) || { eid: pairEid, label: '', before: null, after: null };
-      title = pair.label || 'Before and after';
-      body = `<div class="pair pair-large">${pairStage(pair, '-lg')}</div><div class="end"><button class="btn main" type="button" data-act="close-sheet">Close</button></div>`;
     } else if (sheet === 'remove-pair') {
       const pair = findPair(pairEid);
       const label = pair && pair.label ? pair.label : '';
@@ -640,7 +750,7 @@
       const note = back ? '<p>This moves the project back to an earlier phase.</p>' : '';
       body = `${note}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="confirm-phase">${ic('done')}<span>Move to ${esc(dest)}</span></button></div>`;
     }
-    const wide = (sheet === 'pair-label' && pairMode !== 'edit') || sheet === 'pair-photo' || sheet === 'pair-view' || sheet === 'photo-preview';
+    const wide = (sheet === 'pair-label' && pairMode !== 'edit') || sheet === 'pair-photo';
     return `<div class="scrim" data-kind="${esc(sheet)}" data-act="close-sheet-bg"><div class="sheet${wide ? ' wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="qc-h">
   <div class="card-h"><h2 id="qc-h">${title}</h2><button class="btn quiet iconbtn" type="button" data-act="close-sheet" aria-label="Close">${ic('x')}</button></div>
   ${body}</div></div>`;
@@ -730,7 +840,11 @@
         const pick = document.querySelector('.sheet [data-act="pick"]');
         if (pick) pick.focus();
         else if (mainBtn) mainBtn.focus();
-      } else if ((sheet === 'move' || sheet === 'remove-pair' || sheet === 'photo-preview' || sheet === 'pair-view') && mainBtn) mainBtn.focus();
+      } else if ((sheet === 'move' || sheet === 'remove-pair') && mainBtn) mainBtn.focus();
+      else if (sheet === 'gallery') {
+        const close = document.querySelector('.mc-gallery-sheet [data-act="close-sheet"]');
+        if (close) close.focus();
+      }
     }
     searchFocused = false;
     focusSheet = false;
@@ -769,6 +883,7 @@
       render();
       return;
     }
+    if (sheet === 'gallery') rebuildSheet = true;
     model = res.result || model;
     loadState = 'ready';
     render();
@@ -1269,7 +1384,7 @@
     if (!el) return;
     const act = el.dataset.act;
     if (act === 'close-sheet-bg' && e.target !== el) return;
-    if (['fold', 'unfold', 'menu', 'retry', 'undo', 'create', 'close-sheet', 'close-sheet-bg', 'pick', 'save', 'mark-done', 'add-photo', 'prompt', 'caption', 'directions', 'phase', 'confirm-phase', 'add-pair', 'edit-pair', 'pair-photo', 'remove-pair', 'confirm-remove-pair', 'choose-photo', 'view-pair', 'preview-photo'].includes(act)) {
+    if (['fold', 'unfold', 'menu', 'retry', 'undo', 'create', 'close-sheet', 'close-sheet-bg', 'pick', 'save', 'mark-done', 'add-photo', 'prompt', 'caption', 'directions', 'phase', 'confirm-phase', 'add-pair', 'edit-pair', 'pair-photo', 'remove-pair', 'confirm-remove-pair', 'choose-photo', 'open-gallery', 'filter-phase', 'gallery-phase', 'gallery-gps', 'gallery-pick', 'select-pair', 'strip-prev', 'strip-next'].includes(act)) {
       e.preventDefault();
     }
     if (act === 'fold') {
@@ -1351,13 +1466,51 @@
       if (have) setPick(pairSide, { kind: 'eid', eid: have });
       openPrompt('pair-photo');
     }
-    if (act === 'view-pair') {
-      pairEid = el.dataset.pair || '';
-      openPrompt('pair-view');
+    if (act === 'select-pair') {
+      activePairEid = el.dataset.pair || '';
+      render();
     }
-    if (act === 'preview-photo') {
-      previewEid = el.dataset.photo || '';
-      openPrompt('photo-preview');
+    if (act === 'filter-phase') {
+      phaseFilter = el.dataset.phase || 'All';
+      render();
+    }
+    if (act === 'strip-prev' || act === 'strip-next') {
+      const track = document.getElementById('strip-track');
+      if (track) track.scrollBy({ left: act === 'strip-next' ? 420 : -420, behavior: 'smooth' });
+    }
+    if (act === 'open-gallery') {
+      const photo = el.dataset.photo || '';
+      if (photo) {
+        galleryPhase = phaseFilter;
+        galleryPick = photo;
+      } else {
+        galleryPhase = 'All';
+        galleryPick = '';
+      }
+      openPrompt('gallery');
+    }
+    if (act === 'gallery-phase') {
+      galleryPhase = el.dataset.phase || 'All';
+      rebuildSheet = true;
+      render();
+    }
+    if (act === 'gallery-gps') {
+      galleryGpsOnly = !galleryGpsOnly;
+      rebuildSheet = true;
+      render();
+    }
+    if (act === 'gallery-pick') {
+      galleryPick = el.dataset.photo || '';
+      document.querySelectorAll('.mc-gallery-card').forEach((card) => {
+        card.classList.toggle('is-picked', card.dataset.photo === galleryPick);
+      });
+      const bar = document.getElementById('gallery-detail');
+      const next = galleryDetail(findPhoto(galleryPick));
+      if (bar && next) bar.outerHTML = next;
+      else if (!bar && next) {
+        const grid = document.querySelector('.mc-gallery-grid');
+        if (grid) grid.insertAdjacentHTML('beforebegin', next);
+      }
     }
     if (act === 'remove-pair') {
       pairEid = el.dataset.pair || '';
@@ -1381,10 +1534,41 @@
       render();
     }
     if (e.target.dataset && e.target.dataset.act === 'ba') {
+      const cut = e.target.value;
+      const id = e.target.dataset.pair;
+      if (id) pairCut[id] = Number(cut);
+      const stage = document.getElementById('ba-stage');
+      if (stage) stage.style.setProperty('--cut', cut + '%');
       const pair = e.target.closest('.pair');
-      const box = pair ? pair.querySelector('.ba') : document.querySelector('.ba');
-      if (box) box.style.setProperty('--cut', e.target.value + '%');
+      const box = pair ? pair.querySelector('.ba') : null;
+      if (box) box.style.setProperty('--cut', cut + '%');
     }
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'gal-sort') {
+      gallerySort = e.target.value === 'oldest' ? 'oldest' : 'newest';
+      rebuildSheet = true;
+      render();
+    }
+  });
+
+  document.addEventListener('mouseover', (e) => {
+    const card = e.target.closest && e.target.closest('.mc-thumb-card[data-photo-id]');
+    if (!card) return;
+    const bar = document.getElementById('hover-bar');
+    if (!bar || bar.getAttribute('data-photo') === card.dataset.photoId) return;
+    const ph = findPhoto(card.dataset.photoId);
+    if (ph) bar.outerHTML = hoverBar(ph);
+  });
+
+  document.addEventListener('focusin', (e) => {
+    const card = e.target.closest && e.target.closest('.mc-thumb-card[data-photo-id]');
+    if (!card) return;
+    const bar = document.getElementById('hover-bar');
+    if (!bar || bar.getAttribute('data-photo') === card.dataset.photoId) return;
+    const ph = findPhoto(card.dataset.photoId);
+    if (ph) bar.outerHTML = hoverBar(ph);
   });
 
   document.addEventListener('keydown', (e) => {

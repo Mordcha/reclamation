@@ -205,7 +205,9 @@ pub fn build_screen(
             }));
         }
 
-        let groups = photo_groups(phase, &photo_rows, tz_offset_min);
+        let photo_eids: Vec<String> = photo_rows.iter().map(|photo| photo.eid.clone()).collect();
+        let uploaded = index.min_wall_by_eid(&photo_eids)?;
+        let groups = photo_groups(phase, &photo_rows, &uploaded, tz_offset_min);
         let pair_rows = pair_list(&own_pairs, &photo_rows, tz_offset_min);
 
         let lat = num_f64(&project.fields, "lat");
@@ -474,7 +476,12 @@ fn join_pair(left: &str, right: &str, left_word: &str, right_word: &str) -> Stri
     }
 }
 
-fn photo_groups(phase: usize, photos: &[&Record], tz_offset_min: i32) -> Vec<Value> {
+fn photo_groups(
+    phase: usize,
+    photos: &[&Record],
+    uploaded_ms: &BTreeMap<String, u64>,
+    tz_offset_min: i32,
+) -> Vec<Value> {
     let mut by_phase: BTreeMap<usize, Vec<Value>> = BTreeMap::new();
     for photo in photos {
         let sha = text(&photo.fields, "sha256");
@@ -487,14 +494,31 @@ fn photo_groups(phase: usize, photos: &[&Record], tz_offset_min: i32) -> Vec<Val
         } else {
             phase_index(name)
         };
-        let when = num_u64(&photo.fields, "taken_ms")
+        let phase_name = PHASES.get(idx).copied().unwrap_or("Planning");
+        let taken_ms = num_u64(&photo.fields, "taken_ms");
+        let when = taken_ms
             .map(|ms| day_words(ms, tz_offset_min))
             .unwrap_or_else(|| "Photo date".to_string());
+        let added = uploaded_ms.get(&photo.eid).copied();
+        let uploaded = added
+            .map(|ms| day_words(ms, tz_offset_min))
+            .unwrap_or_default();
+        let lat = num_f64(&photo.fields, "lat");
+        let lon = num_f64(&photo.fields, "lon");
+        let gps = match (lat, lon) {
+            (Some(lat), Some(lon)) => Value::String(format!("{lat:.4}, {lon:.4}")),
+            _ => Value::Null,
+        };
         by_phase.entry(idx).or_default().push(json!({
             "eid": photo.eid,
             "sha": sha,
             "caption": text(&photo.fields, "caption"),
             "when": when,
+            "taken_ms": taken_ms.map(|ms| json!(ms)).unwrap_or(Value::Null),
+            "uploaded": uploaded,
+            "uploaded_ms": added.map(|ms| json!(ms)).unwrap_or(Value::Null),
+            "phase_name": phase_name,
+            "gps": gps,
             "scene": scene_for(&photo.eid),
             "green": idx >= 4,
         }));
