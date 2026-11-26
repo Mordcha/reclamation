@@ -223,6 +223,10 @@ fn photo_gps_sets_the_project_pin_without_replacing_a_hand_set_one() {
     let gps = photos[0]["gps"].as_str().unwrap();
     assert!(gps.starts_with("39.5"), "{gps}");
     assert!(gps.contains("-105.25"), "{gps}");
+    let lat = photos[0]["lat"].as_f64().unwrap();
+    let lon = photos[0]["lon"].as_f64().unwrap();
+    assert!((lat - 39.5).abs() < 0.0001, "{lat}");
+    assert!((lon + 105.25).abs() < 0.0001, "{lon}");
 
     let other = core
         .create(
@@ -242,6 +246,37 @@ fn photo_gps_sets_the_project_pin_without_replacing_a_hand_set_one() {
         .unwrap();
     let lat = open["lat"].as_f64().unwrap();
     assert!((lat - 39.5).abs() < 0.001, "{lat}");
+}
+
+#[test]
+fn editing_a_photo_phase_and_gps_shows_on_the_timeline() {
+    let dir = tempfile::tempdir().unwrap();
+    let now = at(2026, 11, 21);
+    let mut core = Core::open(dir.path(), "laptop", clock(now)).unwrap();
+    let project = open_project(&mut core, "Cedar draw");
+    let photo = save_color(&mut core, &project, [40, 80, 30], at(2024, 6, 1));
+    core.set_field("photo", &photo.eid, "phase", json!("Building"))
+        .unwrap();
+    core.set_field("photo", &photo.eid, "lat", json!(43.0518))
+        .unwrap();
+    core.set_field("photo", &photo.eid, "lon", json!(-106.5924))
+        .unwrap();
+    let screen = core.screen(now, 0).unwrap();
+    let groups = screen["projects"][0]["groups"].as_array().unwrap();
+    let building = groups
+        .iter()
+        .find(|group| group["phase_name"] == json!("Building"))
+        .unwrap();
+    let shown = &building["photos"][0];
+    assert_eq!(shown["eid"], json!(photo.eid));
+    assert_eq!(shown["phase_name"], json!("Building"));
+    let lat = shown["lat"].as_f64().unwrap();
+    let lon = shown["lon"].as_f64().unwrap();
+    assert!((lat - 43.0518).abs() < 0.0001, "{lat}");
+    assert!((lon + 106.5924).abs() < 0.0001, "{lon}");
+    let gps = shown["gps"].as_str().unwrap();
+    assert!(gps.contains("43.0518"), "{gps}");
+    assert!(gps.contains("-106.5924"), "{gps}");
 }
 
 #[test]

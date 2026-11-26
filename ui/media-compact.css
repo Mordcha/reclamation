@@ -229,7 +229,9 @@ html,body{height:auto;min-height:100%}
 }
 .mc-gallery-card:hover,.mc-gallery-card.is-picked{border-color:var(--accent)}
 .mc-gallery-card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.mc-gallery-card{min-height:212px}
+.mc-gallery-card{min-height:0;background:var(--strip);gap:0}
+button.mc-gallery-card{appearance:none;-webkit-appearance:none;font:inherit;color:inherit}
+.mc-gallery-actions{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .mc-gallery-card .mc-thumb-img{width:100%;height:144px;flex:none}
 .mc-gallery-card .mc-thumb-foot{width:100%;flex:none}
 .mc-gallery-detail{

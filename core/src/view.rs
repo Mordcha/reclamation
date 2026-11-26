@@ -518,6 +518,8 @@ fn photo_groups(
             "uploaded": uploaded,
             "uploaded_ms": added.map(|ms| json!(ms)).unwrap_or(Value::Null),
             "phase_name": phase_name,
+            "lat": lat.map(|n| json!(n)).unwrap_or(Value::Null),
+            "lon": lon.map(|n| json!(n)).unwrap_or(Value::Null),
             "gps": gps,
             "scene": scene_for(&photo.eid),
             "green": idx >= 4,
@@ -571,10 +573,21 @@ fn photo_end(photo: &Record, green: bool, tz_offset_min: i32) -> Value {
     let when = num_u64(&photo.fields, "taken_ms")
         .map(|ms| day_words(ms, tz_offset_min))
         .unwrap_or_else(|| "Photo date".to_string());
+    let stored_phase = text(&photo.fields, "phase");
+    let phase_name = if stored_phase.is_empty() {
+        String::new()
+    } else {
+        PHASES
+            .get(phase_index(stored_phase))
+            .copied()
+            .unwrap_or("Planning")
+            .to_string()
+    };
     json!({
         "eid": photo.eid,
         "sha": text(&photo.fields, "sha256"),
         "when": when,
+        "phase_name": phase_name,
         "scene": scene_for(&photo.eid),
         "green": green,
     })

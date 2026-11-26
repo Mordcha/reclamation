@@ -37,6 +37,7 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .field{display:flex;flex-direction:column;gap:6px}
 .field input[type=text],.field input[type=search],.search input{min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--page);padding:0 14px;color:var(--text)}
 .field input[type=date]{min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--page);padding:0 14px;color:var(--text);color-scheme:light}
+.field select{min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--page);padding:0 12px;color:var(--text)}
 .field input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
 ::placeholder{color:var(--sec);opacity:1}
 /* toast */

@@ -116,6 +116,7 @@
   let galleryGpsOnly = false;
   let galleryPick = '';
   let activePairEid = '';
+  let sheetBack = '';
   const pairCut = {};
   let rebuildSheet = false;
   const waiters = new Map();
@@ -673,7 +674,8 @@
   function galleryDetail(ph) {
     if (!ph) return '';
     const cap = ph.caption ? 'Edit caption' : 'Add caption';
-    return `<div class="mc-gallery-detail" id="gallery-detail"><span class="mc-hover-kv"><b>Taken:</b> <span>${esc(ph.when || 'Photo date')}</span></span><span class="mc-hover-kv"><b>Uploaded:</b> <span>${esc(ph.uploaded || 'Not recorded')}</span></span><span class="mc-hover-kv"><b>Phase:</b> <span>${esc(ph.phase_name || '')}</span></span><span class="mc-hover-kv"><b>GPS:</b> <span>${esc(ph.gps || 'No GPS tag')}</span></span><button type="button" class="btn" data-act="caption" data-photo="${esc(ph.eid || '')}">${ic('note')}<span>${cap}</span></button></div>`;
+    const gpsLabel = ph.gps ? 'Edit GPS' : 'Add GPS';
+    return `<div class="mc-gallery-detail" id="gallery-detail"><span class="mc-hover-kv"><b>Taken:</b> <span>${esc(ph.when || 'Photo date')}</span></span><span class="mc-hover-kv"><b>Uploaded:</b> <span>${esc(ph.uploaded || 'Not recorded')}</span></span><span class="mc-hover-kv"><b>Phase:</b> <span>${esc(ph.phase_name || '')}</span></span><span class="mc-hover-kv"><b>GPS:</b> <span>${esc(ph.gps || 'No GPS tag')}</span></span><div class="mc-gallery-actions"><button type="button" class="btn" data-act="photo-phase" data-photo="${esc(ph.eid || '')}">${ic('cal')}<span>Edit phase</span></button><button type="button" class="btn" data-act="photo-gps" data-photo="${esc(ph.eid || '')}">${ic('pin')}<span>${gpsLabel}</span></button><button type="button" class="btn" data-act="caption" data-photo="${esc(ph.eid || '')}">${ic('note')}<span>${cap}</span></button></div></div>`;
   }
 
   function gallerySheet() {
@@ -707,7 +709,19 @@
       body = `${field('Note', 'body', 'Write a note')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'caption') {
       title = 'Add caption';
-      body = `${field('Caption', 'caption', 'What is in this photo')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      const current = (findPhoto(sheetPhoto) || {}).caption || '';
+      body = `<label class="field"><b>Caption</b><input type="text" data-field="caption" placeholder="What is in this photo" value="${esc(current)}"></label>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+    } else if (sheet === 'photo-phase') {
+      const ph = findPhoto(sheetPhoto) || {};
+      title = 'Photo phase';
+      const options = PHASES.map((name) => `<option value="${esc(name)}"${ph.phase_name === name ? ' selected' : ''}>${esc(name)}</option>`).join('');
+      body = `<label class="field"><b>Phase</b><select data-field="phase">${options}</select></label>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+    } else if (sheet === 'photo-gps') {
+      const ph = findPhoto(sheetPhoto) || {};
+      const lat = typeof ph.lat === 'number' ? String(ph.lat) : '';
+      const lon = typeof ph.lon === 'number' ? String(ph.lon) : '';
+      title = 'GPS tag';
+      body = `<label class="field"><b>Latitude</b><input type="text" data-field="lat" inputmode="decimal" placeholder="For example, 43.0518" value="${esc(lat)}"></label><label class="field"><b>Longitude</b><input type="text" data-field="lon" inputmode="decimal" placeholder="For example, -106.5924" value="${esc(lon)}"></label><span class="sec">Leave both blank to clear the GPS tag.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'land') {
       title = 'Land manager';
       body = `${field('Land manager', 'land_manager', 'Who manages this land')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
@@ -833,7 +847,7 @@
         input.setSelectionRange(end, end);
       }
     } else if (!kept && focusSheet) {
-      const input = document.querySelector('.sheet input');
+      const input = document.querySelector('.sheet input, .sheet select');
       const mainBtn = document.querySelector('.sheet .btn.main');
       if (input && input.type !== 'range') input.focus();
       else if (sheet === 'pair-photo') {
@@ -850,6 +864,39 @@
     focusSheet = false;
     bindPhotoFallback();
     paintMapIfNeeded();
+  }
+
+  function reopenParent() {
+    sheetError = '';
+    if (sheetBack) {
+      sheet = sheetBack;
+      sheetBack = '';
+      return;
+    }
+    sheet = null;
+  }
+
+  function dismissToParent() {
+    if (pendingPhoto) rpc('clear_photo', {});
+    pendingPhoto = null;
+    sheetError = '';
+    if (sheetBack) {
+      sheet = sheetBack;
+      sheetBack = '';
+      rebuildSheet = true;
+      render();
+      return;
+    }
+    clearPairPicks();
+    sheet = null;
+    if ((location.hash || '') === '#new') history.replaceState(null, '', '#home');
+    render();
+  }
+
+  function openOverGallery(kind, photo) {
+    if (photo) sheetPhoto = photo;
+    if (sheet === 'gallery') sheetBack = 'gallery';
+    openPrompt(kind);
   }
 
   function showToast(word, undo) {
@@ -985,15 +1032,23 @@
     if (sheet === 'caption') {
       const text = val('caption');
       const photo = sheetPhoto;
-      if (!text || !photo) { sheet = null; render(); return; }
+      if (!text || !photo) { dismissToParent(); return; }
       const prev = (((findProject() || {}).groups || []).flatMap((g) => g.photos || []).find((ph) => ph.eid === photo) || {}).caption || '';
       await rpc('set_field', { entity: 'photo', eid: photo, field: 'caption', value: text });
-      sheet = null;
+      reopenParent();
       showToast('Caption saved', async () => {
         await rpc('set_field', { entity: 'photo', eid: photo, field: 'caption', value: prev });
         await refresh();
       });
       await refresh();
+      return;
+    }
+    if (sheet === 'photo-phase') {
+      await savePhotoPhase();
+      return;
+    }
+    if (sheet === 'photo-gps') {
+      await savePhotoGps();
       return;
     }
     if (sheet === 'land') {
@@ -1167,6 +1222,56 @@
     if (!(res.ok && res.result && res.result.picked)) return;
     if (side === 'before' || side === 'after') setPick(side, { kind: 'pending' });
     rememberPhoto(res.result);
+  }
+
+  async function savePhotoPhase() {
+    const photo = sheetPhoto;
+    const next = val('phase');
+    if (!photo || PHASES.indexOf(next) < 0) { showSheetError('Choose a phase.'); return; }
+    const prev = (findPhoto(photo) || {}).phase_name || '';
+    const wrote = await rpc('set_field', { entity: 'photo', eid: photo, field: 'phase', value: next });
+    if (!wrote.ok) { showSheetError('Could not save the phase.'); return; }
+    reopenParent();
+    showToast('Phase saved', async () => {
+      await rpc('set_field', { entity: 'photo', eid: photo, field: 'phase', value: prev || null });
+      await refresh();
+    });
+    await refresh();
+  }
+
+  function readCoord(name, min, max) {
+    const text = val(name);
+    if (!text) return { empty: true };
+    const n = Number(text);
+    if (!Number.isFinite(n) || n < min || n > max) return { bad: true };
+    return { n: n };
+  }
+
+  async function savePhotoGps() {
+    const photo = sheetPhoto;
+    if (!photo) { dismissToParent(); return; }
+    const lat = readCoord('lat', -90, 90);
+    const lon = readCoord('lon', -180, 180);
+    if (lat.bad || lon.bad || lat.empty !== lon.empty) {
+      showSheetError('Type a latitude and a longitude, like 43.05 and -106.59.');
+      return;
+    }
+    const prev = findPhoto(photo) || {};
+    const prevLat = typeof prev.lat === 'number' ? prev.lat : null;
+    const prevLon = typeof prev.lon === 'number' ? prev.lon : null;
+    const nextLat = lat.empty ? null : lat.n;
+    const nextLon = lon.empty ? null : lon.n;
+    const wroteLat = await rpc('set_field', { entity: 'photo', eid: photo, field: 'lat', value: nextLat });
+    if (!wroteLat.ok) { showSheetError('Type a latitude and a longitude, like 43.05 and -106.59.'); return; }
+    const wroteLon = await rpc('set_field', { entity: 'photo', eid: photo, field: 'lon', value: nextLon });
+    if (!wroteLon.ok) { showSheetError('Type a latitude and a longitude, like 43.05 and -106.59.'); return; }
+    reopenParent();
+    showToast('GPS tag saved', async () => {
+      await rpc('set_field', { entity: 'photo', eid: photo, field: 'lat', value: prevLat });
+      await rpc('set_field', { entity: 'photo', eid: photo, field: 'lon', value: prevLon });
+      await refresh();
+    });
+    await refresh();
   }
 
   async function savePairLabel() {
@@ -1384,7 +1489,7 @@
     if (!el) return;
     const act = el.dataset.act;
     if (act === 'close-sheet-bg' && e.target !== el) return;
-    if (['fold', 'unfold', 'menu', 'retry', 'undo', 'create', 'close-sheet', 'close-sheet-bg', 'pick', 'save', 'mark-done', 'add-photo', 'prompt', 'caption', 'directions', 'phase', 'confirm-phase', 'add-pair', 'edit-pair', 'pair-photo', 'remove-pair', 'confirm-remove-pair', 'choose-photo', 'open-gallery', 'filter-phase', 'gallery-phase', 'gallery-gps', 'gallery-pick', 'select-pair', 'strip-prev', 'strip-next'].includes(act)) {
+    if (['fold', 'unfold', 'menu', 'retry', 'undo', 'create', 'close-sheet', 'close-sheet-bg', 'pick', 'save', 'mark-done', 'add-photo', 'prompt', 'caption', 'directions', 'phase', 'confirm-phase', 'add-pair', 'edit-pair', 'pair-photo', 'remove-pair', 'confirm-remove-pair', 'choose-photo', 'open-gallery', 'filter-phase', 'gallery-phase', 'gallery-gps', 'gallery-pick', 'select-pair', 'strip-prev', 'strip-next', 'photo-phase', 'photo-gps'].includes(act)) {
       e.preventDefault();
     }
     if (act === 'fold') {
@@ -1409,13 +1514,7 @@
       if (undo) undo();
     }
     if (act === 'close-sheet' || act === 'close-sheet-bg') {
-      if (pendingPhoto) rpc('clear_photo', {});
-      sheet = null;
-      sheetError = '';
-      pendingPhoto = null;
-      clearPairPicks();
-      if ((location.hash || '') === '#new') history.replaceState(null, '', '#home');
-      render();
+      dismissToParent();
     }
     if (act === 'clear-photo') {
       pendingPhoto = null;
@@ -1521,10 +1620,9 @@
     if (act === 'add-photo') addPhoto();
     if (act === 'directions') directions();
     if (act === 'prompt') openPrompt(el.dataset.prompt);
-    if (act === 'caption') {
-      sheetPhoto = el.dataset.photo || '';
-      openPrompt('caption');
-    }
+    if (act === 'caption') openOverGallery('caption', el.dataset.photo || galleryPick || '');
+    if (act === 'photo-phase') openOverGallery('photo-phase', el.dataset.photo || galleryPick || '');
+    if (act === 'photo-gps') openOverGallery('photo-gps', el.dataset.photo || galleryPick || '');
   });
 
   document.addEventListener('input', (e) => {
@@ -1575,7 +1673,7 @@
     if (e.key === 'Enter' && sheet && e.target.closest && e.target.closest('.sheet')) {
       const tag = e.target.tagName;
       if (tag === 'TEXTAREA') return;
-      if (tag === 'INPUT') {
+      if (tag === 'INPUT' || tag === 'SELECT') {
         const type = (e.target.getAttribute('type') || 'text').toLowerCase();
         const skip = { button: 1, submit: 1, checkbox: 1, radio: 1, file: 1, range: 1, color: 1 };
         if (!skip[type]) {
@@ -1595,14 +1693,7 @@
       e.preventDefault();
       step.click();
     }
-    if (e.key === 'Escape' && sheet) {
-      if (pendingPhoto) rpc('clear_photo', {});
-      pendingPhoto = null;
-      clearPairPicks();
-      sheet = null;
-      sheetError = '';
-      render();
-    }
+    if (e.key === 'Escape' && sheet) dismissToParent();
   });
 
   window.addEventListener('hashchange', () => {
