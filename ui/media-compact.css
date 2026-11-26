@@ -40,7 +40,7 @@ html,body{height:auto;min-height:100%}
 
 .mc-strip-track{
   display:flex;gap:14px;overflow-x:auto;scroll-behavior:smooth;
-  padding:10px 6px 14px;flex:1;min-width:0;
+  padding:22px 12px 26px;flex:1;min-width:0;
 }
 .mc-thumb-card{
   flex:0 0 184px;display:flex;flex-direction:column;
@@ -52,7 +52,7 @@ html,body{height:auto;min-height:100%}
 .mc-thumb-card:hover,
 .mc-thumb-card:focus-visible,
 .mc-thumb-card.is-hovered{
-  transform:scale(1.05);border-color:var(--accent);
+  transform:scale(1.06);border-color:var(--accent);
   box-shadow:0 6px 18px rgba(25,25,25,.14);z-index:3;outline:none;
 }
 .mc-thumb-card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -78,8 +78,10 @@ html,body{height:auto;min-height:100%}
   min-height:48px;padding:10px 14px;border-radius:10px;
   background:var(--page);border:2px solid var(--hair);
   font-size:15px;color:var(--text);
+  transition:opacity .35s ease;
 }
 .mc-hover-bar.is-active{border-color:var(--accent);background:var(--accentsoft)}
+.mc-hover-bar.is-fading{opacity:0}
 .mc-hover-kv{display:inline-flex;align-items:center;gap:6px}
 .mc-hover-kv b{color:var(--text);font-weight:700}
 .mc-hover-kv span{color:var(--sec)}

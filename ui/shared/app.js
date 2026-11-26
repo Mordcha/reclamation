@@ -1651,22 +1651,59 @@
     }
   });
 
-  document.addEventListener('mouseover', (e) => {
-    const card = e.target.closest && e.target.closest('.mc-thumb-card[data-photo-id]');
-    if (!card) return;
+  let hoverFadeTimer = null;
+
+  function thumbCardOf(node) {
+    return node && node.closest ? node.closest('.mc-thumb-card[data-photo-id]') : null;
+  }
+
+  function armHoverFade() {
+    clearTimeout(hoverFadeTimer);
+    hoverFadeTimer = setTimeout(() => {
+      hoverFadeTimer = null;
+      const bar = document.getElementById('hover-bar');
+      if (!bar || !bar.classList.contains('is-active')) return;
+      bar.classList.add('is-fading');
+      setTimeout(() => {
+        const current = document.getElementById('hover-bar');
+        if (!current || !current.classList.contains('is-fading')) return;
+        current.outerHTML = hoverBar(null);
+      }, 360);
+    }, 5000);
+  }
+
+  function showFilmHover(eid) {
+    clearTimeout(hoverFadeTimer);
+    hoverFadeTimer = null;
     const bar = document.getElementById('hover-bar');
-    if (!bar || bar.getAttribute('data-photo') === card.dataset.photoId) return;
-    const ph = findPhoto(card.dataset.photoId);
+    if (!bar || bar.getAttribute('data-photo') === eid) {
+      if (bar) bar.classList.remove('is-fading');
+      return;
+    }
+    const ph = findPhoto(eid);
     if (ph) bar.outerHTML = hoverBar(ph);
+  }
+
+  document.addEventListener('mouseover', (e) => {
+    const card = thumbCardOf(e.target);
+    if (card) showFilmHover(card.dataset.photoId);
+  });
+
+  document.addEventListener('mouseout', (e) => {
+    const from = thumbCardOf(e.target);
+    if (!from || thumbCardOf(e.relatedTarget)) return;
+    armHoverFade();
   });
 
   document.addEventListener('focusin', (e) => {
-    const card = e.target.closest && e.target.closest('.mc-thumb-card[data-photo-id]');
-    if (!card) return;
-    const bar = document.getElementById('hover-bar');
-    if (!bar || bar.getAttribute('data-photo') === card.dataset.photoId) return;
-    const ph = findPhoto(card.dataset.photoId);
-    if (ph) bar.outerHTML = hoverBar(ph);
+    const card = thumbCardOf(e.target);
+    if (card) showFilmHover(card.dataset.photoId);
+  });
+
+  document.addEventListener('focusout', (e) => {
+    const from = thumbCardOf(e.target);
+    if (!from || thumbCardOf(e.relatedTarget)) return;
+    armHoverFade();
   });
 
   document.addEventListener('keydown', (e) => {
