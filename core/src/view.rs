@@ -3,7 +3,7 @@
 //! Dates are friendly US words ("Due Dec 14, 2026", "in 3 weeks", "2 days overdue").
 //! Nothing here invents a permit number, a bond amount, or a project.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 
@@ -47,7 +47,6 @@ pub fn build_screen(
     let approvals = grouped.remove("approval").unwrap_or_default();
     let people = grouped.remove("person").unwrap_or_default();
     let pairs = grouped.remove("pair").unwrap_or_default();
-    let projects_with_pairs = pair_projects(fields);
 
     let mut project_views = Vec::new();
     let mut needs = Vec::new();
@@ -207,13 +206,7 @@ pub fn build_screen(
         }
 
         let groups = photo_groups(phase, &photo_rows, tz_offset_min);
-        let (before, after) = before_after(&photo_rows, tz_offset_min);
-        let pair_rows = pair_list(
-            &own_pairs,
-            &photo_rows,
-            projects_with_pairs.contains(&project.eid),
-            tz_offset_min,
-        );
+        let pair_rows = pair_list(&own_pairs, &photo_rows, tz_offset_min);
 
         let lat = num_f64(&project.fields, "lat");
         let lon = num_f64(&project.fields, "lon");
@@ -313,8 +306,8 @@ pub fn build_screen(
             "people": people_rows,
             "notes": note_rows,
             "groups": groups,
-            "before": before,
-            "after": after,
+            "before": Value::Null,
+            "after": Value::Null,
             "pairs": pair_rows,
             "metric": metric_line(phase, &project.fields),
         }));
@@ -522,27 +515,8 @@ fn photo_groups(phase: usize, photos: &[&Record], tz_offset_min: i32) -> Vec<Val
         .collect()
 }
 
-fn pair_projects(fields: &[FieldRow]) -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
-    for row in fields {
-        if row.entity == "pair" && row.field == "project_id" {
-            if let Some(id) = row.value.as_str() {
-                if !id.is_empty() {
-                    out.insert(id.to_string());
-                }
-            }
-        }
-    }
-    out
-}
-
-fn pair_list(
-    pairs: &[&Record],
-    photos: &[&Record],
-    already_recorded: bool,
-    tz_offset_min: i32,
-) -> Vec<Value> {
-    let mut out: Vec<Value> = pairs
+fn pair_list(pairs: &[&Record], photos: &[&Record], tz_offset_min: i32) -> Vec<Value> {
+    pairs
         .iter()
         .map(|pair| {
             json!({
@@ -553,13 +527,7 @@ fn pair_list(
                 "after": pair_side(photos, text(&pair.fields, "after_eid"), true, tz_offset_min),
             })
         })
-        .collect();
-    if out.is_empty() && !already_recorded {
-        if let Some(legacy) = legacy_pair(photos, tz_offset_min) {
-            out.push(legacy);
-        }
-    }
-    out
+        .collect()
 }
 
 fn pair_side(photos: &[&Record], eid: &str, green: bool, tz_offset_min: i32) -> Value {
@@ -573,39 +541,6 @@ fn pair_side(photos: &[&Record], eid: &str, green: bool, tz_offset_min: i32) -> 
         return Value::Null;
     }
     photo_end(photo, green, tz_offset_min)
-}
-
-fn legacy_pair(photos: &[&Record], tz_offset_min: i32) -> Option<Value> {
-    if photos.len() < 2 {
-        return None;
-    }
-    let first = photos.first()?;
-    let last = photos.last()?;
-    if first.eid == last.eid {
-        return None;
-    }
-    Some(json!({
-        "eid": "",
-        "label": "",
-        "legacy": true,
-        "before": photo_end(first, false, tz_offset_min),
-        "after": photo_end(last, true, tz_offset_min),
-    }))
-}
-
-fn before_after(photos: &[&Record], tz_offset_min: i32) -> (Value, Value) {
-    if photos.len() < 2 {
-        return (Value::Null, Value::Null);
-    }
-    let first = photos.first().unwrap();
-    let last = photos.last().unwrap();
-    if first.eid == last.eid {
-        return (Value::Null, Value::Null);
-    }
-    (
-        photo_end(first, false, tz_offset_min),
-        photo_end(last, true, tz_offset_min),
-    )
 }
 
 fn photo_end(photo: &Record, green: bool, tz_offset_min: i32) -> Value {

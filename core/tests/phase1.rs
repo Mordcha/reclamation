@@ -387,7 +387,7 @@ fn one_photo_does_not_invent_a_before_and_after_pair() {
 }
 
 #[test]
-fn an_existing_before_and_after_becomes_the_first_stored_pair() {
+fn timeline_photos_do_not_become_a_pair() {
     let dir = tempfile::tempdir().unwrap();
     let now = at(2026, 11, 21);
     let shared = clock(now);
@@ -397,36 +397,37 @@ fn an_existing_before_and_after_becomes_the_first_stored_pair() {
     let after = save_color(&mut core, &project, [90, 70, 40], at(2026, 11, 1));
 
     let screen = core.screen(now, 0).unwrap();
-    let shown = &screen["projects"][0]["pairs"];
-    assert_eq!(shown.as_array().unwrap().len(), 1);
-    assert_eq!(shown[0]["legacy"], json!(true));
-    assert_eq!(shown[0]["label"], json!(""));
-    assert_eq!(shown[0]["before"]["eid"], json!(before.eid));
-    assert_eq!(shown[0]["before"]["sha"], json!(before.sha256));
-    assert_eq!(shown[0]["before"]["when"], json!("Jun 1, 2024"));
-    assert_eq!(shown[0]["after"]["eid"], json!(after.eid));
-    assert_eq!(shown[0]["after"]["sha"], json!(after.sha256));
-
-    assert_eq!(core.migrate_photo_pairs().unwrap(), 1);
+    assert!(screen["projects"][0]["pairs"].as_array().unwrap().is_empty());
+    assert!(screen["projects"][0]["before"].is_null());
+    assert!(screen["projects"][0]["after"].is_null());
     assert_eq!(core.migrate_photo_pairs().unwrap(), 0);
     let screen = core.screen(now, 0).unwrap();
-    let pair = &screen["projects"][0]["pairs"][0];
-    assert_eq!(pair["legacy"], json!(false));
-    assert_eq!(pair["label"], json!(""));
-    assert_eq!(pair["before"]["sha"], json!(before.sha256));
-    assert_eq!(pair["after"]["sha"], json!(after.sha256));
-    let eid = pair["eid"].as_str().unwrap();
-    let history = core.field_history("pair", eid, "before_eid").unwrap();
-    assert_eq!(history.len(), 1);
-    assert_eq!(history[0].value, json!(before.eid));
+    assert!(screen["projects"][0]["pairs"].as_array().unwrap().is_empty());
 
+    let pair = core
+        .create(
+            "pair",
+            None,
+            serde_json::Map::from_iter([
+                ("project_id".into(), json!(project)),
+                ("label".into(), json!("North pad")),
+                ("before_eid".into(), json!(before.eid)),
+                ("after_eid".into(), json!(after.eid)),
+                ("created_ms".into(), json!(now)),
+            ]),
+        )
+        .unwrap();
     let later = save_color(&mut core, &project, [12, 40, 90], at(2026, 11, 20));
+    assert_eq!(core.migrate_photo_pairs().unwrap(), 0);
     let screen = core.screen(now, 0).unwrap();
-    assert_eq!(screen["projects"][0]["pairs"].as_array().unwrap().len(), 1);
-    assert_eq!(
-        screen["projects"][0]["pairs"][0]["after"]["sha"],
-        json!(after.sha256)
-    );
+    let pairs = screen["projects"][0]["pairs"].as_array().unwrap();
+    assert_eq!(pairs.len(), 1);
+    assert_eq!(pairs[0]["eid"], json!(pair));
+    assert_eq!(pairs[0]["legacy"], json!(false));
+    assert_eq!(pairs[0]["label"], json!("North pad"));
+    assert_eq!(pairs[0]["before"]["sha"], json!(before.sha256));
+    assert_eq!(pairs[0]["before"]["when"], json!("Jun 1, 2024"));
+    assert_eq!(pairs[0]["after"]["sha"], json!(after.sha256));
     assert_ne!(later.sha256, after.sha256);
 
     drop(core);
@@ -451,8 +452,7 @@ fn a_project_keeps_every_pair_and_a_removed_pair_stays_gone() {
     let east_before = save_color(&mut core, &project, [80, 40, 20], at(2022, 5, 2));
     let gate_before = save_color(&mut core, &project, [20, 40, 80], at(2023, 5, 2));
     let gate_after = save_color(&mut core, &project, [80, 80, 40], at(2024, 5, 2));
-    // The timeline already has a derived pair. Storing real pairs must keep it.
-    assert_eq!(core.migrate_photo_pairs().unwrap(), 1);
+    assert_eq!(core.migrate_photo_pairs().unwrap(), 0);
 
     let north = core
         .create(
@@ -495,17 +495,17 @@ fn a_project_keeps_every_pair_and_a_removed_pair_stays_gone() {
 
     let screen = core.screen(now, 0).unwrap();
     let pairs = screen["projects"][0]["pairs"].as_array().unwrap();
-    assert_eq!(pairs.len(), 4);
-    assert_eq!(pairs[1]["eid"], json!(north));
-    assert_eq!(pairs[1]["label"], json!("North pad slope"));
-    assert_eq!(pairs[1]["before"]["sha"], json!(north_before.sha256));
-    assert_eq!(pairs[1]["after"]["sha"], json!(north_after.sha256));
-    assert_eq!(pairs[2]["eid"], json!(east));
-    assert_eq!(pairs[2]["label"], json!(""));
-    assert_eq!(pairs[2]["before"]["eid"], json!(east_before.eid));
-    assert!(pairs[2]["after"].is_null());
-    assert_eq!(pairs[3]["eid"], json!(gate));
-    assert_eq!(pairs[3]["label"], json!("Gate approach"));
+    assert_eq!(pairs.len(), 3);
+    assert_eq!(pairs[0]["eid"], json!(north));
+    assert_eq!(pairs[0]["label"], json!("North pad slope"));
+    assert_eq!(pairs[0]["before"]["sha"], json!(north_before.sha256));
+    assert_eq!(pairs[0]["after"]["sha"], json!(north_after.sha256));
+    assert_eq!(pairs[1]["eid"], json!(east));
+    assert_eq!(pairs[1]["label"], json!(""));
+    assert_eq!(pairs[1]["before"]["eid"], json!(east_before.eid));
+    assert!(pairs[1]["after"].is_null());
+    assert_eq!(pairs[2]["eid"], json!(gate));
+    assert_eq!(pairs[2]["label"], json!("Gate approach"));
 
     core.set_field("pair", &north, "label", json!("North slope"))
         .unwrap();
@@ -526,28 +526,24 @@ fn a_project_keeps_every_pair_and_a_removed_pair_stays_gone() {
         .unwrap();
     let screen = core.screen(now, 0).unwrap();
     let pairs = screen["projects"][0]["pairs"].as_array().unwrap();
-    assert_eq!(pairs.len(), 3);
+    assert_eq!(pairs.len(), 2);
     assert!(pairs.iter().all(|pair| pair["eid"] != json!(east)));
 
-    let migrated = pairs[0]["eid"].as_str().unwrap().to_string();
-    core.set_field("pair", &migrated, "_deleted", json!(true))
+    core.set_field("pair", &north, "_deleted", json!(true))
         .unwrap();
     assert_eq!(core.migrate_photo_pairs().unwrap(), 0);
     let screen = core.screen(now, 0).unwrap();
     let pairs = screen["projects"][0]["pairs"].as_array().unwrap();
-    assert_eq!(pairs.len(), 2);
-    assert_eq!(pairs[0]["eid"], json!(north));
-    assert_eq!(pairs[0]["label"], json!("North slope"));
-    assert_eq!(pairs[1]["eid"], json!(gate));
+    assert_eq!(pairs.len(), 1);
+    assert_eq!(pairs[0]["eid"], json!(gate));
 
     drop(core);
     std::fs::remove_file(dir.path().join("index.sqlite")).unwrap();
     let core = Core::open(dir.path(), "laptop", shared).unwrap();
     let screen = core.screen(now, 0).unwrap();
     let pairs = screen["projects"][0]["pairs"].as_array().unwrap();
-    assert_eq!(pairs.len(), 2);
-    assert_eq!(pairs[0]["label"], json!("North slope"));
-    assert_eq!(pairs[1]["label"], json!("Gate approach"));
+    assert_eq!(pairs.len(), 1);
+    assert_eq!(pairs[0]["label"], json!("Gate approach"));
     let history = core.field_history("pair", &north, "label").unwrap();
     assert_eq!(history.len(), 2);
 }

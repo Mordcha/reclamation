@@ -302,9 +302,8 @@
   }
 
   function pairList(p) {
-    if (Array.isArray(p.pairs)) return p.pairs;
-    if (p.before && p.after) return [{ eid: '', label: '', legacy: true, before: p.before, after: p.after }];
-    return [];
+    if (!p || !Array.isArray(p.pairs)) return [];
+    return p.pairs.filter((pair) => pair && pair.eid && pair.legacy !== true);
   }
 
   function pairWhen(side, word) {
