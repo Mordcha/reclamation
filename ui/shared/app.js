@@ -240,7 +240,7 @@
     const homeBtn = view === 'home' && (model.projects || []).length
       ? `<a class="btn main" href="#new" aria-label="New project">${ic('plus')}<span>New project</span></a>` : '';
     return `<header class="top"><button class="btn quiet iconbtn menubtn" data-act="menu" aria-label="Open menu">${ic('menu')}</button>
-  <div class="crumbs">${crumb ? `<a class="btn quiet crumb" href="#home">${ic('back')}<span>Home</span></a><span class="sep sec" aria-hidden="true">›</span>` : ''}<h1>${esc(title)}</h1></div>
+  <div class="crumbs">${crumb ? `<a class="btn quiet crumb" href="#home"><span>Home</span></a><span class="sep sec" aria-hidden="true">›</span>` : ''}<h1>${esc(title)}</h1></div>
   <div class="top-act">${homeBtn}</div></header>`;
   }
 
