@@ -173,6 +173,21 @@
         const placed = (row.location_text && String(row.location_text).trim()) || (typeof row.lat === 'number' && typeof row.lon === 'number');
         if (placed && row.fill) row.fill = row.fill.filter((item) => item !== 'Add the location');
       }
+      (fixture.screen.projects || []).forEach((project) => {
+        (project.groups || []).forEach((group) => {
+          (group.photos || []).forEach((ph) => {
+            if (!params || ph.eid !== params.eid) return;
+            if (params.field === 'caption') ph.caption = params.value || '';
+            if (params.field === 'phase') ph.phase_name = params.value || '';
+            if (params.field === 'lat') ph.lat = params.value;
+            if (params.field === 'lon') ph.lon = params.value;
+            if (params.field === 'lat' || params.field === 'lon') {
+              if (typeof ph.lat === 'number' && typeof ph.lon === 'number') ph.gps = Number(ph.lat).toFixed(4) + ', ' + Number(ph.lon).toFixed(4);
+              else ph.gps = null;
+            }
+          });
+        });
+      });
       return Promise.resolve({ ok: true, result: {} });
     }
     return Promise.resolve({ ok: true, result: { eid: 'made-' + (params && params.entity || 'x') } });
@@ -433,6 +448,12 @@
     return `<button type="button" class="mc-pane-empty" data-act="pair-photo" data-pair="${esc(pair.eid || '')}" data-side="${name}"><span class="mc-pane-cta">${ic('plus')}<span>Add ${name} photo</span></span><span class="mc-pane-hint">Click to choose ${name === 'after' ? 'an' : 'a'} ${name} photo</span></button>`;
   }
 
+  function stageCaption(word, side) {
+    const found = side && side.eid ? findPhoto(side.eid) : null;
+    const phase = (side && side.phase_name) || (found && found.phase_name) || '';
+    return `<div class="mc-stage-side"><b>${esc(word)} · ${esc((side && side.when) || 'Photo date')}</b><span class="sec">Phase: ${esc(phase || 'Not set')}</span></div>`;
+  }
+
   function pairViewer(pair) {
     if (!pair) return '<div class="mc-viewer"><p class="sec">Add a pair when you want to compare two photos.</p></div>';
     const before = hasSide(pair.before);
@@ -441,18 +462,15 @@
     const beforeBtn = before ? 'Change before' : 'Add before';
     const afterBtn = after ? 'Change after' : 'Add after';
     let stage = '';
-    let slider = '';
     if (before && after) {
       const cut = pairCut[pair.eid] == null ? 50 : pairCut[pair.eid];
-      const id = 'ba-' + pair.eid;
-      stage = `<div class="mc-stage" id="ba-stage" style="--cut:${cut}%"><div class="layer">${sceneOf(pair.before)}</div><div class="layer after">${sceneOf(pair.after)}</div><div class="handle"><div class="handle-knob">${ic('arrows')}</div></div></div><div class="mc-stage-labels"><span>Before · ${esc(pair.before.when || 'Photo date')}</span><span>After · ${esc(pair.after.when || 'Photo date')}</span></div>`;
-      slider = `<div class="mc-slider-row"><label class="visually-hidden" for="${esc(id)}">Drag to compare before and after</label><input id="${esc(id)}" type="range" min="0" max="100" value="${cut}" data-act="ba" data-pair="${esc(pair.eid)}"></div>`;
+      stage = `<div class="mc-stage" id="ba-stage" data-pair="${esc(pair.eid)}" style="--cut:${cut}%" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(cut)}" aria-label="Drag to compare before and after"><div class="layer">${sceneOf(pair.before)}</div><div class="layer after">${sceneOf(pair.after)}</div><div class="handle" aria-hidden="true"><div class="handle-knob">${ic('arrows')}</div></div></div><div class="mc-stage-labels">${stageCaption('Before', pair.before)}${stageCaption('After', pair.after)}</div>`;
     } else {
       const left = before ? paneFilled(pair.before, 'Before') : paneEmpty(pair, 'before');
       const right = after ? paneFilled(pair.after, 'After') : paneEmpty(pair, 'after');
       stage = `<div class="mc-stage-panes">${left}${right}</div>`;
     }
-    return `<div class="mc-viewer"><div class="mc-viewer-head"><h3 class="mc-viewer-title">${esc(name)}</h3><div class="mc-pair-actions"><button type="button" class="btn" data-act="edit-pair" data-pair="${esc(pair.eid)}">${ic('note')}<span>Edit label</span></button><button type="button" class="btn" data-act="pair-photo" data-pair="${esc(pair.eid)}" data-side="before">${ic('photo')}<span>${beforeBtn}</span></button><button type="button" class="btn" data-act="pair-photo" data-pair="${esc(pair.eid)}" data-side="after">${ic('photo')}<span>${afterBtn}</span></button><button type="button" class="btn quiet" data-act="remove-pair" data-pair="${esc(pair.eid)}">${ic('x')}<span>Remove</span></button></div></div>${stage}${slider}</div>`;
+    return `<div class="mc-viewer"><div class="mc-viewer-head"><h3 class="mc-viewer-title">${esc(name)}</h3><div class="mc-pair-actions"><button type="button" class="btn" data-act="edit-pair" data-pair="${esc(pair.eid)}">${ic('note')}<span>Edit label</span></button><button type="button" class="btn" data-act="pair-photo" data-pair="${esc(pair.eid)}" data-side="before">${ic('photo')}<span>${beforeBtn}</span></button><button type="button" class="btn" data-act="pair-photo" data-pair="${esc(pair.eid)}" data-side="after">${ic('photo')}<span>${afterBtn}</span></button><button type="button" class="btn quiet" data-act="remove-pair" data-pair="${esc(pair.eid)}">${ic('x')}<span>Remove</span></button></div></div>${stage}</div>`;
   }
 
   function pairsSection(p) {
@@ -1636,6 +1654,40 @@
     if (act === 'photo-gps') openOverGallery('photo-gps', el.dataset.photo || galleryPick || '');
   });
 
+  function moveCut(stage, clientX) {
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width) return;
+    const pct = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+    const id = stage.dataset.pair || '';
+    if (id) pairCut[id] = pct;
+    stage.style.setProperty('--cut', pct + '%');
+    stage.setAttribute('aria-valuenow', String(Math.round(pct)));
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    const stage = e.target.closest && e.target.closest('.mc-stage');
+    if (!stage || e.button !== 0) return;
+    if (e.target.closest && e.target.closest('button, a, input, select')) return;
+    e.preventDefault();
+    if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+    stage.classList.add('is-dragging');
+    moveCut(stage, e.clientX);
+    const move = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      moveCut(stage, ev.clientX);
+    };
+    const up = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      stage.classList.remove('is-dragging');
+      stage.removeEventListener('pointermove', move);
+      stage.removeEventListener('pointerup', up);
+      stage.removeEventListener('pointercancel', up);
+    };
+    stage.addEventListener('pointermove', move);
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+  });
+
   document.addEventListener('input', (e) => {
     if (e.target.matches && e.target.matches('.search input')) {
       search = e.target.value;
@@ -1732,6 +1784,15 @@
           }
         }
       }
+    }
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.classList && e.target.classList.contains('mc-stage')) {
+      e.preventDefault();
+      const cur = Number(e.target.getAttribute('aria-valuenow'));
+      const next = Math.min(100, Math.max(0, (Number.isFinite(cur) ? cur : 50) + (e.key === 'ArrowRight' ? 2 : -2)));
+      const id = e.target.dataset.pair || '';
+      if (id) pairCut[id] = next;
+      e.target.style.setProperty('--cut', next + '%');
+      e.target.setAttribute('aria-valuenow', String(Math.round(next)));
     }
     if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('map')) {
       openPrompt('location');
