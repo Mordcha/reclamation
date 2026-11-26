@@ -1172,6 +1172,21 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && sheet && e.target.closest && e.target.closest('.sheet')) {
+      const tag = e.target.tagName;
+      if (tag === 'TEXTAREA') return;
+      if (tag === 'INPUT') {
+        const type = (e.target.getAttribute('type') || 'text').toLowerCase();
+        const skip = { button: 1, submit: 1, checkbox: 1, radio: 1, file: 1, range: 1, color: 1 };
+        if (!skip[type]) {
+          const main = document.querySelector('.sheet .btn.main');
+          if (main) {
+            e.preventDefault();
+            main.click();
+          }
+        }
+      }
+    }
     if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('map')) {
       openPrompt('location');
     }
