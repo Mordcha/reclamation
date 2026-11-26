@@ -161,7 +161,7 @@ html,body{height:auto;min-height:100%}
   display:flex;align-items:center;justify-content:center;color:var(--text);
   transition:opacity .12s ease;
 }
-.mc-stage.is-dragging .handle-knob{opacity:0}
+.mc-stage.is-dragging .handle-knob{opacity:0;transition:none}
 
 /* Split empty-pane view when Before or After photo is missing */
 .mc-stage-panes{
