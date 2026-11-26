@@ -1,9 +1,9 @@
 //! What the screens show. Built from the change log's current fields.
 //!
-//! Dates are friendly words ("Due Mon, Dec 14", "in 3 weeks", "2 days overdue").
+//! Dates are friendly US words ("Due Dec 14, 2026", "in 3 weeks", "2 days overdue").
 //! Nothing here invents a permit number, a bond amount, or a project.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 
@@ -22,7 +22,6 @@ pub const PHASES: [&str; 9] = [
     "Bond release",
 ];
 
-const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
@@ -48,7 +47,6 @@ pub fn build_screen(
     let approvals = grouped.remove("approval").unwrap_or_default();
     let people = grouped.remove("person").unwrap_or_default();
     let pairs = grouped.remove("pair").unwrap_or_default();
-    let projects_with_pairs = pair_projects(fields);
 
     let mut project_views = Vec::new();
     let mut needs = Vec::new();
@@ -207,14 +205,10 @@ pub fn build_screen(
             }));
         }
 
-        let groups = photo_groups(phase, &photo_rows, tz_offset_min);
-        let (before, after) = before_after(&photo_rows, tz_offset_min);
-        let pair_rows = pair_list(
-            &own_pairs,
-            &photo_rows,
-            projects_with_pairs.contains(&project.eid),
-            tz_offset_min,
-        );
+        let photo_eids: Vec<String> = photo_rows.iter().map(|photo| photo.eid.clone()).collect();
+        let uploaded = index.min_wall_by_eid(&photo_eids)?;
+        let groups = photo_groups(phase, &photo_rows, &uploaded, tz_offset_min);
+        let pair_rows = pair_list(&own_pairs, &photo_rows, tz_offset_min);
 
         let lat = num_f64(&project.fields, "lat");
         let lon = num_f64(&project.fields, "lon");
@@ -314,8 +308,8 @@ pub fn build_screen(
             "people": people_rows,
             "notes": note_rows,
             "groups": groups,
-            "before": before,
-            "after": after,
+            "before": Value::Null,
+            "after": Value::Null,
             "pairs": pair_rows,
             "metric": metric_line(phase, &project.fields),
         }));
@@ -482,7 +476,12 @@ fn join_pair(left: &str, right: &str, left_word: &str, right_word: &str) -> Stri
     }
 }
 
-fn photo_groups(phase: usize, photos: &[&Record], tz_offset_min: i32) -> Vec<Value> {
+fn photo_groups(
+    phase: usize,
+    photos: &[&Record],
+    uploaded_ms: &BTreeMap<String, u64>,
+    tz_offset_min: i32,
+) -> Vec<Value> {
     let mut by_phase: BTreeMap<usize, Vec<Value>> = BTreeMap::new();
     for photo in photos {
         let sha = text(&photo.fields, "sha256");
@@ -495,14 +494,33 @@ fn photo_groups(phase: usize, photos: &[&Record], tz_offset_min: i32) -> Vec<Val
         } else {
             phase_index(name)
         };
-        let when = num_u64(&photo.fields, "taken_ms")
+        let phase_name = PHASES.get(idx).copied().unwrap_or("Planning");
+        let taken_ms = num_u64(&photo.fields, "taken_ms");
+        let when = taken_ms
             .map(|ms| day_words(ms, tz_offset_min))
             .unwrap_or_else(|| "Photo date".to_string());
+        let added = uploaded_ms.get(&photo.eid).copied();
+        let uploaded = added
+            .map(|ms| day_words(ms, tz_offset_min))
+            .unwrap_or_default();
+        let lat = num_f64(&photo.fields, "lat");
+        let lon = num_f64(&photo.fields, "lon");
+        let gps = match (lat, lon) {
+            (Some(lat), Some(lon)) => Value::String(format!("{lat:.4}, {lon:.4}")),
+            _ => Value::Null,
+        };
         by_phase.entry(idx).or_default().push(json!({
             "eid": photo.eid,
             "sha": sha,
             "caption": text(&photo.fields, "caption"),
             "when": when,
+            "taken_ms": taken_ms.map(|ms| json!(ms)).unwrap_or(Value::Null),
+            "uploaded": uploaded,
+            "uploaded_ms": added.map(|ms| json!(ms)).unwrap_or(Value::Null),
+            "phase_name": phase_name,
+            "lat": lat.map(|n| json!(n)).unwrap_or(Value::Null),
+            "lon": lon.map(|n| json!(n)).unwrap_or(Value::Null),
+            "gps": gps,
             "scene": scene_for(&photo.eid),
             "green": idx >= 4,
         }));
@@ -523,27 +541,8 @@ fn photo_groups(phase: usize, photos: &[&Record], tz_offset_min: i32) -> Vec<Val
         .collect()
 }
 
-fn pair_projects(fields: &[FieldRow]) -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
-    for row in fields {
-        if row.entity == "pair" && row.field == "project_id" {
-            if let Some(id) = row.value.as_str() {
-                if !id.is_empty() {
-                    out.insert(id.to_string());
-                }
-            }
-        }
-    }
-    out
-}
-
-fn pair_list(
-    pairs: &[&Record],
-    photos: &[&Record],
-    already_recorded: bool,
-    tz_offset_min: i32,
-) -> Vec<Value> {
-    let mut out: Vec<Value> = pairs
+fn pair_list(pairs: &[&Record], photos: &[&Record], tz_offset_min: i32) -> Vec<Value> {
+    pairs
         .iter()
         .map(|pair| {
             json!({
@@ -554,13 +553,7 @@ fn pair_list(
                 "after": pair_side(photos, text(&pair.fields, "after_eid"), true, tz_offset_min),
             })
         })
-        .collect();
-    if out.is_empty() && !already_recorded {
-        if let Some(legacy) = legacy_pair(photos, tz_offset_min) {
-            out.push(legacy);
-        }
-    }
-    out
+        .collect()
 }
 
 fn pair_side(photos: &[&Record], eid: &str, green: bool, tz_offset_min: i32) -> Value {
@@ -576,47 +569,25 @@ fn pair_side(photos: &[&Record], eid: &str, green: bool, tz_offset_min: i32) -> 
     photo_end(photo, green, tz_offset_min)
 }
 
-fn legacy_pair(photos: &[&Record], tz_offset_min: i32) -> Option<Value> {
-    if photos.len() < 2 {
-        return None;
-    }
-    let first = photos.first()?;
-    let last = photos.last()?;
-    if first.eid == last.eid {
-        return None;
-    }
-    Some(json!({
-        "eid": "",
-        "label": "",
-        "legacy": true,
-        "before": photo_end(first, false, tz_offset_min),
-        "after": photo_end(last, true, tz_offset_min),
-    }))
-}
-
-fn before_after(photos: &[&Record], tz_offset_min: i32) -> (Value, Value) {
-    if photos.len() < 2 {
-        return (Value::Null, Value::Null);
-    }
-    let first = photos.first().unwrap();
-    let last = photos.last().unwrap();
-    if first.eid == last.eid {
-        return (Value::Null, Value::Null);
-    }
-    (
-        photo_end(first, false, tz_offset_min),
-        photo_end(last, true, tz_offset_min),
-    )
-}
-
 fn photo_end(photo: &Record, green: bool, tz_offset_min: i32) -> Value {
     let when = num_u64(&photo.fields, "taken_ms")
         .map(|ms| day_words(ms, tz_offset_min))
         .unwrap_or_else(|| "Photo date".to_string());
+    let stored_phase = text(&photo.fields, "phase");
+    let phase_name = if stored_phase.is_empty() {
+        String::new()
+    } else {
+        PHASES
+            .get(phase_index(stored_phase))
+            .copied()
+            .unwrap_or("Planning")
+            .to_string()
+    };
     json!({
         "eid": photo.eid,
         "sha": text(&photo.fields, "sha256"),
         "when": when,
+        "phase_name": phase_name,
         "scene": scene_for(&photo.eid),
         "green": green,
     })
@@ -682,21 +653,17 @@ fn day_index(ms: u64, tz_offset_min: i32) -> i64 {
 }
 
 pub fn day_words(ms: u64, tz_offset_min: i32) -> String {
-    let (y, m, d, weekday) = parts(ms, tz_offset_min);
+    let (y, m, d) = parts(ms, tz_offset_min);
     let month = MONTHS
         .get((m as usize).wrapping_sub(1))
         .copied()
         .unwrap_or("Jan");
-    let day_name = WEEKDAYS.get(weekday).copied().unwrap_or("Sun");
-    let _ = y;
-    format!("{day_name}, {month} {d}")
+    format!("{month} {d}, {y}")
 }
 
-fn parts(ms: u64, tz_offset_min: i32) -> (i32, u32, u32, usize) {
+fn parts(ms: u64, tz_offset_min: i32) -> (i32, u32, u32) {
     let days = day_index(ms, tz_offset_min);
-    let (y, m, d) = civil_from_days(days);
-    let weekday = (days + 4).rem_euclid(7) as usize;
-    (y, m, d, weekday)
+    civil_from_days(days)
 }
 
 pub fn civil_to_unix_ms(
@@ -821,10 +788,10 @@ mod tests {
         assert_eq!(days_from_civil(1970, 1, 1), 0);
         assert_eq!(civil_from_days(0), (1970, 1, 1));
         let dec14 = civil_to_unix_ms(2026, 12, 14, 12, 0, 0, 0);
-        assert_eq!(day_words(dec14, 0), "Mon, Dec 14");
+        assert_eq!(day_words(dec14, 0), "Dec 14, 2026");
         let now = civil_to_unix_ms(2026, 11, 21, 12, 0, 0, 0);
         let friendly = friendly_due(dec14, now, 0);
-        assert_eq!(friendly.when, "Due Mon, Dec 14");
+        assert_eq!(friendly.when, "Due Dec 14, 2026");
         assert_eq!(friendly.left, "in 3 weeks");
         assert_eq!(friendly.status, "ok");
         assert_eq!(friendly.delta, 23);
