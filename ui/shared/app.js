@@ -1668,24 +1668,23 @@
     const stage = e.target.closest && e.target.closest('.mc-stage');
     if (!stage || e.button !== 0) return;
     if (e.target.closest && e.target.closest('button, a, input, select')) return;
-    e.preventDefault();
-    if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+    if (stage.setPointerCapture) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* the pointer may already be gone */ }
+    }
     stage.classList.add('is-dragging');
     moveCut(stage, e.clientX);
-    const move = (ev) => {
-      if (ev.pointerId !== e.pointerId) return;
-      moveCut(stage, ev.clientX);
-    };
-    const up = (ev) => {
-      if (ev.pointerId !== e.pointerId) return;
+    const end = () => {
       stage.classList.remove('is-dragging');
       stage.removeEventListener('pointermove', move);
-      stage.removeEventListener('pointerup', up);
-      stage.removeEventListener('pointercancel', up);
+      window.removeEventListener('pointerup', end, true);
+      window.removeEventListener('pointercancel', end, true);
+      window.removeEventListener('mouseup', end, true);
     };
+    const move = (ev) => moveCut(stage, ev.clientX);
     stage.addEventListener('pointermove', move);
-    stage.addEventListener('pointerup', up);
-    stage.addEventListener('pointercancel', up);
+    window.addEventListener('pointerup', end, true);
+    window.addEventListener('pointercancel', end, true);
+    window.addEventListener('mouseup', end, true);
   });
 
   document.addEventListener('input', (e) => {
