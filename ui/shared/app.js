@@ -1533,8 +1533,19 @@
         rpc('clear_photo', {});
       }
       setPick(side, { kind: 'eid', eid: el.dataset.photo || '' });
-      rebuildSheet = true;
-      render();
+      const block = el.closest('.pick-block');
+      if (!block) {
+        rebuildSheet = true;
+        render();
+      } else {
+        block.querySelectorAll('.pick-photo').forEach((btn) => {
+          const on = btn.dataset.photo === el.dataset.photo;
+          btn.classList.toggle('on', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        const pending = block.querySelector('.pick-pending');
+        if (pending) pending.remove();
+      }
     }
     if (act === 'create') createProject();
     if (act === 'save') saveSheet();
