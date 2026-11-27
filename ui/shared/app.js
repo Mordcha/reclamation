@@ -24,6 +24,8 @@
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     chev: '<path d="m9 6 6 6-6 6"/>',
     back: '<path d="m15 6-6 6 6 6"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    arrows: '<path d="M8 9 5 12l3 3M16 9l3 3-3 3"/>',
     route: '<path d="M5 19 19 5M19 5h-6M19 5v6"/>',
     done: '<path d="m5 12 4 4 10-10"/>',
     load: '<path d="M12 3a9 9 0 1 0 9 9"/>',
@@ -120,6 +122,18 @@
   let shopOn = false;
   const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const CAL_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  let pairPickBefore = null;
+  let pairPickAfter = null;
+  let pairLabelDraft = '';
+  let phaseFilter = 'All';
+  let galleryPhase = 'All';
+  let gallerySort = 'newest';
+  let galleryGpsOnly = false;
+  let galleryPick = '';
+  let activePairEid = '';
+  let sheetBack = '';
+  const pairCut = {};
+  let rebuildSheet = false;
   const waiters = new Map();
   let seq = 1;
 
@@ -158,7 +172,8 @@
       return Promise.resolve({ ok: true, result: { b64: null, reason: reason } });
     }
     if (method === 'pick_photo') {
-      return Promise.resolve({ ok: true, result: { picked: true, name: 'meadow.jpg', located: true, src: 'photos/meadow.jpg' } });
+      const picked = fixture.picked || {};
+      return Promise.resolve({ ok: true, result: { picked: true, name: picked.name || 'meadow.jpg', located: true, src: picked.src || 'photos/meadow.jpg' } });
     }
     if (method === 'clear_photo') return Promise.resolve({ ok: true, result: { cleared: true } });
     if (method === 'save_pending_photo') return Promise.resolve({ ok: true, result: { eid: 'photo-new', sha256: 'abc' } });
@@ -173,6 +188,21 @@
         const placed = (row.location_text && String(row.location_text).trim()) || (typeof row.lat === 'number' && typeof row.lon === 'number');
         if (placed && row.fill) row.fill = row.fill.filter((item) => item !== 'Add the location');
       }
+      (fixture.screen.projects || []).forEach((project) => {
+        (project.groups || []).forEach((group) => {
+          (group.photos || []).forEach((ph) => {
+            if (!params || ph.eid !== params.eid) return;
+            if (params.field === 'caption') ph.caption = params.value || '';
+            if (params.field === 'phase') ph.phase_name = params.value || '';
+            if (params.field === 'lat') ph.lat = params.value;
+            if (params.field === 'lon') ph.lon = params.value;
+            if (params.field === 'lat' || params.field === 'lon') {
+              if (typeof ph.lat === 'number' && typeof ph.lon === 'number') ph.gps = Number(ph.lat).toFixed(4) + ', ' + Number(ph.lon).toFixed(4);
+              else ph.gps = null;
+            }
+          });
+        });
+      });
       return Promise.resolve({ ok: true, result: {} });
     }
     return Promise.resolve({ ok: true, result: { eid: 'made-' + (params && params.entity || 'x') } });
@@ -254,11 +284,9 @@
   function topbar(title, crumb) {
     const homeBtn = view === 'home' && (model.projects || []).length
       ? `<a class="btn main" href="#new" aria-label="New project">${ic('plus')}<span>New project</span></a>` : '';
-    const trail = crumb === 'path'
-      ? `<a class="btn quiet crumb" href="#home"><span>Home</span></a><span class="sep sec" aria-hidden="true">&gt;</span>`
-      : crumb
-        ? `<a class="btn quiet crumb" href="#home">${ic('back')}<span>Home</span></a><span class="sep sec" aria-hidden="true">›</span>`
-        : '';
+    const trail = crumb
+      ? `<a class="btn quiet crumb" href="#home"><span>Home</span></a><span class="sep sec" aria-hidden="true">›</span>`
+      : '';
     return `<header class="top"><button class="btn quiet iconbtn menubtn" data-act="menu" aria-label="Open menu">${ic('menu')}</button>
   <div class="crumbs">${trail}<h1>${esc(title)}</h1></div>
   <div class="top-act">${homeBtn}</div></header>`;
@@ -322,44 +350,171 @@
   }
 
   function pairList(p) {
-    if (Array.isArray(p.pairs)) return p.pairs;
-    if (p.before && p.after) return [{ eid: '', label: '', legacy: true, before: p.before, after: p.after }];
-    return [];
+    if (!p || !Array.isArray(p.pairs)) return [];
+    return p.pairs.filter((pair) => pair && pair.eid && pair.legacy !== true);
   }
 
-  function pairWhen(side, word) {
-    if (!side) return esc(word);
-    return `${esc(word)} · ${esc(side.when || 'Photo date')}`;
+  function projectPhotos(p) {
+    const out = [];
+    ((p && p.groups) || []).forEach((g) => {
+      (g.photos || []).forEach((ph) => {
+        if (ph && ph.eid) out.push(Object.assign({ phase_name: g.phase_name || '' }, ph));
+      });
+    });
+    return out;
   }
 
-  function pairLayer(side, which) {
-    if (side && photoSha(side)) return sceneOf(side);
-    const name = which === 'After' ? 'after' : 'before';
-    return `<span class="sec pair-missing">Add the ${name} photo</span>`;
+  function findPhoto(eid) {
+    if (!eid) return null;
+    return projectPhotos(findProject()).find((ph) => ph.eid === eid) || null;
   }
 
-  function pairBlock(pair, index) {
-    const eid = pair.eid || '';
-    const id = 'ba-' + (eid || ('legacy-' + index));
-    const heading = pair.label ? `<h3 class="grp-h">${esc(pair.label)}</h3>` : '';
-    const beforeBtn = pair.before ? 'Change before photo' : 'Choose before photo';
-    const afterBtn = pair.after ? 'Change after photo' : 'Choose after photo';
-    return `<div class="pair" data-pair="${esc(eid)}">
-  ${heading}<div class="ba" style="--cut:50%"><div class="layer photo">${pairLayer(pair.before, 'Before')}</div><div class="layer photo after">${pairLayer(pair.after, 'After')}</div><div class="handle"></div></div>
-  <div class="ba-labels strip"><b>${pairWhen(pair.before, 'Before')}</b><b>${pairWhen(pair.after, 'After')}</b></div>
-  <label class="visually-hidden" for="${esc(id)}">Drag to compare before and after</label><input id="${esc(id)}" type="range" min="0" max="100" value="50" data-act="ba">
-  <div class="pair-actions"><button class="btn" data-act="edit-pair" data-pair="${esc(eid)}">${ic('note')}<span>Edit label</span></button><button class="btn" data-act="pair-photo" data-pair="${esc(eid)}" data-side="before">${ic('photo')}<span>${beforeBtn}</span></button><button class="btn" data-act="pair-photo" data-pair="${esc(eid)}" data-side="after">${ic('photo')}<span>${afterBtn}</span></button><button class="btn quiet" data-act="remove-pair" data-pair="${esc(eid)}">${ic('x')}<span>Remove</span></button></div></div>`;
+  function pickOf(side) {
+    return side === 'after' ? pairPickAfter : pairPickBefore;
+  }
+
+  function setPick(side, pick) {
+    if (side === 'after') pairPickAfter = pick;
+    else pairPickBefore = pick;
+  }
+
+  function clearPairPicks() {
+    pairPickBefore = null;
+    pairPickAfter = null;
+    pairLabelDraft = '';
+  }
+
+  function rememberLabel() {
+    if (pairMode === 'edit') return;
+    const el = document.querySelector('.sheet [data-field="label"]');
+    if (el) pairLabelDraft = el.value;
+  }
+
+  function photoTakenMs(ph) {
+    const n = Number(ph && ph.taken_ms);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function sortedPhotos(list, oldest) {
+    const copy = list.slice();
+    copy.sort((a, b) => {
+      const delta = photoTakenMs(a) - photoTakenMs(b);
+      if (delta !== 0) return oldest ? delta : -delta;
+      return String(a.eid || '').localeCompare(String(b.eid || ''));
+    });
+    return copy;
+  }
+
+  function phaseCounts(p) {
+    const all = projectPhotos(p);
+    const counts = [];
+    PHASES.forEach((name) => {
+      const n = all.filter((ph) => ph.phase_name === name).length;
+      if (n) counts.push([name, n]);
+    });
+    return counts;
+  }
+
+  function photosForPhase(p, phase, oldest) {
+    const all = projectPhotos(p);
+    const filtered = !phase || phase === 'All' ? all : all.filter((ph) => ph.phase_name === phase);
+    return sortedPhotos(filtered, !!oldest);
+  }
+
+  function phaseChips(p, current, act) {
+    const all = projectPhotos(p);
+    const rows = [['All', all.length]].concat(phaseCounts(p));
+    return rows.map(([name, n]) => {
+      const on = current === name;
+      return `<button type="button" class="mc-chip" data-act="${act}" data-phase="${esc(name)}" aria-pressed="${on ? 'true' : 'false'}"><span>${esc(name)}</span><span class="mc-cnt">(${n})</span></button>`;
+    }).join('');
+  }
+
+  function hoverBar(ph) {
+    if (!ph) {
+      return `<div class="mc-hover-bar" id="hover-bar" aria-live="polite"><span class="sec">Hover or focus any photo above to see Date taken, Uploaded date, Phase, and GPS location.</span></div>`;
+    }
+    const gps = ph.gps
+      ? `<span class="mc-hover-kv">${ic('pin')}<b>GPS:</b> <span>${esc(ph.gps)}</span></span>`
+      : `<span class="mc-hover-kv"><b>GPS:</b> <span>No GPS tag</span></span>`;
+    return `<div class="mc-hover-bar is-active" id="hover-bar" data-photo="${esc(ph.eid || '')}" aria-live="polite"><span class="mc-hover-kv"><b>Taken:</b> <span>${esc(ph.when || 'Photo date')}</span></span><span class="mc-hover-kv"><b>Uploaded:</b> <span>${esc(ph.uploaded || 'Not recorded')}</span></span><span class="mc-hover-kv"><b>Phase:</b> <span>${esc(ph.phase_name || '')}</span></span>${gps}</div>`;
+  }
+
+  function thumbCard(ph) {
+    const gps = ph.gps ? `<span class="mc-thumb-gps" aria-label="Has GPS">${ic('pin')}</span>` : '';
+    return `<button type="button" class="mc-thumb-card" data-act="open-gallery" data-photo="${esc(ph.eid || '')}" data-photo-id="${esc(ph.eid || '')}"><span class="mc-thumb-img">${photoMarkup(ph)}</span><span class="mc-thumb-foot"><span class="mc-thumb-date">${esc(ph.when || 'Photo date')}</span><span class="mc-thumb-meta"><span>${esc(ph.phase_name || '')}</span>${gps}</span></span></button>`;
+  }
+
+  function hasSide(side) {
+    return !!(side && (photoSha(side) || side.eid));
+  }
+
+  function pairSub(pair) {
+    const before = hasSide(pair.before);
+    const after = hasSide(pair.after);
+    if (before && after) return (pair.before.when || 'Photo date') + ' → ' + (pair.after.when || 'Photo date');
+    if (!before && !after) return 'Add before and after';
+    return before ? 'Needs after photo' : 'Needs before photo';
+  }
+
+  function paneFilled(side, word) {
+    return `<div class="mc-pane-filled"><div class="mc-pane-img">${sceneOf(side)}</div><div class="mc-pane-bar"><span>${esc(word)} · ${esc(side.when || 'Photo date')}</span></div></div>`;
+  }
+
+  function paneEmpty(pair, side) {
+    const name = side === 'after' ? 'after' : 'before';
+    return `<button type="button" class="mc-pane-empty" data-act="pair-photo" data-pair="${esc(pair.eid || '')}" data-side="${name}"><span class="mc-pane-cta">${ic('plus')}<span>Add ${name} photo</span></span><span class="mc-pane-hint">Click to choose ${name === 'after' ? 'an' : 'a'} ${name} photo</span></button>`;
+  }
+
+  function stageCaption(word, side) {
+    const found = side && side.eid ? findPhoto(side.eid) : null;
+    const phase = (side && side.phase_name) || (found && found.phase_name) || '';
+    return `<div class="mc-stage-side"><b>${esc(word)} · ${esc((side && side.when) || 'Photo date')}</b><span class="sec">Phase: ${esc(phase || 'Not set')}</span></div>`;
+  }
+
+  function pairViewer(pair) {
+    if (!pair) return '<div class="mc-viewer"><p class="sec">Add a pair when you want to compare two photos.</p></div>';
+    const before = hasSide(pair.before);
+    const after = hasSide(pair.after);
+    const name = pair.label || 'Comparison';
+    const beforeBtn = before ? 'Change before' : 'Add before';
+    const afterBtn = after ? 'Change after' : 'Add after';
+    let stage = '';
+    if (before && after) {
+      const cut = pairCut[pair.eid] == null ? 50 : pairCut[pair.eid];
+      stage = `<div class="mc-stage" id="ba-stage" data-pair="${esc(pair.eid)}" style="--cut:${cut}%" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(cut)}" aria-label="Drag to compare before and after"><div class="layer">${sceneOf(pair.before)}</div><div class="layer after">${sceneOf(pair.after)}</div><div class="handle" aria-hidden="true"><div class="handle-knob">${ic('arrows')}</div></div></div><div class="mc-stage-labels">${stageCaption('Before', pair.before)}${stageCaption('After', pair.after)}</div>`;
+    } else {
+      const left = before ? paneFilled(pair.before, 'Before') : paneEmpty(pair, 'before');
+      const right = after ? paneFilled(pair.after, 'After') : paneEmpty(pair, 'after');
+      stage = `<div class="mc-stage-panes">${left}${right}</div>`;
+    }
+    return `<div class="mc-viewer"><div class="mc-viewer-head"><h3 class="mc-viewer-title">${esc(name)}</h3><div class="mc-pair-actions"><button type="button" class="btn" data-act="edit-pair" data-pair="${esc(pair.eid)}">${ic('note')}<span>Edit label</span></button><button type="button" class="btn" data-act="pair-photo" data-pair="${esc(pair.eid)}" data-side="before">${ic('photo')}<span>${beforeBtn}</span></button><button type="button" class="btn" data-act="pair-photo" data-pair="${esc(pair.eid)}" data-side="after">${ic('photo')}<span>${afterBtn}</span></button><button type="button" class="btn quiet" data-act="remove-pair" data-pair="${esc(pair.eid)}">${ic('x')}<span>Remove</span></button></div></div>${stage}</div>`;
+  }
+
+  function pairsSection(p) {
+    const pairs = pairList(p);
+    if (activePairEid && !pairs.some((pair) => pair.eid === activePairEid)) activePairEid = '';
+    if (!activePairEid && pairs[0]) activePairEid = pairs[0].eid;
+    const rows = pairs.map((pair) => {
+      const on = pair.eid === activePairEid;
+      const hasBefore = hasSide(pair.before);
+      const hasAfter = hasSide(pair.after);
+      return `<button type="button" class="mc-pair-item${on ? ' is-selected' : ''}" data-act="select-pair" data-pair="${esc(pair.eid)}" role="option" aria-selected="${on ? 'true' : 'false'}"><span class="mc-pair-mini"><span class="${hasBefore ? '' : 'mini-empty'}">${hasBefore ? photoMarkup(pair.before, 'thumb') : ''}</span><span class="${hasAfter ? '' : 'mini-empty'}">${hasAfter ? photoMarkup(pair.after, 'thumb') : ''}</span></span><span class="mc-pair-text"><span class="mc-pair-name">${esc(pair.label || 'Comparison')}</span><span class="mc-pair-sub">${esc(pairSub(pair))}</span></span></button>`;
+    }).join('');
+    const active = pairs.find((pair) => pair.eid === activePairEid) || null;
+    return `<section class="card" id="section-pairs"><div class="card-h"><h2>Before and after</h2><button class="btn" data-act="add-pair">${ic('plus')}<span>Add a pair</span></button></div><div class="mc-ba-split"><div class="mc-pair-list-wrap"><div class="mc-pair-list-head"><span>Pairs (${pairs.length})</span><span class="sec">Scroll</span></div><div class="mc-pair-list mc-scroll" role="listbox" aria-label="Before and after pairs">${rows || '<p class="sec">No pairs yet.</p>'}</div></div>${pairViewer(active)}</div></section>`;
   }
 
   function timeline(p) {
-    const groups = p.groups || [];
-    const groupHtml = groups.map((g) => `<h3 class="grp-h">${esc(g.phase_name)} <span class="sec">· ${esc(g.label)}</span></h3><div class="thumbs">${(g.photos || []).map((ph) => `<figure>${photoMarkup(ph)}<figcaption class="strip"><b>${esc(ph.when || 'Photo date')}</b><button class="btn quiet cap" data-act="caption" data-photo="${esc(ph.eid || '')}">${ic('note')}<span>${ph.caption ? esc(ph.caption) : 'Add caption'}</span></button></figcaption></figure>`).join('')}</div>`).join('');
-    const pairs = pairList(p).map((pair, index) => pairBlock(pair, index)).join('');
-    const compare = `<div class="card-h"><h3 class="grp-h">Before and after</h3><button class="btn" data-act="add-pair">${ic('plus')}<span>Add a pair</span></button></div>
-  ${pairs}`;
-    const empty = !groups.length ? '<p class="sec">Photos you add will show here, grouped by phase.</p>' : '';
-    return `<section class="card timeline"><div class="card-h"><h2>Photo timeline</h2><button class="btn" data-act="add-photo">${ic('camera')}<span>Add photo</span></button></div>
-  ${empty}${groupHtml}${compare}</section>`;
+    const all = projectPhotos(p);
+    if (phaseFilter !== 'All' && !all.some((ph) => ph.phase_name === phaseFilter)) phaseFilter = 'All';
+    const shown = photosForPhase(p, phaseFilter, false);
+    const cards = shown.map(thumbCard).join('');
+    const empty = !all.length
+      ? '<p class="sec">Photos you add will show here, grouped by phase.</p>'
+      : (!shown.length ? '<p class="sec">No photos in this phase.</p>' : '');
+    const strip = all.length ? `<div class="mc-strip-wrap"><button type="button" class="mc-strip-nav" data-act="strip-prev" aria-label="Scroll photos left">${ic('back')}</button><div class="mc-strip-track mc-scroll" id="strip-track">${cards}</div><button type="button" class="mc-strip-nav" data-act="strip-next" aria-label="Scroll photos right">${ic('chev')}</button></div>` : '';
+    return `<section class="card" id="section-timeline"><div class="card-h"><h2>Photo timeline</h2><div class="mc-card-actions"><button type="button" class="btn" data-act="open-gallery">${ic('grid')}<span>View all (${all.length})</span></button><button type="button" class="btn" data-act="add-photo">${ic('camera')}<span>Add photo</span></button></div></div><div class="mc-filters mc-scroll" role="group" aria-label="Filter photos by phase">${phaseChips(p, phaseFilter, 'filter-phase')}</div>${empty}${strip}${hoverBar(null)}</section>${pairsSection(p)}`;
   }
 
   const MAP_GROUND = `<rect width="400" height="200" fill="var(--card)"/><g fill="none" stroke="var(--hair)" stroke-width="2"><path d="M-10 40 C80 20 160 70 260 40 S380 30 420 50"/><path d="M-10 90 C70 70 170 120 270 90 S370 80 420 100"/><path d="M-10 140 C90 120 180 170 280 140 S380 130 420 150"/></g><path d="M0 170 C120 150 220 185 400 160" stroke="var(--line)" stroke-width="5" fill="none"/>`;
@@ -378,14 +533,14 @@
   }
 
   function details(p) {
-    const approvals = (p.approvals || []).map((a) => `<div class="det-row"><b>${esc(a.title)}</b>${a.issuer ? `<span class="sec">${esc(a.issuer)}</span>` : ''}${status(a.kind || 'info', a.status || 'Waiting')}${a.needed_by ? `<span class="sec">${esc(a.needed_by)}</span>` : ''}</div>`).join('');
+    const approvals = (p.approvals || []).map((a) => `<div class="det-row"><b>${esc(a.title)}</b>${a.issuer ? `<span class="sec">${esc(a.issuer)}</span>` : ''}${status(a.kind || 'info', a.status || 'Waiting')}${a.needed_by ? `<span class="sec">${esc(showDate(a.needed_by))}</span>` : ''}</div>`).join('');
     const bond = p.bond || {};
     const bondBits = [];
     if (bond.holder) bondBits.push(`<b>${esc(bond.holder)}</b>`);
     if (bond.type) bondBits.push(`<span class="sec">${esc(bond.type)}</span>`);
     if (p.bond_word) bondBits.push(status(p.bond_kind || 'info', p.bond_word));
     if (bond.amount) bondBits.push(`<b>${esc(bond.amount)}</b>`);
-    if (bond.posted) bondBits.push(`<span class="sec">${esc(bond.posted)}</span>`);
+    if (bond.posted) bondBits.push(`<span class="sec">${esc(showDate(bond.posted))}</span>`);
     const bondRow = bondBits.length ? `<div class="det-row">${bondBits.join('')}</div>` : '';
     const people = scheduleSection(p);
     const notes = (p.notes || []).map((n) => `<div class="det-row"><b>${esc(n.title || 'Note')}</b><span class="sec">${esc(n.when || n.body || '')}</span></div>`).join('');
@@ -483,9 +638,37 @@
   function rememberPhoto(result) {
     const src = result && result.src ? result.src + (String(result.src).indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now() : '';
     pendingPhoto = { name: (result && result.name) || 'Photo', located: !!(result && result.located), src };
+    if (sheet === 'pair-label' || sheet === 'pair-photo') {
+      rebuildSheet = true;
+      render();
+      return;
+    }
     const slot = document.querySelector('.sheet [data-photo-slot]');
-    if (slot && (sheet === 'new' || sheet === 'pair-photo')) slot.outerHTML = photoSlot();
+    if (slot && sheet === 'new') slot.outerHTML = photoSlot();
     else render();
+  }
+
+  function photoChoices(side, showLabel) {
+    const word = side === 'after' ? 'After' : 'Before';
+    const photos = projectPhotos(findProject());
+    const pick = pickOf(side);
+    const selected = pick && pick.kind === 'eid' ? pick.eid : '';
+    const thumbs = photos.map((ph) => {
+      const on = ph.eid === selected;
+      const cap = ph.caption || ph.when || 'Photo';
+      return `<button type="button" class="pick-photo${on ? ' on' : ''}" data-act="choose-photo" data-side="${side}" data-photo="${esc(ph.eid)}" aria-pressed="${on ? 'true' : 'false'}"><span class="pick-thumb">${photoMarkup(ph, 'thumb')}</span><span class="sec">${esc(cap)}</span></button>`;
+    }).join('');
+    const none = photos.length ? '' : '<p class="sec">No photos in this project yet.</p>';
+    let uploaded = '';
+    if (pick && pick.kind === 'pending' && pendingPhoto) {
+      const preview = pendingPhoto.src
+        ? `<span class="photo"><svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="New photo"><image href="${esc(pendingPhoto.src)}" width="400" height="225" preserveAspectRatio="xMidYMid slice"/></svg></span>`
+        : '';
+      uploaded = `<div class="pick-pending">${preview}<div><b>Selected</b><span class="sec">${esc(pendingPhoto.name || 'New photo')}</span></div></div>`;
+    }
+    const heading = showLabel ? `<b>${word} photo</b>` : '';
+    const hint = `<span class="sec">${showLabel ? 'Optional. ' : ''}Pick a photo already in this project, or upload a new one.</span>`;
+    return `<div class="pick-block"><div class="pick-h">${heading}${hint}</div><div class="pick-grid">${thumbs}</div>${none}${uploaded}<div class="row"><button class="btn" type="button" data-act="pick" data-side="${side}">${ic('photo')}<span>Upload a new photo</span></button></div></div>`;
   }
 
   function field(label, name, placeholder, type) {
@@ -761,7 +944,7 @@
       }).join('');
       body = `<div class="cal-grid">${dow}${days}</div>`;
     }
-    return `${topbar('Calendar', 'path')}<main class="page-main ops-page">${head}<div class="ops-filters">${filters}</div><div class="ops-hover-bar" data-idle="Hover a booking to see the job."><span>Hover a booking to see the job.</span></div>${body}</main>`;
+    return `${topbar('Calendar', 'path')}<main class="page-main ops-page">${head}<div class="cal-filters">${filters}</div><div class="ops-hover-bar" data-idle="Hover a booking to see the job."><span>Hover a booking to see the job.</span></div>${body}</main>`;
   }
 
   function textInput(label, name, value, placeholder) {
@@ -920,7 +1103,7 @@
     const projects = [{ value: '', label: 'Choose a project' }].concat((model.projects || []).map((p) => ({ value: p.eid, label: p.name })));
     const remove = d.id ? '<button class="btn" type="button" data-act="remove-booking">Remove booking</button>' : '';
     const conflicts = draftConflicts(d);
-    return `${conflictBox(conflicts)}${choiceInput('Project', 'project_id', d.project_id, projects)}${textInput('Site location', 'site_location', d.site_location, '')}${choiceInput('Person', 'person_id', d.person_id, personChoices(d.person_id))}${choiceInput('Equipment', 'equipment_id', d.equipment_id, equipmentChoices(d.equipment_id))}<div class="ops-dates">${dateInput('Start date', 'start_date', d.start_date)}${dateInput('End date', 'end_date', d.end_date)}</div>${areaInput('Notes', 'notes', d.notes)}${sheetError ? sheetNotice(sheetError) : ''}<div class="end">${remove}<button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save-booking">${ic('done')}<span>Save booking</span></button></div>`;
+    return `${conflictBox(conflicts)}<div class="ops-form-grid">${choiceInput('Project', 'project_id', d.project_id, projects)}${textInput('Site location', 'site_location', d.site_location, '')}${choiceInput('Person', 'person_id', d.person_id, personChoices(d.person_id))}${choiceInput('Equipment', 'equipment_id', d.equipment_id, equipmentChoices(d.equipment_id))}${dateInput('Start date', 'start_date', d.start_date)}${dateInput('End date', 'end_date', d.end_date)}</div>${areaInput('Notes', 'notes', d.notes)}${sheetError ? sheetNotice(sheetError) : ''}<div class="end">${remove}<button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save-booking">${ic('done')}<span>Save booking</span></button></div>`;
   }
 
   async function savePerson() {
@@ -1043,7 +1226,66 @@
     updateBookingConflict();
   }
 
+  function dateField(label, name) {
+    return `<label class="field"><b>${label}</b><input type="date" data-field="${name}"></label>`;
+  }
+
+  function showDate(text) {
+    const raw = String(text || '').trim();
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(raw);
+    let y = 0;
+    let mo = 0;
+    let d = 0;
+    if (iso) {
+      y = +iso[1];
+      mo = +iso[2];
+      d = +iso[3];
+    } else if (us) {
+      mo = +us[1];
+      d = +us[2];
+      y = +us[3];
+    } else {
+      return raw;
+    }
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return raw;
+    const check = new Date(y, mo - 1, d);
+    if (check.getFullYear() !== y || check.getMonth() !== mo - 1 || check.getDate() !== d) return raw;
+    return months[mo - 1] + ' ' + d + ', ' + y;
+  }
+
+  function galleryList() {
+    const oldest = gallerySort === 'oldest';
+    let list = photosForPhase(findProject(), galleryPhase, oldest);
+    if (galleryGpsOnly) list = list.filter((ph) => ph.gps);
+    return list;
+  }
+
+  function galleryDetail(ph) {
+    if (!ph) return '';
+    const cap = ph.caption ? 'Edit caption' : 'Add caption';
+    const gpsLabel = ph.gps ? 'Edit GPS' : 'Add GPS';
+    return `<div class="mc-gallery-detail" id="gallery-detail"><span class="mc-hover-kv"><b>Taken:</b> <span>${esc(ph.when || 'Photo date')}</span></span><span class="mc-hover-kv"><b>Uploaded:</b> <span>${esc(ph.uploaded || 'Not recorded')}</span></span><span class="mc-hover-kv"><b>Phase:</b> <span>${esc(ph.phase_name || '')}</span></span><span class="mc-hover-kv"><b>GPS:</b> <span>${esc(ph.gps || 'No GPS tag')}</span></span><div class="mc-gallery-actions"><button type="button" class="btn" data-act="photo-phase" data-photo="${esc(ph.eid || '')}">${ic('cal')}<span>Edit phase</span></button><button type="button" class="btn" data-act="photo-gps" data-photo="${esc(ph.eid || '')}">${ic('pin')}<span>${gpsLabel}</span></button><button type="button" class="btn" data-act="caption" data-photo="${esc(ph.eid || '')}">${ic('note')}<span>${cap}</span></button></div></div>`;
+  }
+
+  function gallerySheet() {
+    const p = findProject();
+    const total = projectPhotos(p).length;
+    const list = galleryList();
+    if (!list.some((ph) => ph.eid === galleryPick)) galleryPick = list.length ? list[0].eid : '';
+    const picked = list.find((ph) => ph.eid === galleryPick) || null;
+    const cards = list.map((ph) => {
+      const on = picked && picked.eid === ph.eid;
+      const gps = ph.gps ? `<span class="mc-thumb-gps" title="Has GPS">${ic('pin')}</span>` : '';
+      return `<button type="button" class="mc-gallery-card${on ? ' is-picked' : ''}" data-act="gallery-pick" data-photo="${esc(ph.eid)}"><span class="mc-thumb-img">${photoMarkup(ph)}</span><span class="mc-thumb-foot"><span class="mc-thumb-date">${esc(ph.when || 'Photo date')}</span><span class="mc-thumb-meta"><span>${esc(ph.phase_name || '')}</span>${gps}</span></span></button>`;
+    }).join('');
+    const empty = list.length ? '' : '<p class="sec">No photos match.</p>';
+    return `<div class="scrim" data-kind="gallery" data-act="close-sheet-bg"><div class="mc-gallery-sheet" role="dialog" aria-modal="true" aria-label="All project photos"><div class="mc-gallery-head"><h2>All project photos (${list.length} of ${total})</h2><div class="mc-card-actions"><button type="button" class="btn" data-act="add-photo">${ic('camera')}<span>Add photo</span></button><button type="button" class="btn iconbtn" data-act="close-sheet" aria-label="Close gallery">${ic('x')}</button></div></div><div class="mc-gallery-controls"><div class="mc-filters mc-scroll">${phaseChips(p, galleryPhase, 'gallery-phase')}</div><div class="mc-gallery-sort"><button type="button" class="mc-chip" data-act="gallery-gps" aria-pressed="${galleryGpsOnly ? 'true' : 'false'}">${ic('pin')}<span>Has GPS</span></button><label class="visually-hidden" for="gal-sort">Sort photos</label><select id="gal-sort"><option value="newest"${gallerySort === 'newest' ? ' selected' : ''}>Newest first</option><option value="oldest"${gallerySort === 'oldest' ? ' selected' : ''}>Oldest first</option></select></div></div>${galleryDetail(picked)}<div class="mc-gallery-grid mc-scroll">${cards}${empty}</div></div></div>`;
+  }
+
   function sheetHtml() {
+    if (sheet === 'gallery') return gallerySheet();
     if (!sheet) return '';
     const err = sheetError ? sheetNotice(sheetError) : '';
     let body = '';
@@ -1067,13 +1309,25 @@
       body = `${field('Note', 'body', 'Write a note')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'caption') {
       title = 'Add caption';
-      body = `${field('Caption', 'caption', 'What is in this photo')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      const current = (findPhoto(sheetPhoto) || {}).caption || '';
+      body = `<label class="field"><b>Caption</b><input type="text" data-field="caption" placeholder="What is in this photo" value="${esc(current)}"></label>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+    } else if (sheet === 'photo-phase') {
+      const ph = findPhoto(sheetPhoto) || {};
+      title = 'Photo phase';
+      const options = PHASES.map((name) => `<option value="${esc(name)}"${ph.phase_name === name ? ' selected' : ''}>${esc(name)}</option>`).join('');
+      body = `<label class="field"><b>Phase</b><select data-field="phase">${options}</select></label>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+    } else if (sheet === 'photo-gps') {
+      const ph = findPhoto(sheetPhoto) || {};
+      const lat = typeof ph.lat === 'number' ? String(ph.lat) : '';
+      const lon = typeof ph.lon === 'number' ? String(ph.lon) : '';
+      title = 'GPS tag';
+      body = `<label class="field"><b>Latitude</b><input type="text" data-field="lat" inputmode="decimal" placeholder="For example, 43.0518" value="${esc(lat)}"></label><label class="field"><b>Longitude</b><input type="text" data-field="lon" inputmode="decimal" placeholder="For example, -106.5924" value="${esc(lon)}"></label><span class="sec">Leave both blank to clear the GPS tag.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'land') {
       title = 'Land manager';
       body = `${field('Land manager', 'land_manager', 'Who manages this land')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'dates') {
       title = 'Key date';
-      body = `${field('What is due', 'title', 'For example, Next study due')}${field('Date', 'date', 'Year, month, day')}<span class="sec">Year, month, day. For example 2026-12-14.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      body = `${field('What is due', 'title', 'For example, Next study due')}${dateField('Date', 'date')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'location') {
       title = 'Location';
       const p = findProject();
@@ -1081,21 +1335,22 @@
       body = `<label class="field"><b>Address or coordinates</b><input type="text" data-field="where" placeholder="For example, 39.74, -105.00" value="${esc(preset)}"></label><span class="sec">Paste from Google Maps, or type two numbers like 43.05, -106.59.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'bond') {
       title = 'Cleanup bond';
-      body = `${field('Who holds the bond', 'bond_holder', '')}${field('Bond type', 'bond_type', '')}${field('Amount', 'bond_amount', 'Type what is written down')}${field('Date posted', 'bond_posted', '')}<span class="sec">Kept exactly as you type it. Nothing is calculated.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      body = `${field('Who holds the bond', 'bond_holder', '')}${field('Bond type', 'bond_type', '')}${field('Amount', 'bond_amount', 'Type what is written down')}${dateField('Date posted', 'bond_posted')}<span class="sec">The amount is kept exactly as you type it. Nothing is calculated.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'person') {
       title = 'Person or machine';
       body = `${field('Role', 'role', 'For example, Operator')}${field('Name', 'name', '')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'approval') {
       title = 'Approval';
-      body = `${field('Approval name', 'title', 'For example, Permit to drill')}${field('Who issues it', 'issuer', '')}${field('Date needed', 'needed_by', 'Year, month, day')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      body = `${field('Approval name', 'title', 'For example, Permit to drill')}${field('Who issues it', 'issuer', '')}${dateField('Date needed', 'needed_by')}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'pair-label') {
-      const current = pairMode === 'edit' ? ((findPair(pairEid) || {}).label || '') : '';
+      const current = pairMode === 'edit' ? ((findPair(pairEid) || {}).label || '') : pairLabelDraft;
       title = pairMode === 'edit' ? 'Edit label' : 'Add a pair';
       const action = pairMode === 'edit' ? 'Save' : 'Add a pair';
-      body = `<label class="field"><b>Label</b><input type="text" data-field="label" placeholder="For example, North pad slope" value="${esc(current)}"></label><span class="sec">Optional. A short name for this pair.</span>${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>${action}</span></button></div>`;
+      const picks = pairMode === 'edit' ? '' : `${photoChoices('before', true)}${photoChoices('after', true)}`;
+      body = `<label class="field"><b>Label</b><input type="text" data-field="label" placeholder="For example, North pad slope" value="${esc(current)}"></label><span class="sec">Optional. A short name for this pair.</span>${picks}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>${action}</span></button></div>`;
     } else if (sheet === 'pair-photo') {
       title = pairSide === 'after' ? 'After photo' : 'Before photo';
-      body = `${photoSlot()}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
+      body = `${photoChoices(pairSide, false)}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save">${ic('done')}<span>Save</span></button></div>`;
     } else if (sheet === 'remove-pair') {
       const pair = findPair(pairEid);
       const label = pair && pair.label ? pair.label : '';
@@ -1109,7 +1364,9 @@
       const note = back ? '<p>This moves the project back to an earlier phase.</p>' : '';
       body = `${note}${err}<div class="end"><button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="confirm-phase">${ic('done')}<span>Move to ${esc(dest)}</span></button></div>`;
     }
-    return `<div class="scrim" data-kind="${esc(sheet)}" data-act="close-sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qc-h">
+    const wide = (sheet === 'pair-label' && pairMode !== 'edit') || sheet === 'pair-photo';
+    const book = sheet === 'booking' ? ' ops-book' : '';
+    return `<div class="scrim" data-kind="${esc(sheet)}" data-act="close-sheet-bg"><div class="sheet${wide ? ' wide' : ''}${book}" role="dialog" aria-modal="true" aria-labelledby="qc-h">
   <div class="card-h"><h2 id="qc-h">${title}</h2><button class="btn quiet iconbtn" type="button" data-act="close-sheet" aria-label="Close">${ic('x')}</button></div>
   ${body}</div></div>`;
   }
@@ -1163,7 +1420,8 @@
     const scroll = snapshotScroll();
     const app = document.getElementById('app');
     const scrim = app.querySelector('.scrim');
-    const keepSheet = !!(sheet && scrim && scrim.getAttribute('data-kind') === sheet);
+    const keepSheet = !rebuildSheet && !!(sheet && scrim && scrim.getAttribute('data-kind') === sheet);
+    rebuildSheet = false;
     if (keepSheet) scrim.remove();
     const pages = { home, project: projectPage, coming, photos: photosPage, settings, people: peoplePage, equipment: equipmentPage, calendar: calendarPage };
     const page = pages[view] || home;
@@ -1190,20 +1448,57 @@
         input.setSelectionRange(end, end);
       }
     } else if (!kept && focusSheet) {
-      const input = document.querySelector('.sheet input');
+      const input = document.querySelector('.sheet input, .sheet select');
       const mainBtn = document.querySelector('.sheet .btn.main');
-      if (input) input.focus();
+      if (input && input.type !== 'range') input.focus();
       else if (sheet === 'pair-photo') {
         const pick = document.querySelector('.sheet [data-act="pick"]');
         if (pick) pick.focus();
         else if (mainBtn) mainBtn.focus();
       } else if ((sheet === 'move' || sheet === 'remove-pair') && mainBtn) mainBtn.focus();
+      else if (sheet === 'gallery') {
+        const close = document.querySelector('.mc-gallery-sheet [data-act="close-sheet"]');
+        if (close) close.focus();
+      }
     }
     searchFocused = false;
     focusSheet = false;
     bindPhotoFallback();
     paintMapIfNeeded();
     bindOpsHover();
+  }
+
+  function reopenParent() {
+    sheetError = '';
+    if (sheetBack) {
+      sheet = sheetBack;
+      sheetBack = '';
+      return;
+    }
+    sheet = null;
+  }
+
+  function dismissToParent() {
+    if (pendingPhoto) rpc('clear_photo', {});
+    pendingPhoto = null;
+    sheetError = '';
+    if (sheetBack) {
+      sheet = sheetBack;
+      sheetBack = '';
+      rebuildSheet = true;
+      render();
+      return;
+    }
+    clearPairPicks();
+    sheet = null;
+    if ((location.hash || '') === '#new') history.replaceState(null, '', '#home');
+    render();
+  }
+
+  function openOverGallery(kind, photo) {
+    if (photo) sheetPhoto = photo;
+    if (sheet === 'gallery') sheetBack = 'gallery';
+    openPrompt(kind);
   }
 
   function showToast(word, undo) {
@@ -1237,6 +1532,7 @@
       render();
       return;
     }
+    if (sheet === 'gallery') rebuildSheet = true;
     model = res.result || model;
     loadState = 'ready';
     render();
@@ -1248,12 +1544,25 @@
   }
 
   function parseDay(text) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-    if (!m) return null;
-    const y = +m[1];
-    const mo = +m[2];
-    const d = +m[3];
+    const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+    const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text);
+    let y = 0;
+    let mo = 0;
+    let d = 0;
+    if (iso) {
+      y = +iso[1];
+      mo = +iso[2];
+      d = +iso[3];
+    } else if (us) {
+      mo = +us[1];
+      d = +us[2];
+      y = +us[3];
+    } else {
+      return null;
+    }
     if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    const check = new Date(y, mo - 1, d);
+    if (check.getFullYear() !== y || check.getMonth() !== mo - 1 || check.getDate() !== d) return null;
     return new Date(y, mo - 1, d, 12, 0, 0, 0).getTime();
   }
 
@@ -1325,15 +1634,23 @@
     if (sheet === 'caption') {
       const text = val('caption');
       const photo = sheetPhoto;
-      if (!text || !photo) { sheet = null; render(); return; }
+      if (!text || !photo) { dismissToParent(); return; }
       const prev = (((findProject() || {}).groups || []).flatMap((g) => g.photos || []).find((ph) => ph.eid === photo) || {}).caption || '';
       await rpc('set_field', { entity: 'photo', eid: photo, field: 'caption', value: text });
-      sheet = null;
+      reopenParent();
       showToast('Caption saved', async () => {
         await rpc('set_field', { entity: 'photo', eid: photo, field: 'caption', value: prev });
         await refresh();
       });
       await refresh();
+      return;
+    }
+    if (sheet === 'photo-phase') {
+      await savePhotoPhase();
+      return;
+    }
+    if (sheet === 'photo-gps') {
+      await savePhotoGps();
       return;
     }
     if (sheet === 'land') {
@@ -1351,7 +1668,7 @@
     if (sheet === 'dates') {
       const title = val('title') || 'Key date';
       const due = parseDay(val('date'));
-      if (!due) { showSheetError('Use a date like 2026-12-14.'); return; }
+      if (!due) { showSheetError('Use a date like 12/14/2026.'); return; }
       const made = await rpc('create', { entity: 'todo', fields: { project_id: eid, title, due_ms: due } });
       sheet = null;
       showToast('Saved', async () => {
@@ -1472,20 +1789,121 @@
     }
   }
 
+  async function photoForPick(side, added) {
+    const pick = pickOf(side);
+    if (!pick) return '';
+    if (pick.kind === 'eid') return pick.eid;
+    if (pick.kind !== 'pending') return '';
+    const saved = await rpc('save_pending_photo', { project_eid: pid, tz_offset_min: tzOff() });
+    if (!saved.ok || !saved.result) return false;
+    pendingPhoto = null;
+    added.push(saved.result.eid);
+    return saved.result.eid;
+  }
+
+  async function commitPending(side) {
+    const pick = pickOf(side);
+    if (!pick || pick.kind !== 'pending') return true;
+    const saved = await rpc('save_pending_photo', { project_eid: pid, tz_offset_min: tzOff() });
+    if (!saved.ok || !saved.result) return false;
+    pendingPhoto = null;
+    setPick(side, { kind: 'eid', eid: saved.result.eid });
+    rebuildSheet = true;
+    await refresh();
+    return true;
+  }
+
+  async function pickPhoto(side) {
+    rememberLabel();
+    if (side === 'before' || side === 'after') {
+      const other = side === 'after' ? 'before' : 'after';
+      const parked = await commitPending(other);
+      if (!parked) { showSheetError('Could not keep the other photo.'); return; }
+    }
+    const res = await rpc('pick_photo', {});
+    if (!(res.ok && res.result && res.result.picked)) return;
+    if (side === 'before' || side === 'after') setPick(side, { kind: 'pending' });
+    rememberPhoto(res.result);
+  }
+
+  async function savePhotoPhase() {
+    const photo = sheetPhoto;
+    const next = val('phase');
+    if (!photo || PHASES.indexOf(next) < 0) { showSheetError('Choose a phase.'); return; }
+    const prev = (findPhoto(photo) || {}).phase_name || '';
+    const wrote = await rpc('set_field', { entity: 'photo', eid: photo, field: 'phase', value: next });
+    if (!wrote.ok) { showSheetError('Could not save the phase.'); return; }
+    reopenParent();
+    showToast('Phase saved', async () => {
+      await rpc('set_field', { entity: 'photo', eid: photo, field: 'phase', value: prev || null });
+      await refresh();
+    });
+    await refresh();
+  }
+
+  function readCoord(name, min, max) {
+    const text = val(name);
+    if (!text) return { empty: true };
+    const n = Number(text);
+    if (!Number.isFinite(n) || n < min || n > max) return { bad: true };
+    return { n: n };
+  }
+
+  async function savePhotoGps() {
+    const photo = sheetPhoto;
+    if (!photo) { dismissToParent(); return; }
+    const lat = readCoord('lat', -90, 90);
+    const lon = readCoord('lon', -180, 180);
+    if (lat.bad || lon.bad || lat.empty !== lon.empty) {
+      showSheetError('Type a latitude and a longitude, like 43.05 and -106.59.');
+      return;
+    }
+    const prev = findPhoto(photo) || {};
+    const prevLat = typeof prev.lat === 'number' ? prev.lat : null;
+    const prevLon = typeof prev.lon === 'number' ? prev.lon : null;
+    const nextLat = lat.empty ? null : lat.n;
+    const nextLon = lon.empty ? null : lon.n;
+    const wroteLat = await rpc('set_field', { entity: 'photo', eid: photo, field: 'lat', value: nextLat });
+    if (!wroteLat.ok) { showSheetError('Type a latitude and a longitude, like 43.05 and -106.59.'); return; }
+    const wroteLon = await rpc('set_field', { entity: 'photo', eid: photo, field: 'lon', value: nextLon });
+    if (!wroteLon.ok) { showSheetError('Type a latitude and a longitude, like 43.05 and -106.59.'); return; }
+    reopenParent();
+    showToast('GPS tag saved', async () => {
+      await rpc('set_field', { entity: 'photo', eid: photo, field: 'lat', value: prevLat });
+      await rpc('set_field', { entity: 'photo', eid: photo, field: 'lon', value: prevLon });
+      await refresh();
+    });
+    await refresh();
+  }
+
   async function savePairLabel() {
     const text = val('label');
     if (text.length > 200) { showSheetError('Use a shorter label.'); return; }
     if (pairMode !== 'edit') {
-      await rpc('migrate_pairs', {});
       const made = await rpc('create', {
         entity: 'pair',
         fields: { project_id: pid, label: text, created_ms: Date.now() },
       });
       if (!made.ok) { showSheetError('Could not add the pair.'); return; }
       const eid = made.result.eid;
+      const added = [];
+      const beforeId = await photoForPick('before', added);
+      const afterId = await photoForPick('after', added);
+      if (beforeId === false || afterId === false) {
+        await rpc('set_field', { entity: 'pair', eid, field: '_deleted', value: true });
+        showSheetError('Could not add the photo.');
+        return;
+      }
+      if (beforeId) await rpc('set_field', { entity: 'pair', eid, field: 'before_eid', value: beforeId });
+      if (afterId) await rpc('set_field', { entity: 'pair', eid, field: 'after_eid', value: afterId });
+      clearPairPicks();
+      pendingPhoto = null;
       sheet = null;
       showToast('Pair added', async () => {
         await rpc('set_field', { entity: 'pair', eid, field: '_deleted', value: true });
+        for (let i = 0; i < added.length; i++) {
+          await rpc('set_field', { entity: 'photo', eid: added[i], field: '_deleted', value: true });
+        }
         await refresh();
       });
       await refresh();
@@ -1506,23 +1924,32 @@
   }
 
   async function savePairPhoto() {
-    if (!pendingPhoto) { showSheetError('Choose a photo.'); return; }
     const side = pairSide === 'after' ? 'after' : 'before';
+    const pick = pickOf(side);
+    if (!pick) { showSheetError('Choose a photo.'); return; }
     const field = side === 'after' ? 'after_eid' : 'before_eid';
     const existing = findPair(pairEid);
     const prev = existing && existing[side] && existing[side].eid ? existing[side].eid : '';
-    const eid = await materializePair(pairEid);
+    const eid = pairEid || await materializePair(pairEid);
     if (!eid) { showSheetError('Choose a photo.'); return; }
-    const saved = await rpc('save_pending_photo', { project_eid: pid, tz_offset_min: tzOff() });
-    if (!saved.ok) { showSheetError('Choose a photo.'); return; }
-    pendingPhoto = null;
-    const wrote = await rpc('set_field', { entity: 'pair', eid, field, value: saved.result.eid });
+    let photoEid = '';
+    let uploaded = '';
+    if (pick.kind === 'eid') {
+      photoEid = pick.eid;
+    } else {
+      const saved = await rpc('save_pending_photo', { project_eid: pid, tz_offset_min: tzOff() });
+      if (!saved.ok || !saved.result) { showSheetError('Choose a photo.'); return; }
+      pendingPhoto = null;
+      photoEid = saved.result.eid;
+      uploaded = photoEid;
+    }
+    const wrote = await rpc('set_field', { entity: 'pair', eid, field, value: photoEid });
     if (!wrote.ok) { showSheetError('Choose a photo.'); return; }
-    const photoEid = saved.result.eid;
+    clearPairPicks();
     sheet = null;
     showToast('Photo saved', async () => {
       await rpc('set_field', { entity: 'pair', eid, field, value: prev || null });
-      await rpc('set_field', { entity: 'photo', eid: photoEid, field: '_deleted', value: true });
+      if (uploaded) await rpc('set_field', { entity: 'photo', eid: uploaded, field: '_deleted', value: true });
       await refresh();
     });
     await refresh();
@@ -1664,7 +2091,7 @@
     if (!el) return;
     const act = el.dataset.act;
     if (act === 'close-sheet-bg' && e.target !== el) return;
-    if (['fold', 'unfold', 'menu', 'retry', 'undo', 'create', 'close-sheet', 'close-sheet-bg', 'pick', 'save', 'mark-done', 'add-photo', 'prompt', 'caption', 'directions', 'phase', 'confirm-phase', 'add-pair', 'edit-pair', 'pair-photo', 'remove-pair', 'confirm-remove-pair', 'people-filter', 'equip-filter', 'select-person', 'select-equip', 'add-person', 'edit-person', 'add-equipment', 'edit-equipment', 'book-person', 'book-equip', 'book-project', 'new-booking', 'edit-booking', 'cal-prev', 'cal-next', 'cal-mode', 'save-person', 'save-equipment', 'save-booking', 'remove-booking', 'archive-record', 'toggle-shop'].includes(act)) {
+    if (['fold', 'unfold', 'menu', 'retry', 'undo', 'create', 'close-sheet', 'close-sheet-bg', 'pick', 'save', 'mark-done', 'add-photo', 'prompt', 'caption', 'directions', 'phase', 'confirm-phase', 'add-pair', 'edit-pair', 'pair-photo', 'remove-pair', 'confirm-remove-pair', 'choose-photo', 'open-gallery', 'filter-phase', 'gallery-phase', 'gallery-gps', 'gallery-pick', 'select-pair', 'strip-prev', 'strip-next', 'photo-phase', 'photo-gps', 'people-filter', 'equip-filter', 'select-person', 'select-equip', 'add-person', 'edit-person', 'add-equipment', 'edit-equipment', 'book-person', 'book-equip', 'book-project', 'new-booking', 'edit-booking', 'cal-prev', 'cal-next', 'cal-mode', 'save-person', 'save-equipment', 'save-booking', 'remove-booking', 'archive-record', 'toggle-shop'].includes(act)) {
       e.preventDefault();
     }
     if (act === 'fold') {
@@ -1689,12 +2116,7 @@
       if (undo) undo();
     }
     if (act === 'close-sheet' || act === 'close-sheet-bg') {
-      if (pendingPhoto) rpc('clear_photo', {});
-      sheet = null;
-      sheetError = '';
-      pendingPhoto = null;
-      if ((location.hash || '') === '#new') history.replaceState(null, '', '#home');
-      render();
+      dismissToParent();
     }
     if (act === 'clear-photo') {
       pendingPhoto = null;
@@ -1703,10 +2125,29 @@
       if (slot) slot.outerHTML = photoSlot();
       else render();
     }
-    if (act === 'pick') {
-      rpc('pick_photo', {}).then((res) => {
-        if (res.ok && res.result && res.result.picked) rememberPhoto(res.result);
-      });
+    if (act === 'pick') pickPhoto(el.dataset.side || '');
+    if (act === 'choose-photo') {
+      rememberLabel();
+      const side = el.dataset.side === 'after' ? 'after' : 'before';
+      const current = pickOf(side);
+      if (current && current.kind === 'pending') {
+        pendingPhoto = null;
+        rpc('clear_photo', {});
+      }
+      setPick(side, { kind: 'eid', eid: el.dataset.photo || '' });
+      const block = el.closest('.pick-block');
+      if (!block) {
+        rebuildSheet = true;
+        render();
+      } else {
+        block.querySelectorAll('.pick-photo').forEach((btn) => {
+          const on = btn.dataset.photo === el.dataset.photo;
+          btn.classList.toggle('on', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        const pending = block.querySelector('.pick-pending');
+        if (pending) pending.remove();
+      }
     }
     if (act === 'create') createProject();
     if (act === 'save') saveSheet();
@@ -1716,6 +2157,9 @@
       pairMode = 'add';
       pairEid = '';
       pairSide = 'before';
+      clearPairPicks();
+      if (pendingPhoto) rpc('clear_photo', {});
+      pendingPhoto = null;
       openPrompt('pair-label');
     }
     if (act === 'edit-pair') {
@@ -1724,9 +2168,61 @@
       openPrompt('pair-label');
     }
     if (act === 'pair-photo') {
-      pairEid = el.dataset.pair || '';
+      pairEid = el.dataset.pair || pairEid || '';
       pairSide = el.dataset.side === 'after' ? 'after' : 'before';
+      clearPairPicks();
+      if (pendingPhoto) rpc('clear_photo', {});
+      pendingPhoto = null;
+      const current = findPair(pairEid);
+      const have = current && current[pairSide] && current[pairSide].eid;
+      if (have) setPick(pairSide, { kind: 'eid', eid: have });
       openPrompt('pair-photo');
+    }
+    if (act === 'select-pair') {
+      activePairEid = el.dataset.pair || '';
+      render();
+    }
+    if (act === 'filter-phase') {
+      phaseFilter = el.dataset.phase || 'All';
+      render();
+    }
+    if (act === 'strip-prev' || act === 'strip-next') {
+      const track = document.getElementById('strip-track');
+      if (track) track.scrollBy({ left: act === 'strip-next' ? 420 : -420, behavior: 'smooth' });
+    }
+    if (act === 'open-gallery') {
+      const photo = el.dataset.photo || '';
+      if (photo) {
+        galleryPhase = phaseFilter;
+        galleryPick = photo;
+      } else {
+        galleryPhase = 'All';
+        galleryPick = '';
+      }
+      openPrompt('gallery');
+    }
+    if (act === 'gallery-phase') {
+      galleryPhase = el.dataset.phase || 'All';
+      rebuildSheet = true;
+      render();
+    }
+    if (act === 'gallery-gps') {
+      galleryGpsOnly = !galleryGpsOnly;
+      rebuildSheet = true;
+      render();
+    }
+    if (act === 'gallery-pick') {
+      galleryPick = el.dataset.photo || '';
+      document.querySelectorAll('.mc-gallery-card').forEach((card) => {
+        card.classList.toggle('is-picked', card.dataset.photo === galleryPick);
+      });
+      const bar = document.getElementById('gallery-detail');
+      const next = galleryDetail(findPhoto(galleryPick));
+      if (bar && next) bar.outerHTML = next;
+      else if (!bar && next) {
+        const grid = document.querySelector('.mc-gallery-grid');
+        if (grid) grid.insertAdjacentHTML('beforebegin', next);
+      }
     }
     if (act === 'remove-pair') {
       pairEid = el.dataset.pair || '';
@@ -1737,10 +2233,9 @@
     if (act === 'add-photo') addPhoto();
     if (act === 'directions') directions();
     if (act === 'prompt') openPrompt(el.dataset.prompt);
-    if (act === 'caption') {
-      sheetPhoto = el.dataset.photo || '';
-      openPrompt('caption');
-    }
+    if (act === 'caption') openOverGallery('caption', el.dataset.photo || galleryPick || '');
+    if (act === 'photo-phase') openOverGallery('photo-phase', el.dataset.photo || galleryPick || '');
+    if (act === 'photo-gps') openOverGallery('photo-gps', el.dataset.photo || galleryPick || '');
     if (act === 'people-filter') { peopleFilter = el.dataset.status || 'All'; render(); }
     if (act === 'equip-filter') { equipFilter = el.dataset.status || 'All'; render(); }
     if (act === 'select-person') { opsPerson = el.dataset.id || ''; render(); }
@@ -1772,6 +2267,39 @@
     }
   });
 
+  function moveCut(stage, clientX) {
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width) return;
+    const pct = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+    const id = stage.dataset.pair || '';
+    if (id) pairCut[id] = pct;
+    stage.style.setProperty('--cut', pct + '%');
+    stage.setAttribute('aria-valuenow', String(Math.round(pct)));
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    const stage = e.target.closest && e.target.closest('.mc-stage');
+    if (!stage || e.button !== 0) return;
+    if (e.target.closest && e.target.closest('button, a, input, select')) return;
+    if (stage.setPointerCapture) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* the pointer may already be gone */ }
+    }
+    stage.classList.add('is-dragging');
+    moveCut(stage, e.clientX);
+    const end = () => {
+      stage.classList.remove('is-dragging');
+      stage.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end, true);
+      window.removeEventListener('pointercancel', end, true);
+      window.removeEventListener('mouseup', end, true);
+    };
+    const move = (ev) => moveCut(stage, ev.clientX);
+    stage.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end, true);
+    window.addEventListener('pointercancel', end, true);
+    window.addEventListener('mouseup', end, true);
+  });
+
   document.addEventListener('input', (e) => {
     if (e.target.matches && e.target.matches('.search input')) {
       search = e.target.value;
@@ -1780,9 +2308,14 @@
     }
     onBookingField(e);
     if (e.target.dataset && e.target.dataset.act === 'ba') {
+      const cut = e.target.value;
+      const id = e.target.dataset.pair;
+      if (id) pairCut[id] = Number(cut);
+      const stage = document.getElementById('ba-stage');
+      if (stage) stage.style.setProperty('--cut', cut + '%');
       const pair = e.target.closest('.pair');
-      const box = pair ? pair.querySelector('.ba') : document.querySelector('.ba');
-      if (box) box.style.setProperty('--cut', e.target.value + '%');
+      const box = pair ? pair.querySelector('.ba') : null;
+      if (box) box.style.setProperty('--cut', cut + '%');
     }
   });
 
@@ -1792,15 +2325,92 @@
     if (field === 'cal-person') { calPerson = e.target.value; render(); return; }
     if (field === 'cal-equip') { calEquip = e.target.value; render(); return; }
     onBookingField(e);
+    if (e.target && e.target.id === 'gal-sort') {
+      gallerySort = e.target.value === 'oldest' ? 'oldest' : 'newest';
+      rebuildSheet = true;
+      render();
+    }
+  });
+
+  let hoverFadeTimer = null;
+
+  function thumbCardOf(node) {
+    return node && node.closest ? node.closest('.mc-thumb-card[data-photo-id]') : null;
+  }
+
+  function armHoverFade() {
+    clearTimeout(hoverFadeTimer);
+    hoverFadeTimer = setTimeout(() => {
+      hoverFadeTimer = null;
+      const bar = document.getElementById('hover-bar');
+      if (!bar || !bar.classList.contains('is-active')) return;
+      bar.classList.add('is-fading');
+      setTimeout(() => {
+        const current = document.getElementById('hover-bar');
+        if (!current || !current.classList.contains('is-fading')) return;
+        current.outerHTML = hoverBar(null);
+      }, 360);
+    }, 5000);
+  }
+
+  function showFilmHover(eid) {
+    clearTimeout(hoverFadeTimer);
+    hoverFadeTimer = null;
+    const bar = document.getElementById('hover-bar');
+    if (!bar || bar.getAttribute('data-photo') === eid) {
+      if (bar) bar.classList.remove('is-fading');
+      return;
+    }
+    const ph = findPhoto(eid);
+    if (ph) bar.outerHTML = hoverBar(ph);
+  }
+
+  document.addEventListener('mouseover', (e) => {
+    const card = thumbCardOf(e.target);
+    if (card) showFilmHover(card.dataset.photoId);
+  });
+
+  document.addEventListener('mouseout', (e) => {
+    const from = thumbCardOf(e.target);
+    if (!from || thumbCardOf(e.relatedTarget)) return;
+    armHoverFade();
+  });
+
+  document.addEventListener('focusin', (e) => {
+    const card = thumbCardOf(e.target);
+    if (card) showFilmHover(card.dataset.photoId);
+  });
+
+  document.addEventListener('focusout', (e) => {
+    const from = thumbCardOf(e.target);
+    if (!from || thumbCardOf(e.relatedTarget)) return;
+    armHoverFade();
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && sheet && e.target.tagName === 'INPUT' && e.target.closest && e.target.closest('.sheet')) {
+    if (e.key === 'Enter' && sheet && e.target.closest && e.target.closest('.sheet')) {
+      const tag = e.target.tagName;
+      if (tag === 'TEXTAREA') return;
+      if (tag === 'INPUT' || tag === 'SELECT') {
+        const type = (e.target.getAttribute('type') || 'text').toLowerCase();
+        const skip = { button: 1, submit: 1, checkbox: 1, radio: 1, file: 1, range: 1, color: 1 };
+        if (!skip[type]) {
+          const main = document.querySelector('.sheet .btn.main');
+          if (main) {
+            e.preventDefault();
+            main.click();
+          }
+        }
+      }
+    }
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.classList && e.target.classList.contains('mc-stage')) {
       e.preventDefault();
-      if (sheet === 'person-form') savePerson();
-      else if (sheet === 'equipment-form') saveEquipment();
-      else if (sheet === 'booking') saveBooking();
-      return;
+      const cur = Number(e.target.getAttribute('aria-valuenow'));
+      const next = Math.min(100, Math.max(0, (Number.isFinite(cur) ? cur : 50) + (e.key === 'ArrowRight' ? 2 : -2)));
+      const id = e.target.dataset.pair || '';
+      if (id) pairCut[id] = next;
+      e.target.style.setProperty('--cut', next + '%');
+      e.target.setAttribute('aria-valuenow', String(Math.round(next)));
     }
     if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('map')) {
       openPrompt('location');
@@ -1810,13 +2420,7 @@
       e.preventDefault();
       step.click();
     }
-    if (e.key === 'Escape' && sheet) {
-      if (pendingPhoto) rpc('clear_photo', {});
-      pendingPhoto = null;
-      sheet = null;
-      sheetError = '';
-      render();
-    }
+    if (e.key === 'Escape' && sheet) dismissToParent();
   });
 
   window.addEventListener('hashchange', () => {

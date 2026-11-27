@@ -369,6 +369,36 @@ impl Index {
         Ok(max_ms.max(0) as u64)
     }
 
+    /// Earliest wall-clock time for each record. That is the day a photo was added.
+    pub fn min_wall_by_eid(
+        &self,
+        eids: &[String],
+    ) -> Result<std::collections::BTreeMap<String, u64>> {
+        let mut out = std::collections::BTreeMap::new();
+        if eids.is_empty() {
+            return Ok(out);
+        }
+        for chunk in eids.chunks(100) {
+            let marks = std::iter::repeat("?")
+                .take(chunk.len())
+                .collect::<Vec<_>>()
+                .join(",");
+            let sql =
+                format!("SELECT eid, MIN(wall_ms) FROM events WHERE eid IN ({marks}) GROUP BY eid");
+            let mut stmt = self.conn.prepare(&sql)?;
+            let values: Vec<&dyn rusqlite::ToSql> =
+                chunk.iter().map(|s| s as &dyn rusqlite::ToSql).collect();
+            let rows = stmt.query_map(values.as_slice(), |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+            })?;
+            for row in rows {
+                let (eid, ms) = row?;
+                out.insert(eid, ms.max(0) as u64);
+            }
+        }
+        Ok(out)
+    }
+
     /// HLC text order in SQLite must match the Rust order. Used by tests.
     #[cfg(test)]
     pub fn hlc_sort_matches(&self, keys: &[String]) -> Result<bool> {

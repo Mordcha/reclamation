@@ -1,6 +1,10 @@
 /* People, equipment, and calendar. Paper tokens only. */
 .ops-page{min-width:0}
-.ops-toolbar,.ops-filters,.ops-actions,.cal-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ops-toolbar,.ops-filters,.ops-actions,.cal-nav,.cal-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cal-nav{width:100%;flex-wrap:nowrap}
+.cal-nav .btn.main{margin-left:auto}
+.cal-filters{flex-wrap:nowrap;min-width:0}
+.scrim{position:fixed;inset:0}
 .ops-toolbar{justify-content:space-between}
 .ops-chip{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:12px;border:2px solid var(--hair);background:var(--page);color:var(--text);font-weight:600;font-size:16px;cursor:pointer}
 .ops-chip.is-on,.btn.is-on{background:var(--accentsoft);border-color:var(--accent)}
@@ -33,9 +37,13 @@
 .cal-event{display:flex;align-items:center;gap:6px;min-height:48px;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--page);padding:4px 8px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
 .cal-event span{font-size:15px;font-weight:600}
 .cal-list{display:flex;flex-direction:column;gap:8px}
-.ops-select,.field select,.field input[type=date],.field textarea{min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--page);padding:8px 14px;color:var(--text);font-size:16px;width:100%}
+.ops-select{width:auto;max-width:280px;flex:0 1 auto}
+.field select,.field input[type=date],.field textarea,.ops-select{min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--page);padding:8px 14px;color:var(--text);font-size:16px}
+.field select,.field input[type=date],.field textarea{width:100%}
 .field textarea{min-height:96px;resize:vertical}
-.ops-dates{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+.ops-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;min-width:0}
+.ops-form-grid .field{min-width:0}
+.sheet.ops-book{width:min(640px,100%)}
 .ops-conflict-box{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--late);border-radius:12px;background:var(--page);padding:12px 14px}
 .ops-conflict-box[hidden]{display:none}
 .sched{display:flex;flex-direction:column;gap:10px}

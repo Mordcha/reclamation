@@ -182,7 +182,7 @@ for (const width of [1440, 1280]) {
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
     const auditResult = await audit(page, width + ' ' + name);
     const file = path.join(outDir, 'ops-' + name + '-w' + width + '.png');
-    await page.screenshot({ path: file, fullPage: true });
+    await page.screenshot({ path: file, fullPage: mode !== 'overlap' });
     console.log(file, auditResult.crumbs.replace(/\s+/g, ' ').slice(0, 80), 'scroll', auditResult.scrollX);
   }
   if (logs.length) problems.push(width + ' console ' + logs.slice(0, 4).join(' | '));
