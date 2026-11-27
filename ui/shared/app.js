@@ -7,6 +7,8 @@
     cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     photo: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 7"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    person: '<circle cx="12" cy="8" r="3.2"/><path d="M5 19c1.2-3.2 3.4-4.8 7-4.8s5.8 1.6 7 4.8"/>',
+    equip: '<path d="M4 15V9h3l2-3h6l2 3h3v6"/><circle cx="8" cy="16.5" r="1.7"/><circle cx="16" cy="16.5" r="1.7"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -105,6 +107,19 @@
   let pairEid = '';
   let pairSide = 'before';
   let pairMode = 'add';
+  let peopleFilter = 'All';
+  let equipFilter = 'All';
+  let opsPerson = '';
+  let opsEquip = '';
+  let calCursor = null;
+  let calMode = 'month';
+  let calProject = '';
+  let calPerson = '';
+  let calEquip = '';
+  let formDraft = null;
+  let shopOn = false;
+  const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const CAL_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const waiters = new Map();
   let seq = 1;
 
@@ -220,7 +235,7 @@
   }
 
   function sidebar() {
-    const nav = [['home', 'Home', 'home'], ['coming', 'Coming up', 'cal'], ['photos', 'Photos', 'photo'], ['settings', 'Settings', 'gear']];
+    const nav = [['home', 'Home', 'home'], ['calendar', 'Calendar', 'cal'], ['coming', 'Coming up', 'cal'], ['people', 'People', 'person'], ['equipment', 'Equipment', 'equip'], ['photos', 'Photos', 'photo'], ['settings', 'Settings', 'gear']];
     const projs = projects().map((p) => `<a class="proj ${view === 'project' && pid === p.eid ? 'on' : ''}" href="#project/${esc(p.eid)}" title="${esc(p.name)}">${photoMarkup(p, 'thumb')}<span class="lbl">${esc(p.name)}</span></a>`).join('');
     const sync = (model && model.sync) || { kind: 'info', word: 'Not set up yet', detail: 'Sync will be set up later' };
     return `<aside class="side ${folded ? 'folded' : ''} ${menuOpen ? 'open' : ''}" aria-label="Sidebar">
@@ -239,8 +254,13 @@
   function topbar(title, crumb) {
     const homeBtn = view === 'home' && (model.projects || []).length
       ? `<a class="btn main" href="#new" aria-label="New project">${ic('plus')}<span>New project</span></a>` : '';
+    const trail = crumb === 'path'
+      ? `<a class="btn quiet crumb" href="#home"><span>Home</span></a><span class="sep sec" aria-hidden="true">&gt;</span>`
+      : crumb
+        ? `<a class="btn quiet crumb" href="#home">${ic('back')}<span>Home</span></a><span class="sep sec" aria-hidden="true">›</span>`
+        : '';
     return `<header class="top"><button class="btn quiet iconbtn menubtn" data-act="menu" aria-label="Open menu">${ic('menu')}</button>
-  <div class="crumbs">${crumb ? `<a class="btn quiet crumb" href="#home">${ic('back')}<span>Home</span></a><span class="sep sec" aria-hidden="true">›</span>` : ''}<h1>${esc(title)}</h1></div>
+  <div class="crumbs">${trail}<h1>${esc(title)}</h1></div>
   <div class="top-act">${homeBtn}</div></header>`;
   }
 
@@ -367,16 +387,20 @@
     if (bond.amount) bondBits.push(`<b>${esc(bond.amount)}</b>`);
     if (bond.posted) bondBits.push(`<span class="sec">${esc(bond.posted)}</span>`);
     const bondRow = bondBits.length ? `<div class="det-row">${bondBits.join('')}</div>` : '';
-    const people = (p.people || []).map((n) => `<div class="det-row"><b>${esc(n.role)}</b><span class="sec">${esc(n.name)}</span></div>`).join('');
+    const people = scheduleSection(p);
     const notes = (p.notes || []).map((n) => `<div class="det-row"><b>${esc(n.title || 'Note')}</b><span class="sec">${esc(n.when || n.body || '')}</span></div>`).join('');
     const blocks = [
       ['Approvals', approvals, 'Add the permit date', 'approval'],
       ['Cleanup bond', bondRow, 'Add the bond details', 'bond'],
-      ['People and equipment', people, 'Add a person or machine', 'person'],
+      ['People and equipment', people, '', 'schedule'],
       ['Notes', notes, 'Add a note', 'note'],
     ];
-    return `<section class="card det"><h2>Details</h2>${blocks.map((b, i) => `<details ${i === 0 ? 'open' : ''}><summary class="btn quiet sum"><b>${b[0]}</b>${ic('chev', 'chev')}</summary>
-  <div class="det-body">${b[1]}<button class="btn prompt" data-act="prompt" data-prompt="${b[3]}">${ic('plus')}<span>${b[2]}</span></button></div></details>`).join('')}</section>`;
+    return `<section class="card det"><h2>Details</h2>${blocks.map((b, i) => {
+      const prompt = b[3] === 'schedule' ? '' : `<button class="btn prompt" data-act="prompt" data-prompt="${b[3]}">${ic('plus')}<span>${b[2]}</span></button>`;
+      const open = i === 0 || b[0] === 'People and equipment';
+      return `<details ${open ? 'open' : ''}><summary class="btn quiet sum"><b>${b[0]}</b>${ic('chev', 'chev')}</summary>
+  <div class="det-body">${b[1]}${prompt}</div></details>`;
+    }).join('')}</section>`;
   }
 
   function whatsNext(p) {
@@ -468,12 +492,572 @@
     return `<label class="field"><b>${label}</b><input type="${type || 'text'}" data-field="${name}" placeholder="${esc(placeholder || '')}"></label>`;
   }
 
+  function isoParts(y, m, d) {
+    return String(y).padStart(4, '0') + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
+
+  function todayIso() {
+    if (model && /^\d{4}-\d{2}-\d{2}$/.test(model.today || '')) return model.today;
+    const d = new Date();
+    return isoParts(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+
+  function usDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? m[2] + '/' + m[3] + '/' + m[1] : (iso || '');
+  }
+
+  function rangesOverlap(a0, a1, b0, b1) {
+    return !!(a0 && a1 && b0 && b1 && a0 <= b1 && b0 <= a1);
+  }
+
+  function activeBookings() {
+    return (model.bookings || []).filter((b) => !b.removed);
+  }
+
+  function roster(kind) {
+    return (model[kind] || []).filter((row) => !row.archived);
+  }
+
+  function opsStatus(word) {
+    const map = {
+      'On site': ['info', 'pin'],
+      Booked: ['soon', 'clock'],
+      Available: ['ok', 'check'],
+      'In shop': ['warn', 'alert'],
+      Overlap: ['late', 'alert'],
+      Scheduled: ['ok', 'check'],
+    };
+    const pair = map[word] || ['info', 'info'];
+    return `<span class="status ${pair[0]}">${ic(pair[1])}<span>${esc(word)}</span></span>`;
+  }
+
+  function countStatus(rows, label) {
+    if (label === 'All') return rows.length;
+    return rows.filter((row) => row.status === label).length;
+  }
+
+  function filterChips(kind, labels, current) {
+    const rows = roster(kind);
+    const act = kind === 'people' ? 'people-filter' : 'equip-filter';
+    return labels.map((label) => {
+      const on = current === label;
+      return `<button type="button" class="ops-chip${on ? ' is-on' : ''}" data-act="${act}" data-status="${esc(label)}" aria-pressed="${on ? 'true' : 'false'}">${esc(label)} <span class="sec">${countStatus(rows, label)}</span></button>`;
+    }).join('');
+  }
+
+  function hoverAttr(payload) {
+    return esc(JSON.stringify(payload));
+  }
+
+  function hoverBit(label, value) {
+    return `<span class="ops-hover-bit"><b>${esc(label)}</b> ${esc(value || '—')}</span>`;
+  }
+
+  function hoverHtml(payload) {
+    if (!payload) return '';
+    if (payload.kind === 'person') {
+      return hoverBit('Person', payload.name) + hoverBit('Current project', payload.project) + hoverBit('Location', payload.location) + hoverBit('Next open', payload.next);
+    }
+    if (payload.kind === 'equipment') {
+      return hoverBit('Machine', payload.name) + hoverBit('Where now', payload.where) + hoverBit('Operator', payload.operator) + hoverBit('Free next', payload.next);
+    }
+    const flag = payload.conflict ? opsStatus('Overlap') : '';
+    return hoverBit('Project', payload.project) + hoverBit('Location', payload.location) + hoverBit('Person', payload.person) + hoverBit('Equipment', payload.equipment) + hoverBit('Dates', payload.dates) + flag;
+  }
+
+  function unitPill(id) {
+    if (!id) return '';
+    const label = /^unit/i.test(String(id)) ? String(id) : 'Unit #' + id;
+    return `<span class="ops-unit">${esc(label)}</span>`;
+  }
+
+  function bookingHover(b) {
+    const machine = b.equipment_name ? (b.unit_id ? b.equipment_name + ' ' + unitText(b.unit_id) : b.equipment_name) : 'Unassigned';
+    return {
+      kind: 'booking',
+      project: b.project_name || 'Project',
+      location: b.site_location || '—',
+      person: b.person_name || 'Unassigned',
+      equipment: machine,
+      dates: usDate(b.start_date) + ' – ' + usDate(b.end_date),
+      conflict: !!b.overlap,
+    };
+  }
+
+  function unitText(id) {
+    if (!id) return '';
+    return /^unit/i.test(String(id)) ? String(id) : 'Unit #' + id;
+  }
+
+  function bookingRows(list, empty) {
+    if (!list || !list.length) return `<p class="sec">${esc(empty)}</p>`;
+    return list.map((b) => {
+      const who = [b.person_name, b.equipment_name].filter(Boolean).join(' · ');
+      return `<button type="button" class="ops-book-row${b.overlap ? ' is-conflict' : ''}" data-act="edit-booking" data-id="${esc(b.id)}" data-hover="${hoverAttr(bookingHover(b))}"><b>${esc(b.project_name || 'Project')}</b><span class="sec">${esc(b.site_location || '')}</span><span class="sec">${esc(usDate(b.start_date))} – ${esc(usDate(b.end_date))}</span>${who ? `<span class="sec">${esc(who)}</span>` : ''}${b.overlap ? opsStatus('Overlap') : ''}</button>`;
+    }).join('');
+  }
+
+  function scheduleSection(p) {
+    if (!p.schedule) {
+      return (p.people || []).map((n) => `<div class="det-row"><b>${esc(n.role)}</b><span class="sec">${esc(n.name)}</span></div>`).join('');
+    }
+    const books = p.schedule;
+    const block = (title, rows) => `<h3 class="grp-h">${esc(title)}</h3>${bookingRows(rows, 'None yet.')}`;
+    const activity = (p.activity || []).map((item) => `<div class="det-row"><b>Schedule</b><span class="sec">${esc(item.text || '')}</span><span class="sec">${esc(item.when || '')}</span></div>`).join('');
+    return `<div class="sched">${block('Current', books.current)}${block('Upcoming', books.upcoming)}${block('Past', books.past)}${activity}<button class="btn prompt" type="button" data-act="book-project">${ic('plus')}<span>Assign / Book</span></button></div>`;
+  }
+
+  function opsGate(title) {
+    if (loadState === 'loading') return `${topbar(title, 'path')}<main class="page-main"><div class="loading-line">${ic('load', 'spin')}<b>Loading your projects</b></div></main>`;
+    if (loadState === 'error') return `${topbar(title, 'path')}<main class="page-main"><div class="notice" role="alert">${status('late', 'Could not open your projects')}</div><div class="notice-body"><p>Nothing was lost. Your changes are kept on this device.</p><button class="btn main" data-act="retry">${ic('sync')}<span>Try again</span></button></div></main>`;
+    return '';
+  }
+
+  function personWhere(p) {
+    if (p.status === 'On site') return p.where || [p.current_project, p.location].filter(Boolean).join(' · ');
+    return p.home_base || p.location || '';
+  }
+
+  function filteredPeople() {
+    return roster('people').filter((p) => peopleFilter === 'All' || p.status === peopleFilter);
+  }
+
+  function filteredEquipment() {
+    return roster('equipment').filter((row) => equipFilter === 'All' || row.status === equipFilter);
+  }
+
+  function personRow(p, selected) {
+    const payload = {
+      kind: 'person',
+      name: p.name,
+      project: p.current_project || '—',
+      location: p.location || p.home_base || '—',
+      next: p.next_open || 'Available now',
+      conflict: false,
+    };
+    return `<button type="button" class="ops-row${selected ? ' is-selected' : ''}" data-act="select-person" data-id="${esc(p.id)}" data-hover="${hoverAttr(payload)}"><span class="ops-main"><b>${esc(p.name)}</b><span class="sec">${esc([p.role, p.phone].filter(Boolean).join(' · '))}</span><span class="sec">${esc(personWhere(p))}</span></span><span class="ops-meta">${opsStatus(p.status || 'Available')}<span class="sec">Open: ${esc(p.next_open || 'Available now')}</span></span></button>`;
+  }
+
+  function equipmentRow(row, selected) {
+    const where = row.status === 'On site' ? (row.where_now || [row.current_project, row.location].filter(Boolean).join(' · ')) : (row.where_now || row.home_base || '');
+    const payload = {
+      kind: 'equipment',
+      name: row.unit_id ? row.name + ' · ' + unitText(row.unit_id) : row.name,
+      where: where || '—',
+      operator: row.current_operator || 'Unassigned',
+      next: row.free_next || 'Available now',
+      conflict: false,
+    };
+    return `<button type="button" class="ops-row${selected ? ' is-selected' : ''}" data-act="select-equip" data-id="${esc(row.id)}" data-hover="${hoverAttr(payload)}"><span class="ops-main"><span class="ops-kicker"><b>${esc(row.name)}</b>${unitPill(row.unit_id)}</span><span class="sec">${esc([row.equipment_type, row.current_operator || 'Unassigned'].filter(Boolean).join(' · '))}</span><span class="sec">${esc(where)}</span></span><span class="ops-meta">${opsStatus(row.status || 'Available')}<span class="sec">Free: ${esc(row.free_next || 'Available now')}</span></span></button>`;
+  }
+
+  function personDetail(p) {
+    if (!p) return '<section class="card ops-detail"><p class="sec">Add a person to see their jobs.</p></section>';
+    const books = p.bookings || { current: [], upcoming: [], past: [] };
+    const current = (books.current || [])[0];
+    const cur = current
+      ? `<b>${esc(current.project_name || 'Project')}</b><div class="sec">${esc(current.site_location || p.location || '')}</div><div class="sec">${esc(usDate(current.start_date))} – ${esc(usDate(current.end_date))}</div>`
+      : `<span class="sec">${esc(p.home_base || 'No job today')}</span>`;
+    return `<section class="card ops-detail"><div class="card-h"><div><h2>${esc(p.name)}</h2><span class="sec">${esc([p.role, p.phone].filter(Boolean).join(' · '))}</span></div><div class="ops-actions"><button type="button" class="btn" data-act="edit-person" data-id="${esc(p.id)}">Edit</button><button type="button" class="btn main" data-act="book-person" data-id="${esc(p.id)}">Assign / Book</button></div></div><div class="ops-box is-current"><h3>Current job &amp; location</h3>${cur}</div><div><h3>Future bookings</h3>${bookingRows(books.upcoming, 'No future bookings.')}</div><div><h3>Past jobs</h3>${bookingRows(books.past, 'No past jobs.')}</div></section>`;
+  }
+
+  function equipmentDetail(row) {
+    if (!row) return '<section class="card ops-detail"><p class="sec">Add a machine to see its jobs.</p></section>';
+    const books = row.bookings || { current: [], upcoming: [], past: [] };
+    const current = (books.current || [])[0];
+    const cur = `<b>${esc(row.where_now || row.home_base || 'Yard')}</b><div class="sec">Operator: ${esc(row.current_operator || 'Unassigned')}</div>${current ? `<div class="sec">${esc(usDate(current.start_date))} – ${esc(usDate(current.end_date))}</div>` : ''}`;
+    return `<section class="card ops-detail"><div class="card-h"><div><h2>${esc(row.name)} ${unitPill(row.unit_id)}</h2><span class="sec">${esc(row.equipment_type || '')}</span></div><div class="ops-actions"><button type="button" class="btn" data-act="edit-equipment" data-id="${esc(row.id)}">Edit</button><button type="button" class="btn main" data-act="book-equip" data-id="${esc(row.id)}">Book equipment</button></div></div><div class="ops-box is-current"><h3>Current job &amp; location</h3>${cur}</div><div><h3>Future bookings</h3>${bookingRows(books.upcoming, 'No future bookings.')}</div><div><h3>Past jobs</h3>${bookingRows(books.past, 'No past jobs.')}</div></section>`;
+  }
+
+  function peoplePage() {
+    const gate = opsGate('People');
+    if (gate) return gate;
+    const list = filteredPeople();
+    const selected = list.find((p) => p.id === opsPerson) || list[0] || null;
+    const actions = `<a class="btn" href="#calendar">Open Calendar</a><button type="button" class="btn main" data-act="add-person">${ic('plus')}<span>Add person</span></button>`;
+    const rows = list.length ? list.map((p) => personRow(p, selected && p.id === selected.id)).join('') : '<p class="sec">No people yet.</p>';
+    return `${topbar('People', 'path')}<main class="page-main ops-page"><div class="ops-toolbar"><div class="ops-filters">${filterChips('people', ['All', 'On site', 'Booked', 'Available'], peopleFilter)}</div><div class="ops-actions">${actions}</div></div><div class="ops-hover-bar" data-idle="Hover a person to see the current job."><span>Hover a person to see the current job.</span></div><div class="ops-split"><section class="card ops-list-card"><h2>Crew</h2><div class="ops-list">${rows}</div></section>${personDetail(selected)}</div></main>`;
+  }
+
+  function equipmentPage() {
+    const gate = opsGate('Equipment');
+    if (gate) return gate;
+    const list = filteredEquipment();
+    const selected = list.find((row) => row.id === opsEquip) || list[0] || null;
+    const actions = `<a class="btn" href="#calendar">Open Calendar</a><button type="button" class="btn main" data-act="add-equipment">${ic('plus')}<span>Add equipment</span></button>`;
+    const rows = list.length ? list.map((row) => equipmentRow(row, selected && row.id === selected.id)).join('') : '<p class="sec">No equipment yet.</p>';
+    return `${topbar('Equipment', 'path')}<main class="page-main ops-page"><div class="ops-toolbar"><div class="ops-filters">${filterChips('equipment', ['All', 'On site', 'Available', 'In shop'], equipFilter)}</div><div class="ops-actions">${actions}</div></div><div class="ops-hover-bar" data-idle="Hover a machine to see where it is."><span>Hover a machine to see where it is.</span></div><div class="ops-split"><section class="card ops-list-card"><h2>Fleet</h2><div class="ops-list">${rows}</div></section>${equipmentDetail(selected)}</div></main>`;
+  }
+
+  function calendarCursor() {
+    if (calCursor) return calCursor;
+    const iso = todayIso();
+    return { y: Number(iso.slice(0, 4)), m: Number(iso.slice(5, 7)) };
+  }
+
+  function shiftMonth(cursor, delta) {
+    let m = cursor.m + delta;
+    let y = cursor.y;
+    while (m < 1) { m += 12; y -= 1; }
+    while (m > 12) { m -= 12; y += 1; }
+    return { y: y, m: m };
+  }
+
+  function monthGrid(cursor) {
+    const firstDow = new Date(cursor.y, cursor.m - 1, 1).getDay();
+    const count = new Date(cursor.y, cursor.m, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < firstDow; i += 1) {
+      const day = new Date(cursor.y, cursor.m - 1, 1 - (firstDow - i));
+      cells.push({ iso: isoParts(day.getFullYear(), day.getMonth() + 1, day.getDate()), day: day.getDate(), inMonth: false });
+    }
+    for (let d = 1; d <= count; d += 1) cells.push({ iso: isoParts(cursor.y, cursor.m, d), day: d, inMonth: true });
+    while (cells.length % 7 !== 0) {
+      const last = cells[cells.length - 1].iso.split('-').map(Number);
+      const day = new Date(last[0], last[1] - 1, last[2] + 1);
+      cells.push({ iso: isoParts(day.getFullYear(), day.getMonth() + 1, day.getDate()), day: day.getDate(), inMonth: false });
+    }
+    return cells;
+  }
+
+  function visibleBookings() {
+    return activeBookings().filter((b) => {
+      if (calProject && b.project_id !== calProject) return false;
+      if (calPerson && b.person_id !== calPerson) return false;
+      if (calEquip && b.equipment_id !== calEquip) return false;
+      return true;
+    }).slice().sort((a, b) => (a.start_date || '').localeCompare(b.start_date || '') || String(a.id).localeCompare(String(b.id)));
+  }
+
+  function selectOptions(name, value, options) {
+    const opts = options.map((opt) => `<option value="${esc(opt.value)}"${opt.value === value ? ' selected' : ''}>${esc(opt.label)}</option>`).join('');
+    return `<select class="ops-select" data-field="${esc(name)}" aria-label="${esc(options[0] ? options[0].label : name)}">${opts}</select>`;
+  }
+
+  function calendarPage() {
+    const gate = opsGate('Calendar');
+    if (gate) return gate;
+    const cursor = calendarCursor();
+    const jobs = visibleBookings();
+    const projects = [{ value: '', label: 'All projects' }].concat((model.projects || []).map((p) => ({ value: p.eid, label: p.name })));
+    const people = [{ value: '', label: 'All people' }].concat(roster('people').map((p) => ({ value: p.id, label: p.name })));
+    const machines = [{ value: '', label: 'All equipment' }].concat(roster('equipment').map((row) => ({ value: row.id, label: row.name })));
+    const filters = `${selectOptions('cal-project', calProject, projects)}${selectOptions('cal-person', calPerson, people)}${selectOptions('cal-equip', calEquip, machines)}<button type="button" class="ops-chip${calMode === 'month' ? ' is-on' : ''}" data-act="cal-mode" data-mode="month" aria-pressed="${calMode === 'month' ? 'true' : 'false'}">Month</button><button type="button" class="ops-chip${calMode === 'list' ? ' is-on' : ''}" data-act="cal-mode" data-mode="list" aria-pressed="${calMode === 'list' ? 'true' : 'false'}">List</button>`;
+    const head = `<div class="cal-nav"><button type="button" class="btn" data-act="cal-prev" aria-label="Previous month">&lt;</button><h2>${esc(CAL_MONTHS[cursor.m - 1] || '')} ${cursor.y}</h2><button type="button" class="btn" data-act="cal-next" aria-label="Next month">&gt;</button><button type="button" class="btn main" data-act="new-booking">${ic('plus')}<span>New booking</span></button></div>`;
+    let body = '';
+    if (calMode === 'list') {
+      const rows = jobs.length ? jobs.map((b) => {
+        const equip = [b.equipment_name, b.person_name || 'Unassigned'].filter(Boolean).join(' · ');
+        return `<button type="button" class="cal-list-row${b.overlap ? ' is-conflict' : ''}" data-act="edit-booking" data-id="${esc(b.id)}" data-hover="${hoverAttr(bookingHover(b))}"><span class="ops-main"><b>${esc(usDate(b.start_date))} – ${esc(usDate(b.end_date))}</b><span>${esc(b.project_name || 'Project')}${b.site_location ? ' · ' + esc(b.site_location) : ''}</span><span class="sec">${esc(equip)}</span></span>${b.overlap ? opsStatus('Overlap') : opsStatus('Scheduled')}</button>`;
+      }).join('') : '<p class="sec">No bookings yet.</p>';
+      body = `<div class="cal-list">${rows}</div>`;
+    } else {
+      const cells = monthGrid(cursor);
+      const dow = CAL_DOW.map((name) => `<div class="cal-dow">${name}</div>`).join('');
+      const days = cells.map((cell) => {
+        const chips = jobs.filter((b) => b.start_date <= cell.iso && cell.iso <= b.end_date).map((b) => `<button type="button" class="cal-event${b.overlap ? ' is-conflict' : ''}" data-act="edit-booking" data-id="${esc(b.id)}" data-hover="${hoverAttr(bookingHover(b))}">${b.overlap ? ic('alert') : ''}<span>${esc(b.project_name || 'Booking')}</span></button>`).join('');
+        return `<div class="cal-day${cell.inMonth ? '' : ' is-out'}"><span class="num">${cell.day}</span>${chips}</div>`;
+      }).join('');
+      body = `<div class="cal-grid">${dow}${days}</div>`;
+    }
+    return `${topbar('Calendar', 'path')}<main class="page-main ops-page">${head}<div class="ops-filters">${filters}</div><div class="ops-hover-bar" data-idle="Hover a booking to see the job."><span>Hover a booking to see the job.</span></div>${body}</main>`;
+  }
+
+  function textInput(label, name, value, placeholder) {
+    return `<label class="field"><b>${esc(label)}</b><input type="text" data-field="${name}" value="${esc(value || '')}" placeholder="${esc(placeholder || '')}"></label>`;
+  }
+
+  function areaInput(label, name, value) {
+    return `<label class="field"><b>${esc(label)}</b><textarea data-field="${name}">${esc(value || '')}</textarea></label>`;
+  }
+
+  function dateInput(label, name, value) {
+    return `<label class="field"><b>${esc(label)}</b><input type="date" data-field="${name}" value="${esc(value || '')}"></label>`;
+  }
+
+  function choiceInput(label, name, value, options) {
+    const opts = options.map((opt) => `<option value="${esc(opt.value)}"${String(opt.value) === String(value || '') ? ' selected' : ''}>${esc(opt.label)}</option>`).join('');
+    return `<label class="field"><b>${esc(label)}</b><select class="ops-select" data-field="${name}">${opts}</select></label>`;
+  }
+
+  function conflictInner(conflicts) {
+    const lines = conflicts.map((b) => {
+      const who = [b.person_name, b.equipment_name].filter(Boolean).join(' and ') || 'Crew';
+      return esc(who) + ' is also booked ' + esc(b.start_us || usDate(b.start_date)) + ' – ' + esc(b.end_us || usDate(b.end_date)) + '.';
+    }).join(' ');
+    return `${opsStatus('Overlap')}<span>${lines}</span>`;
+  }
+
+  function conflictBox(conflicts) {
+    if (!conflicts.length) return '<div class="ops-conflict-box" data-conflict-box hidden></div>';
+    return `<div class="ops-conflict-box" data-conflict-box role="alert">${conflictInner(conflicts)}</div>`;
+  }
+
+  function draftConflicts(draft) {
+    if (!draft.start_date || !draft.end_date || draft.start_date > draft.end_date) return [];
+    return activeBookings().filter((b) => {
+      if (draft.id && b.id === draft.id) return false;
+      if (!rangesOverlap(draft.start_date, draft.end_date, b.start_date, b.end_date)) return false;
+      const person = draft.person_id && draft.person_id === b.person_id;
+      const equip = draft.equipment_id && draft.equipment_id === b.equipment_id;
+      return person || equip;
+    });
+  }
+
+  function readBookingDraft() {
+    return {
+      id: (formDraft && formDraft.id) || '',
+      project_id: val('project_id'),
+      site_location: val('site_location'),
+      person_id: val('person_id'),
+      equipment_id: val('equipment_id'),
+      start_date: val('start_date'),
+      end_date: val('end_date'),
+      notes: val('notes'),
+    };
+  }
+
+  function updateBookingConflict() {
+    const box = document.querySelector('[data-conflict-box]');
+    if (!box || sheet !== 'booking') return;
+    const conflicts = draftConflicts(readBookingDraft());
+    if (!conflicts.length) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = conflictInner(conflicts);
+  }
+
+  function optionList(blank, rows, idKey) {
+    const key = idKey || 'id';
+    return [{ value: '', label: blank }].concat(rows.map((row) => ({ value: row[key] || row.eid || row.id, label: row.name })));
+  }
+
+  function personChoices(selected) {
+    const rows = roster('people').slice();
+    const current = (model.people || []).find((row) => row.id === selected);
+    if (current && current.archived && !rows.some((row) => row.id === current.id)) rows.push(current);
+    return optionList('Unassigned', rows);
+  }
+
+  function equipmentChoices(selected) {
+    const rows = roster('equipment').slice();
+    const current = (model.equipment || []).find((row) => row.id === selected);
+    if (current && current.archived && !rows.some((row) => row.id === current.id)) rows.push(current);
+    return optionList('Unassigned', rows);
+  }
+
+  function openPerson(id) {
+    const row = id ? (model.people || []).find((item) => item.id === id) : null;
+    formDraft = row ? { id: row.id, name: row.name, role: row.role, phone: row.phone, home_base: row.home_base, notes: row.notes } : { id: '', name: '', role: '', phone: '', home_base: '', notes: '' };
+    sheet = 'person-form';
+    sheetError = '';
+    focusSheet = true;
+    render();
+  }
+
+  function openEquipment(id) {
+    const row = id ? (model.equipment || []).find((item) => item.id === id) : null;
+    formDraft = row ? { id: row.id, name: row.name, unit_id: row.unit_id, equipment_type: row.equipment_type, home_base: row.home_base, notes: row.notes } : { id: '', name: '', unit_id: '', equipment_type: '', home_base: '', notes: '' };
+    shopOn = !!(row && row.in_shop);
+    sheet = 'equipment-form';
+    sheetError = '';
+    focusSheet = true;
+    render();
+  }
+
+  function openBooking(prefill) {
+    const today = todayIso();
+    formDraft = Object.assign({
+      id: '',
+      project_id: '',
+      site_location: '',
+      person_id: '',
+      equipment_id: '',
+      start_date: today,
+      end_date: today,
+      notes: '',
+    }, prefill || {});
+    sheet = 'booking';
+    sheetError = '';
+    focusSheet = true;
+    render();
+  }
+
+  function openBookingEdit(id) {
+    const row = (model.bookings || []).find((item) => item.id === id);
+    if (!row) return;
+    openBooking({
+      id: row.id,
+      project_id: row.project_id,
+      site_location: row.site_location,
+      person_id: row.person_id,
+      equipment_id: row.equipment_id,
+      start_date: row.start_date,
+      end_date: row.end_date,
+      notes: row.notes,
+    });
+  }
+
+  function personFormBody() {
+    const d = formDraft || {};
+    const archive = d.id ? '<button class="btn" type="button" data-act="archive-record" data-kind="person">Archive</button>' : '';
+    return `${textInput('Name', 'name', d.name, '')}${textInput('Role', 'role', d.role, 'For example, Operator')}${textInput('Phone', 'phone', d.phone, '')}${textInput('Home base', 'home_base', d.home_base, '')}${areaInput('Notes', 'notes', d.notes)}${sheetError ? sheetNotice(sheetError) : ''}<div class="end">${archive}<button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save-person">${ic('done')}<span>Save</span></button></div>`;
+  }
+
+  function equipmentFormBody() {
+    const d = formDraft || {};
+    const archive = d.id ? '<button class="btn" type="button" data-act="archive-record" data-kind="equipment">Archive</button>' : '';
+    const toggle = `<button type="button" class="btn${shopOn ? ' is-on' : ''}" data-act="toggle-shop" aria-pressed="${shopOn ? 'true' : 'false'}">In shop</button>`;
+    return `${textInput('Name', 'name', d.name, '')}${textInput('Unit ID', 'unit_id', d.unit_id, '04')}${textInput('Type', 'equipment_type', d.equipment_type, 'For example, Dozer')}${textInput('Home base', 'home_base', d.home_base, '')}<div class="field"><b>In shop</b>${toggle}</div>${areaInput('Notes', 'notes', d.notes)}${sheetError ? sheetNotice(sheetError) : ''}<div class="end">${archive}<button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save-equipment">${ic('done')}<span>Save</span></button></div>`;
+  }
+
+  function bookingFormBody() {
+    const d = formDraft || {};
+    const projects = [{ value: '', label: 'Choose a project' }].concat((model.projects || []).map((p) => ({ value: p.eid, label: p.name })));
+    const remove = d.id ? '<button class="btn" type="button" data-act="remove-booking">Remove booking</button>' : '';
+    const conflicts = draftConflicts(d);
+    return `${conflictBox(conflicts)}${choiceInput('Project', 'project_id', d.project_id, projects)}${textInput('Site location', 'site_location', d.site_location, '')}${choiceInput('Person', 'person_id', d.person_id, personChoices(d.person_id))}${choiceInput('Equipment', 'equipment_id', d.equipment_id, equipmentChoices(d.equipment_id))}<div class="ops-dates">${dateInput('Start date', 'start_date', d.start_date)}${dateInput('End date', 'end_date', d.end_date)}</div>${areaInput('Notes', 'notes', d.notes)}${sheetError ? sheetNotice(sheetError) : ''}<div class="end">${remove}<button class="btn" type="button" data-act="close-sheet">Cancel</button><button class="btn main" type="button" data-act="save-booking">${ic('done')}<span>Save booking</span></button></div>`;
+  }
+
+  async function savePerson() {
+    const body = { name: val('name'), role: val('role'), phone: val('phone'), home_base: val('home_base'), notes: val('notes') };
+    if (!body.name) { showSheetError('Type a name.'); return; }
+    const id = formDraft && formDraft.id;
+    const res = id ? await rpc('edit_person', Object.assign({ id: id }, body)) : await rpc('add_person', body);
+    if (!res.ok) { showSheetError((res && res.error) || 'Could not save.'); return; }
+    sheet = null;
+    if (!id && res.result && res.result.id) opsPerson = res.result.id;
+    const made = !id && res.result ? res.result.id : '';
+    formDraft = null;
+    showToast(id ? 'Saved' : 'Person added', made ? async () => {
+      await rpc('archive_person', { id: made, archived: true });
+      await refresh();
+    } : null);
+    await refresh();
+  }
+
+  async function saveEquipment() {
+    const body = { name: val('name'), unit_id: val('unit_id'), equipment_type: val('equipment_type'), home_base: val('home_base'), notes: val('notes'), in_shop: shopOn };
+    if (!body.name) { showSheetError('Type a name.'); return; }
+    const id = formDraft && formDraft.id;
+    const res = id ? await rpc('edit_equipment', Object.assign({ id: id }, body)) : await rpc('add_equipment', body);
+    if (!res.ok) { showSheetError((res && res.error) || 'Could not save.'); return; }
+    sheet = null;
+    if (!id && res.result && res.result.id) opsEquip = res.result.id;
+    formDraft = null;
+    showToast(id ? 'Saved' : 'Equipment added', null);
+    await refresh();
+  }
+
+  async function saveBooking() {
+    const draft = readBookingDraft();
+    if (!draft.project_id) { showSheetError('Choose a project.'); return; }
+    if (!draft.start_date || !draft.end_date) { showSheetError('Choose the start and end dates.'); return; }
+    if (draft.start_date > draft.end_date) { showSheetError('The end date is before the start date.'); return; }
+    const params = {
+      project_id: draft.project_id,
+      site_location: draft.site_location,
+      person_id: draft.person_id,
+      equipment_id: draft.equipment_id,
+      start_date: draft.start_date,
+      end_date: draft.end_date,
+      notes: draft.notes,
+    };
+    const res = draft.id ? await rpc('edit_booking', Object.assign({ id: draft.id }, params)) : await rpc('add_booking', params);
+    if (!res.ok) { showSheetError((res && res.error) || 'Could not save the booking.'); return; }
+    const made = !draft.id && res.result ? res.result.id : '';
+    sheet = null;
+    formDraft = null;
+    showToast('Saved', made ? async () => {
+      await rpc('remove_booking', { id: made });
+      await refresh();
+    } : null);
+    await refresh();
+  }
+
+  async function removeBookingNow() {
+    const id = formDraft && formDraft.id;
+    if (!id) return;
+    const res = await rpc('remove_booking', { id: id });
+    if (!res.ok) { showSheetError((res && res.error) || 'Could not remove the booking.'); return; }
+    sheet = null;
+    formDraft = null;
+    showToast('Booking removed', async () => {
+      await rpc('set_field', { entity: 'booking', eid: id, field: 'removed', value: false });
+      await refresh();
+    });
+    await refresh();
+  }
+
+  async function archiveRecord(kind) {
+    const id = formDraft && formDraft.id;
+    if (!id) return;
+    const method = kind === 'equipment' ? 'archive_equipment' : 'archive_person';
+    const res = await rpc(method, { id: id, archived: true });
+    if (!res.ok) { showSheetError((res && res.error) || 'Could not archive.'); return; }
+    sheet = null;
+    formDraft = null;
+    showToast('Archived', async () => {
+      await rpc(method, { id: id, archived: false });
+      await refresh();
+    });
+    await refresh();
+  }
+
+  function bindOpsHover() {
+    const bar = document.querySelector('.ops-hover-bar');
+    if (!bar) return;
+    const idle = bar.getAttribute('data-idle') || 'Hover a row to see the details.';
+    const reset = () => {
+      bar.classList.remove('is-active', 'is-conflict');
+      bar.innerHTML = '<span>' + esc(idle) + '</span>';
+    };
+    document.querySelectorAll('[data-hover]').forEach((el) => {
+      const show = () => {
+        let payload = null;
+        try { payload = JSON.parse(el.getAttribute('data-hover') || ''); } catch (err) { payload = null; }
+        if (!payload) return;
+        bar.classList.add('is-active');
+        bar.classList.toggle('is-conflict', !!payload.conflict);
+        bar.innerHTML = hoverHtml(payload);
+      };
+      el.addEventListener('mouseenter', show);
+      el.addEventListener('focus', show);
+      el.addEventListener('mouseleave', reset);
+      el.addEventListener('blur', reset);
+    });
+  }
+
+  function onBookingField(e) {
+    if (sheet !== 'booking' || !e.target.closest || !e.target.closest('.sheet')) return;
+    const field = e.target.dataset ? e.target.dataset.field : '';
+    if (field === 'project_id') {
+      const picked = (model.projects || []).find((row) => row.eid === e.target.value);
+      const site = document.querySelector('.sheet [data-field="site_location"]');
+      if (picked && site) site.value = picked.site || picked.location_text || '';
+    }
+    updateBookingConflict();
+  }
+
   function sheetHtml() {
     if (!sheet) return '';
     const err = sheetError ? sheetNotice(sheetError) : '';
     let body = '';
     let title = 'New project';
-    if (sheet === 'new') {
+    if (sheet === 'person-form') {
+      title = formDraft && formDraft.id ? 'Edit person' : 'Add person';
+      body = personFormBody();
+    } else if (sheet === 'equipment-form') {
+      title = formDraft && formDraft.id ? 'Edit equipment' : 'Add equipment';
+      body = equipmentFormBody();
+    } else if (sheet === 'booking') {
+      title = formDraft && formDraft.id ? 'Edit booking' : 'Add booking';
+      body = bookingFormBody();
+    } else if (sheet === 'new') {
       title = 'New project';
       body = `${field('Project name', 'name', 'Type a name')}
   ${photoSlot()}${err}
@@ -581,7 +1165,7 @@
     const scrim = app.querySelector('.scrim');
     const keepSheet = !!(sheet && scrim && scrim.getAttribute('data-kind') === sheet);
     if (keepSheet) scrim.remove();
-    const pages = { home, project: projectPage, coming, photos: photosPage, settings };
+    const pages = { home, project: projectPage, coming, photos: photosPage, settings, people: peoplePage, equipment: equipmentPage, calendar: calendarPage };
     const page = pages[view] || home;
     app.innerHTML = `<div class="app view-${view}">${sidebar()}<div class="content">${page()}</div>${menuOpen ? '<div class="menu-scrim" data-act="menu"></div>' : ''}</div>${keepSheet ? '' : sheetHtml()}${toast ? `<div class="toast" role="status">${status('done', toast)}<button class="btn quiet" data-act="undo">Undo</button></div>` : ''}`;
     if (keepSheet) {
@@ -619,6 +1203,7 @@
     focusSheet = false;
     bindPhotoFallback();
     paintMapIfNeeded();
+    bindOpsHover();
   }
 
   function showToast(word, undo) {
@@ -1079,7 +1664,7 @@
     if (!el) return;
     const act = el.dataset.act;
     if (act === 'close-sheet-bg' && e.target !== el) return;
-    if (['fold', 'unfold', 'menu', 'retry', 'undo', 'create', 'close-sheet', 'close-sheet-bg', 'pick', 'save', 'mark-done', 'add-photo', 'prompt', 'caption', 'directions', 'phase', 'confirm-phase', 'add-pair', 'edit-pair', 'pair-photo', 'remove-pair', 'confirm-remove-pair'].includes(act)) {
+    if (['fold', 'unfold', 'menu', 'retry', 'undo', 'create', 'close-sheet', 'close-sheet-bg', 'pick', 'save', 'mark-done', 'add-photo', 'prompt', 'caption', 'directions', 'phase', 'confirm-phase', 'add-pair', 'edit-pair', 'pair-photo', 'remove-pair', 'confirm-remove-pair', 'people-filter', 'equip-filter', 'select-person', 'select-equip', 'add-person', 'edit-person', 'add-equipment', 'edit-equipment', 'book-person', 'book-equip', 'book-project', 'new-booking', 'edit-booking', 'cal-prev', 'cal-next', 'cal-mode', 'save-person', 'save-equipment', 'save-booking', 'remove-booking', 'archive-record', 'toggle-shop'].includes(act)) {
       e.preventDefault();
     }
     if (act === 'fold') {
@@ -1156,6 +1741,35 @@
       sheetPhoto = el.dataset.photo || '';
       openPrompt('caption');
     }
+    if (act === 'people-filter') { peopleFilter = el.dataset.status || 'All'; render(); }
+    if (act === 'equip-filter') { equipFilter = el.dataset.status || 'All'; render(); }
+    if (act === 'select-person') { opsPerson = el.dataset.id || ''; render(); }
+    if (act === 'select-equip') { opsEquip = el.dataset.id || ''; render(); }
+    if (act === 'add-person') openPerson();
+    if (act === 'edit-person') openPerson(el.dataset.id || opsPerson);
+    if (act === 'add-equipment') openEquipment();
+    if (act === 'edit-equipment') openEquipment(el.dataset.id || opsEquip);
+    if (act === 'book-person') openBooking({ person_id: el.dataset.id || opsPerson });
+    if (act === 'book-equip') openBooking({ equipment_id: el.dataset.id || opsEquip });
+    if (act === 'book-project') {
+      const project = findProject();
+      openBooking(project ? { project_id: project.eid, site_location: project.site || project.location_text || '' } : {});
+    }
+    if (act === 'new-booking') openBooking();
+    if (act === 'edit-booking') openBookingEdit(el.dataset.id || '');
+    if (act === 'cal-prev') { calCursor = shiftMonth(calendarCursor(), -1); render(); }
+    if (act === 'cal-next') { calCursor = shiftMonth(calendarCursor(), 1); render(); }
+    if (act === 'cal-mode') { calMode = el.dataset.mode === 'list' ? 'list' : 'month'; render(); }
+    if (act === 'save-person') savePerson();
+    if (act === 'save-equipment') saveEquipment();
+    if (act === 'save-booking') saveBooking();
+    if (act === 'remove-booking') removeBookingNow();
+    if (act === 'archive-record') archiveRecord(el.dataset.kind || 'person');
+    if (act === 'toggle-shop') {
+      shopOn = !shopOn;
+      el.setAttribute('aria-pressed', shopOn ? 'true' : 'false');
+      el.classList.toggle('is-on', shopOn);
+    }
   });
 
   document.addEventListener('input', (e) => {
@@ -1164,6 +1778,7 @@
       searchFocused = true;
       render();
     }
+    onBookingField(e);
     if (e.target.dataset && e.target.dataset.act === 'ba') {
       const pair = e.target.closest('.pair');
       const box = pair ? pair.querySelector('.ba') : document.querySelector('.ba');
@@ -1171,7 +1786,22 @@
     }
   });
 
+  document.addEventListener('change', (e) => {
+    const field = e.target.dataset && e.target.dataset.field;
+    if (field === 'cal-project') { calProject = e.target.value; render(); return; }
+    if (field === 'cal-person') { calPerson = e.target.value; render(); return; }
+    if (field === 'cal-equip') { calEquip = e.target.value; render(); return; }
+    onBookingField(e);
+  });
+
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && sheet && e.target.tagName === 'INPUT' && e.target.closest && e.target.closest('.sheet')) {
+      e.preventDefault();
+      if (sheet === 'person-form') savePerson();
+      else if (sheet === 'equipment-form') saveEquipment();
+      else if (sheet === 'booking') saveBooking();
+      return;
+    }
     if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('map')) {
       openPrompt('location');
     }

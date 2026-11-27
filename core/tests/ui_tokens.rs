@@ -3,10 +3,11 @@
 #[test]
 fn stylesheet_uses_locked_paper_tokens() {
     let css = format!(
-        "{}\n{}\n{}",
+        "{}\n{}\n{}\n{}",
         include_str!("../../ui/shared/base.css"),
         include_str!("../../ui/shared/layout.css"),
         include_str!("../../ui/style.css"),
+        include_str!("../../ui/ops.css"),
     );
     let css_lower = css.to_ascii_lowercase();
     for tone in reclamation_core::test_screen_tones() {
