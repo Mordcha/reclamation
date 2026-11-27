@@ -268,7 +268,10 @@ impl Core {
     pub fn screen(&self, now_ms: u64, tz_offset_min: i32) -> Result<Value> {
         let fields = self.index.current_fields()?;
         let bytes = self.photos.stored_bytes()?;
-        crate::view::build_screen(&fields, &self.index, now_ms, tz_offset_min, VERSION, bytes)
+        let mut screen =
+            crate::view::build_screen(&fields, &self.index, now_ms, tz_offset_min, VERSION, bytes)?;
+        crate::schedule::merge_into(&mut screen, &fields, now_ms, tz_offset_min);
+        Ok(screen)
     }
 
     /// Timeline fixture. Log lines are flushed once so five hundred photos do
@@ -679,6 +682,21 @@ impl Core {
                 Ok(json!({"migrated": migrated}))
             }
             "seed_timeline" => self.seed_timeline(params),
+            "add_person" => self.add_person(params),
+            "edit_person" => self.edit_person(params),
+            "archive_person" => self.archive_person(params),
+            "list_people" => self.list_people(params),
+            "add_equipment" => self.add_equipment(params),
+            "edit_equipment" => self.edit_equipment(params),
+            "archive_equipment" => self.archive_equipment(params),
+            "list_equipment" => self.list_equipment(params),
+            "add_booking" => self.add_booking(params),
+            "edit_booking" => self.edit_booking(params),
+            "remove_booking" => self.remove_booking(params),
+            "list_bookings" => self.list_bookings(params),
+            "check_overlap" => self.check_overlap(params),
+            "seed_sample" => self.seed_sample(params),
+            "ops_projection" => self.ops_projection(),
             "write_report" => {
                 let path = self.dir.join("spike-report.json");
                 std::fs::write(&path, serde_json::to_vec_pretty(params)?)?;
@@ -706,6 +724,8 @@ impl Core {
         let mut notes = Vec::new();
         let mut approvals = Vec::new();
         let mut people = Vec::new();
+        let mut equipment = Vec::new();
+        let mut bookings = Vec::new();
         let mut pairs = Vec::new();
         for ((entity, eid), fields) in grouped {
             if fields.get("_deleted").and_then(|v| v.as_bool()) == Some(true) {
@@ -725,6 +745,8 @@ impl Core {
                 "note" => notes.push(Value::Object(obj)),
                 "approval" => approvals.push(Value::Object(obj)),
                 "person" => people.push(Value::Object(obj)),
+                "equipment" => equipment.push(Value::Object(obj)),
+                "booking" => bookings.push(Value::Object(obj)),
                 "pair" => pairs.push(Value::Object(obj)),
                 _ => {}
             }
@@ -737,6 +759,8 @@ impl Core {
             "notes": notes,
             "approvals": approvals,
             "people": people,
+            "equipment": equipment,
+            "bookings": bookings,
             "pairs": pairs,
             "events": self.index.event_count()?,
         }))
@@ -802,6 +826,437 @@ impl Core {
         Ok(shas)
     }
 
+    pub fn ops_projection(&self) -> Result<Value> {
+        self.index.ops_projection()
+    }
+
+    pub fn list_people(&self, params: &Value) -> Result<Value> {
+        Ok(self
+            .ops_bundle(params)?
+            .get("people")
+            .cloned()
+            .unwrap_or(json!([])))
+    }
+
+    pub fn list_equipment(&self, params: &Value) -> Result<Value> {
+        Ok(self
+            .ops_bundle(params)?
+            .get("equipment")
+            .cloned()
+            .unwrap_or(json!([])))
+    }
+
+    pub fn list_bookings(&self, params: &Value) -> Result<Value> {
+        Ok(self
+            .ops_bundle(params)?
+            .get("bookings")
+            .cloned()
+            .unwrap_or(json!([])))
+    }
+
+    pub fn check_overlap(&self, params: &Value) -> Result<Value> {
+        let start = text_param(params, "start_date", 10)?;
+        let end = text_param(params, "end_date", 10)?;
+        if crate::schedule::parse_iso_date(&start).is_none() {
+            return Err(Error::new("Choose a start date."));
+        }
+        if crate::schedule::parse_iso_date(&end).is_none() {
+            return Err(Error::new("Choose an end date."));
+        }
+        if start > end {
+            return Err(Error::new("The end date is before the start date."));
+        }
+        let ignore = params
+            .get("ignore_id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let conflicts = crate::schedule::preview_conflicts(
+            &self.index.current_fields()?,
+            ignore,
+            &text_param(params, "person_id", 120)?,
+            &text_param(params, "equipment_id", 120)?,
+            &start,
+            &end,
+        );
+        Ok(json!({"overlap": !conflicts.is_empty(), "conflicts": conflicts}))
+    }
+
+    pub fn add_person(&mut self, params: &Value) -> Result<Value> {
+        let name = required_label(params, "name", "Type a name.")?;
+        let id = self.create(
+            "person",
+            None,
+            serde_json::Map::from_iter([
+                ("name".into(), json!(name)),
+                ("role".into(), json!(text_param(params, "role", 200)?)),
+                ("phone".into(), json!(text_param(params, "phone", 200)?)),
+                (
+                    "home_base".into(),
+                    json!(text_param(params, "home_base", 200)?),
+                ),
+                ("notes".into(), json!(text_param(params, "notes", 4000)?)),
+                ("archived".into(), json!(false)),
+            ]),
+        )?;
+        Ok(json!({"id": id}))
+    }
+
+    pub fn edit_person(&mut self, params: &Value) -> Result<Value> {
+        let id = req_str(params, "id")?.to_string();
+        self.record_fields("person", &id)?;
+        if params.get("name").is_some() {
+            let name = required_label(params, "name", "Type a name.")?;
+            self.set_field("person", &id, "name", json!(name))?;
+        }
+        for key in ["role", "phone", "home_base", "notes"] {
+            if params.get(key).is_some() {
+                let max = if key == "notes" { 4000 } else { 200 };
+                self.set_field("person", &id, key, json!(text_param(params, key, max)?))?;
+            }
+        }
+        Ok(json!({"id": id}))
+    }
+
+    pub fn archive_person(&mut self, params: &Value) -> Result<Value> {
+        let id = req_str(params, "id")?.to_string();
+        self.record_fields("person", &id)?;
+        let archived = params
+            .get("archived")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(true);
+        self.set_field("person", &id, "archived", json!(archived))?;
+        Ok(json!({"id": id, "archived": archived}))
+    }
+
+    pub fn add_equipment(&mut self, params: &Value) -> Result<Value> {
+        let name = required_label(params, "name", "Type a name.")?;
+        let in_shop = bool_param(params, "in_shop")?.unwrap_or(false);
+        let id = self.create(
+            "equipment",
+            None,
+            serde_json::Map::from_iter([
+                ("name".into(), json!(name)),
+                ("unit_id".into(), json!(text_param(params, "unit_id", 200)?)),
+                (
+                    "equipment_type".into(),
+                    json!(text_param(params, "equipment_type", 200)?),
+                ),
+                (
+                    "home_base".into(),
+                    json!(text_param(params, "home_base", 200)?),
+                ),
+                ("notes".into(), json!(text_param(params, "notes", 4000)?)),
+                ("in_shop".into(), json!(in_shop)),
+                ("archived".into(), json!(false)),
+            ]),
+        )?;
+        Ok(json!({"id": id}))
+    }
+
+    pub fn edit_equipment(&mut self, params: &Value) -> Result<Value> {
+        let id = req_str(params, "id")?.to_string();
+        self.record_fields("equipment", &id)?;
+        if params.get("name").is_some() {
+            let name = required_label(params, "name", "Type a name.")?;
+            self.set_field("equipment", &id, "name", json!(name))?;
+        }
+        for key in ["unit_id", "equipment_type", "home_base", "notes"] {
+            if params.get(key).is_some() {
+                let max = if key == "notes" { 4000 } else { 200 };
+                self.set_field("equipment", &id, key, json!(text_param(params, key, max)?))?;
+            }
+        }
+        if let Some(in_shop) = bool_param(params, "in_shop")? {
+            self.set_field("equipment", &id, "in_shop", json!(in_shop))?;
+        }
+        Ok(json!({"id": id}))
+    }
+
+    pub fn archive_equipment(&mut self, params: &Value) -> Result<Value> {
+        let id = req_str(params, "id")?.to_string();
+        self.record_fields("equipment", &id)?;
+        let archived = params
+            .get("archived")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(true);
+        self.set_field("equipment", &id, "archived", json!(archived))?;
+        Ok(json!({"id": id, "archived": archived}))
+    }
+
+    pub fn add_booking(&mut self, params: &Value) -> Result<Value> {
+        let values = self.booking_values(params, None)?;
+        let id = self.create("booking", None, values)?;
+        self.record_schedule(&id, "Booked")?;
+        Ok(json!({"id": id}))
+    }
+
+    pub fn edit_booking(&mut self, params: &Value) -> Result<Value> {
+        let id = req_str(params, "id")?.to_string();
+        let existing = self.record_fields("booking", &id)?;
+        if existing.get("removed").and_then(|v| v.as_bool()) == Some(true) {
+            return Err(Error::new("That booking was removed."));
+        }
+        let merged = self.booking_values(params, Some(&existing))?;
+        for (key, value) in &merged {
+            if key == "removed" {
+                continue;
+            }
+            if existing.get(key) != Some(value) {
+                self.set_field("booking", &id, key, value.clone())?;
+            }
+        }
+        self.record_schedule(&id, "Updated booking for")?;
+        Ok(json!({"id": id}))
+    }
+
+    pub fn remove_booking(&mut self, params: &Value) -> Result<Value> {
+        let id = req_str(params, "id")?.to_string();
+        let existing = self.record_fields("booking", &id)?;
+        if existing.get("removed").and_then(|v| v.as_bool()) != Some(true) {
+            self.set_field("booking", &id, "removed", json!(true))?;
+            self.record_schedule(&id, "Removed booking for")?;
+        }
+        Ok(json!({"id": id}))
+    }
+
+    /// Sample Wyoming crew, machines, and bookings. Skips the write when any
+    /// person, machine, or active booking is already stored. Existing projects
+    /// keep their names and phases.
+    pub fn seed_sample(&mut self, params: &Value) -> Result<Value> {
+        let (now, tz) = self.ops_now(params);
+        let fields = self.index.current_fields()?;
+        if live_entity_exists(&fields, "person")
+            || live_entity_exists(&fields, "equipment")
+            || active_booking_exists(&fields)
+        {
+            return Ok(json!({"seeded": false}));
+        }
+        let mut projects = live_projects(&fields);
+        if projects.is_empty() {
+            let south = self.create(
+                "project",
+                None,
+                serde_json::Map::from_iter([
+                    ("name".into(), json!("Sample · South ridge pad")),
+                    ("site".into(), json!("Carbon County, Wyoming")),
+                    ("phase".into(), json!("Running")),
+                    ("created_ms".into(), json!(now)),
+                ]),
+            )?;
+            let wind = self.create(
+                "project",
+                None,
+                serde_json::Map::from_iter([
+                    ("name".into(), json!("Sample · Wind River borrow")),
+                    ("site".into(), json!("Fremont County, Wyoming")),
+                    ("phase".into(), json!("Early cleanup")),
+                    ("created_ms".into(), json!(now)),
+                ]),
+            )?;
+            projects.push(SampleProject {
+                id: south,
+                name: "Sample · South ridge pad".into(),
+                site: "Carbon County, Wyoming".into(),
+            });
+            projects.push(SampleProject {
+                id: wind,
+                name: "Sample · Wind River borrow".into(),
+                site: "Fremont County, Wyoming".into(),
+            });
+        }
+        let first = projects[0].clone();
+        let second = projects.get(1).cloned().unwrap_or_else(|| first.clone());
+        let mara = id_of(self.add_person(&json!({
+            "name": "Sample · Mara Ellis",
+            "role": "Operator",
+            "phone": "307-555-0142",
+            "home_base": "Rawlins yard",
+            "notes": "Sample crew. Runs the dozer on the Carbon County pad.",
+        }))?)?;
+        let ben = id_of(self.add_person(&json!({
+            "name": "Sample · Ben Holt",
+            "role": "Operator",
+            "phone": "307-555-0188",
+            "home_base": "Rawlins yard",
+            "notes": "Sample crew. Excavator.",
+        }))?)?;
+        let _june = id_of(self.add_person(&json!({
+            "name": "Sample · June Park",
+            "role": "Foreman",
+            "phone": "307-555-0160",
+            "home_base": "Casper yard",
+            "notes": "Sample crew. Not booked this week.",
+        }))?)?;
+        let dozer = id_of(self.add_equipment(&json!({
+            "name": "Sample · Dozer 6",
+            "unit_id": "04",
+            "equipment_type": "Dozer",
+            "home_base": "Rawlins yard",
+            "in_shop": false,
+            "notes": "Sample machine.",
+        }))?)?;
+        let excavator = id_of(self.add_equipment(&json!({
+            "name": "Sample · Excavator 2",
+            "unit_id": "11",
+            "equipment_type": "Excavator",
+            "home_base": "Rawlins yard",
+            "in_shop": false,
+            "notes": "Sample machine.",
+        }))?)?;
+        let _truck = id_of(self.add_equipment(&json!({
+            "name": "Sample · Haul truck 7",
+            "unit_id": "07",
+            "equipment_type": "Truck",
+            "home_base": "Casper yard",
+            "in_shop": true,
+            "notes": "Sample machine. In the shop.",
+        }))?)?;
+        let today = crate::schedule::iso_from_unix(now, tz);
+        let day =
+            |offset: i64| crate::schedule::add_iso_days(&today, offset).unwrap_or(today.clone());
+        self.add_booking(&json!({
+            "project_id": first.id,
+            "site_location": first.site,
+            "person_id": mara,
+            "equipment_id": excavator,
+            "start_date": day(-10),
+            "end_date": day(-7),
+            "notes": "Sample booking. Already finished.",
+        }))?;
+        self.add_booking(&json!({
+            "project_id": first.id,
+            "site_location": first.site,
+            "person_id": mara,
+            "equipment_id": dozer,
+            "start_date": day(0),
+            "end_date": day(3),
+            "notes": "Sample booking. Overlaps the next one.",
+        }))?;
+        self.add_booking(&json!({
+            "project_id": second.id,
+            "site_location": second.site,
+            "person_id": mara,
+            "equipment_id": dozer,
+            "start_date": day(2),
+            "end_date": day(5),
+            "notes": "Sample booking. Overlaps the dozer and Mara Ellis.",
+        }))?;
+        self.add_booking(&json!({
+            "project_id": first.id,
+            "site_location": first.site,
+            "person_id": ben,
+            "equipment_id": excavator,
+            "start_date": day(8),
+            "end_date": day(10),
+            "notes": "Sample booking. Later this month.",
+        }))?;
+        Ok(json!({"seeded": true}))
+    }
+
+    fn ops_bundle(&self, params: &Value) -> Result<Value> {
+        let (now, tz) = self.ops_now(params);
+        Ok(crate::schedule::build_ops(
+            &self.index.current_fields()?,
+            now,
+            tz,
+        ))
+    }
+
+    fn ops_now(&self, params: &Value) -> (u64, i32) {
+        let now = params
+            .get("now_ms")
+            .and_then(|v| v.as_u64())
+            .unwrap_or_else(|| self.clock.now_ms());
+        let tz = params
+            .get("tz_offset_min")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
+        (now, tz as i32)
+    }
+
+    fn record_fields(&self, entity: &str, eid: &str) -> Result<BTreeMap<String, Value>> {
+        let mut bag = BTreeMap::new();
+        let mut seen = false;
+        for row in self.index.current_fields()? {
+            if row.entity == entity && row.eid == eid {
+                seen = true;
+                bag.insert(row.field, row.value);
+            }
+        }
+        if !seen || bag.get("_deleted").and_then(|v| v.as_bool()) == Some(true) {
+            return Err(Error::new("That record is not on the list."));
+        }
+        Ok(bag)
+    }
+
+    fn booking_values(
+        &self,
+        params: &Value,
+        existing: Option<&BTreeMap<String, Value>>,
+    ) -> Result<serde_json::Map<String, Value>> {
+        let project_id = merged_text(params, existing, "project_id", 120)?;
+        if project_id.is_empty() {
+            return Err(Error::new("Choose a project."));
+        }
+        let start = merged_text(params, existing, "start_date", 10)?;
+        let end = merged_text(params, existing, "end_date", 10)?;
+        if crate::schedule::parse_iso_date(&start).is_none() {
+            return Err(Error::new("Choose a start date."));
+        }
+        if crate::schedule::parse_iso_date(&end).is_none() {
+            return Err(Error::new("Choose an end date."));
+        }
+        if start > end {
+            return Err(Error::new("The end date is before the start date."));
+        }
+        let mut map = serde_json::Map::new();
+        map.insert("project_id".into(), json!(project_id));
+        map.insert(
+            "site_location".into(),
+            json!(merged_text(params, existing, "site_location", 4000)?),
+        );
+        map.insert(
+            "person_id".into(),
+            json!(merged_text(params, existing, "person_id", 120)?),
+        );
+        map.insert(
+            "equipment_id".into(),
+            json!(merged_text(params, existing, "equipment_id", 120)?),
+        );
+        map.insert("start_date".into(), json!(start));
+        map.insert("end_date".into(), json!(end));
+        map.insert(
+            "notes".into(),
+            json!(merged_text(params, existing, "notes", 4000)?),
+        );
+        map.insert("removed".into(), json!(false));
+        Ok(map)
+    }
+
+    fn record_schedule(&mut self, booking_id: &str, verb: &str) -> Result<()> {
+        let fields = self.index.current_fields()?;
+        let Some((project_id, body)) = crate::schedule::describe_booking(&fields, booking_id, verb)
+        else {
+            return Ok(());
+        };
+        if project_id.is_empty() {
+            return Ok(());
+        }
+        self.create(
+            "note",
+            None,
+            serde_json::Map::from_iter([
+                ("project_id".into(), json!(project_id)),
+                ("title".into(), json!("Schedule")),
+                ("body".into(), json!(body)),
+                ("kind".into(), json!("schedule")),
+                ("booking_id".into(), json!(booking_id)),
+                ("created_ms".into(), json!(self.clock.now_ms())),
+            ]),
+        )?;
+        Ok(())
+    }
+
     fn alloc_eid(&mut self) -> String {
         format!("e-{}", self.hlc.tick().to_key())
     }
@@ -823,6 +1278,128 @@ pub struct StoredPhotoRef {
     pub eid: String,
     pub sha256: String,
     pub bytes: usize,
+}
+
+#[derive(Clone)]
+struct SampleProject {
+    id: String,
+    name: String,
+    site: String,
+}
+
+fn id_of(value: Value) -> Result<String> {
+    value
+        .get("id")
+        .and_then(|v| v.as_str())
+        .map(|s| s.to_string())
+        .ok_or_else(|| Error::new("missing id"))
+}
+
+fn text_param(params: &Value, key: &str, max: usize) -> Result<String> {
+    match params.get(key) {
+        None | Some(Value::Null) => Ok(String::new()),
+        Some(Value::String(text)) => {
+            let text = text.trim();
+            if text.len() > max {
+                return Err(Error::new(format!("Use a shorter {key}.")));
+            }
+            Ok(text.to_string())
+        }
+        Some(_) => Err(Error::new(format!("{key} must be text"))),
+    }
+}
+
+fn required_label(params: &Value, key: &str, message: &str) -> Result<String> {
+    let text = text_param(params, key, 200)?;
+    if text.is_empty() {
+        return Err(Error::new(message));
+    }
+    Ok(text)
+}
+
+fn bool_param(params: &Value, key: &str) -> Result<Option<bool>> {
+    match params.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::Bool(value)) => Ok(Some(*value)),
+        Some(_) => Err(Error::new(format!("{key} must be true or false"))),
+    }
+}
+
+fn bag_text(bag: &BTreeMap<String, Value>, key: &str) -> String {
+    bag.get(key)
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string()
+}
+
+fn merged_text(
+    params: &Value,
+    existing: Option<&BTreeMap<String, Value>>,
+    key: &str,
+    max: usize,
+) -> Result<String> {
+    if params.get(key).is_some() {
+        return text_param(params, key, max);
+    }
+    Ok(existing.map(|bag| bag_text(bag, key)).unwrap_or_default())
+}
+
+fn live_entity_exists(fields: &[crate::index::FieldRow], entity: &str) -> bool {
+    let mut ids = BTreeSet::new();
+    let mut deleted = BTreeSet::new();
+    for row in fields {
+        if row.entity != entity {
+            continue;
+        }
+        ids.insert(row.eid.clone());
+        if row.field == "_deleted" && row.value.as_bool() == Some(true) {
+            deleted.insert(row.eid.clone());
+        }
+    }
+    ids.into_iter().any(|id| !deleted.contains(&id))
+}
+
+fn active_booking_exists(fields: &[crate::index::FieldRow]) -> bool {
+    let mut removed = BTreeSet::new();
+    let mut deleted = BTreeSet::new();
+    let mut ids = BTreeSet::new();
+    for row in fields {
+        if row.entity != "booking" {
+            continue;
+        }
+        ids.insert(row.eid.clone());
+        if row.field == "_deleted" && row.value.as_bool() == Some(true) {
+            deleted.insert(row.eid.clone());
+        }
+        if row.field == "removed" && row.value.as_bool() == Some(true) {
+            removed.insert(row.eid.clone());
+        }
+    }
+    ids.into_iter()
+        .any(|id| !deleted.contains(&id) && !removed.contains(&id))
+}
+
+fn live_projects(fields: &[crate::index::FieldRow]) -> Vec<SampleProject> {
+    let mut grouped: BTreeMap<String, BTreeMap<String, Value>> = BTreeMap::new();
+    for row in fields {
+        if row.entity == "project" {
+            grouped
+                .entry(row.eid.clone())
+                .or_default()
+                .insert(row.field.clone(), row.value.clone());
+        }
+    }
+    let mut projects: Vec<SampleProject> = grouped
+        .into_iter()
+        .filter(|(_, bag)| bag.get("_deleted").and_then(|v| v.as_bool()) != Some(true))
+        .map(|(id, bag)| SampleProject {
+            id,
+            name: bag_text(&bag, "name"),
+            site: bag_text(&bag, "site"),
+        })
+        .collect();
+    projects.sort_by(|a, b| a.name.cmp(&b.name).then(a.id.cmp(&b.id)));
+    projects
 }
 
 fn reseed_hlc(hlc: &mut HlcClock, device_id: &str, events: &[Event]) {
@@ -980,7 +1557,15 @@ fn validate_eid(eid: &str) -> Result<()> {
 fn validate_entity(entity: &str) -> Result<()> {
     if matches!(
         entity,
-        "project" | "todo" | "photo" | "note" | "approval" | "person" | "pair"
+        "project"
+            | "todo"
+            | "photo"
+            | "note"
+            | "approval"
+            | "person"
+            | "pair"
+            | "equipment"
+            | "booking"
     ) {
         Ok(())
     } else {
@@ -1033,6 +1618,12 @@ fn validate_field(entity: &str, field: &str, value: &Value) -> Result<()> {
                 return Err(Error::new(format!("{field} must be true or false")));
             }
         }
+        FieldKind::Date => {
+            let text = require_str(value, 10)?;
+            if crate::schedule::parse_iso_date(text).is_none() {
+                return Err(Error::new("use a date like 2026-11-26"));
+            }
+        }
     }
     Ok(())
 }
@@ -1047,6 +1638,7 @@ enum FieldKind {
     Lon,
     Millis,
     Flag,
+    Date,
 }
 
 fn field_kind(entity: &str, field: &str) -> Option<FieldKind> {
@@ -1069,7 +1661,9 @@ fn field_kind(entity: &str, field: &str) -> Option<FieldKind> {
         | ("photo", "_deleted")
         | ("note", "_deleted")
         | ("approval", "_deleted")
-        | ("person", "_deleted")
+        | ("person", "_deleted" | "archived")
+        | ("equipment", "_deleted" | "archived" | "in_shop")
+        | ("booking", "_deleted" | "removed")
         | ("pair", "_deleted") => FieldKind::Flag,
         ("todo", "project_id")
         | ("photo", "project_id")
@@ -1077,11 +1671,15 @@ fn field_kind(entity: &str, field: &str) -> Option<FieldKind> {
         | ("approval", "project_id")
         | ("person", "project_id")
         | ("pair", "project_id")
-        | ("pair", "before_eid" | "after_eid") => FieldKind::Id,
+        | ("pair", "before_eid" | "after_eid")
+        | ("booking", "project_id" | "person_id" | "equipment_id")
+        | ("note", "booking_id") => FieldKind::Id,
         ("todo", "title")
         | ("note", "title")
         | ("approval", "title" | "issuer" | "needed_by")
-        | ("person", "role" | "name")
+        | ("person", "role" | "name" | "phone" | "home_base")
+        | ("equipment", "name" | "unit_id" | "equipment_type" | "home_base")
+        | ("note", "kind")
         | ("pair", "label") => FieldKind::Short,
         ("todo", "done") => FieldKind::Flag,
         ("todo", "due_ms" | "done_ms")
@@ -1089,7 +1687,12 @@ fn field_kind(entity: &str, field: &str) -> Option<FieldKind> {
         | ("note", "created_ms")
         | ("pair", "created_ms") => FieldKind::Millis,
         ("photo", "sha256") => FieldKind::Sha,
-        ("photo", "caption") | ("note", "body") => FieldKind::Long,
+        ("photo", "caption")
+        | ("note", "body")
+        | ("person", "notes")
+        | ("equipment", "notes")
+        | ("booking", "site_location" | "notes") => FieldKind::Long,
+        ("booking", "start_date" | "end_date") => FieldKind::Date,
         ("photo", "phase") | ("approval", "status") => FieldKind::Phase,
         _ => return None,
     };

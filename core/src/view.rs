@@ -276,6 +276,7 @@ pub fn build_screen(
                     "eid": rec.eid,
                     "title": text(&rec.fields, "title"),
                     "body": text(&rec.fields, "body"),
+                    "kind": text(&rec.fields, "kind"),
                     "when": when,
                 })
             })
@@ -684,7 +685,7 @@ pub fn civil_to_unix_ms(
     utc.max(0) as u64
 }
 
-fn days_from_civil(year: i32, month: u32, day: u32) -> i64 {
+pub(crate) fn days_from_civil(year: i32, month: u32, day: u32) -> i64 {
     let mut y = i64::from(year);
     let m = i64::from(month);
     let d = i64::from(day);
@@ -699,7 +700,7 @@ fn days_from_civil(year: i32, month: u32, day: u32) -> i64 {
     era * 146097 + doe as i64 - 719468
 }
 
-fn civil_from_days(days: i64) -> (i32, u32, u32) {
+pub(crate) fn civil_from_days(days: i64) -> (i32, u32, u32) {
     let z = days + 719468;
     let era = if z >= 0 { z } else { z - 146096 } / 146097;
     let doe = (z - era * 146097) as u64;

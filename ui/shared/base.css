@@ -1,7 +1,7 @@
 /* Reclamation look v1 (locked) - shared base. Light mode only. Colors only via tokens below. */
 :root,[data-palette="paper"]{
   --page:#FFFFFF;--card:#F7F7F5;--side:#F3F2EF;--strip:#EDECE8;--text:#191919;--sec:#45443F;
-  --accent:#124E83;--onaccent:#FFFFFF;--accentsoft:#E6EEF6;--soon:#6B4600;--late:#8E2A17;--done:#1D5C33;--info:#124E83;--line:#8A8883;
+  --accent:#124E83;--onaccent:#FFFFFF;--accentsoft:#E6EEF6;--soon:#6B4600;--late:#8E2A17;--done:#1D5C33;--ok:#1D5C33;--warn:#6B4600;--info:#124E83;--line:#8A8883;
   --hair:#D9D8D4; /* decoration only, never carries meaning */
   --sky:#DCE6EE;--hill1:#B9B4A6;--hill2:#8F8A7C;--ground:#C9BFA9;--green:#8FA27A;--green2:#6F8660;--pad:#A89C86;
 }
@@ -25,7 +25,7 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 /* status = word + icon + color */
 .status{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
 .status svg.i{width:20px;height:20px}
-.status.late{color:var(--late)}.status.soon{color:var(--soon)}.status.ok{color:var(--done)}.status.done{color:var(--done)}.status.info{color:var(--info)}
+.status.late{color:var(--late)}.status.soon{color:var(--soon)}.status.ok{color:var(--ok)}.status.done{color:var(--done)}.status.info{color:var(--info)}.status.warn{color:var(--warn)}
 /* photo placeholders: never text on the image; label strip sits below */
 .photo{display:block;width:100%;background:var(--sky);overflow:hidden}
 .photo svg{display:block;width:100%;height:100%}
@@ -73,7 +73,7 @@ details>summary{list-style:none;cursor:pointer}
 details>summary::-webkit-details-marker{display:none}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* Window and sheet scrollbars. Colors are the existing paper tokens. */
-html,body,.sheet,.side,.page-main{scrollbar-width:thin;scrollbar-color:var(--line) var(--strip)}
+html,body,.sheet,.side,.page-main,.ops-list{scrollbar-width:thin;scrollbar-color:var(--line) var(--strip)}
 html{overflow-y:scroll}
 ::-webkit-scrollbar{width:14px;height:14px}
 ::-webkit-scrollbar-track{background:var(--strip);border-radius:10px}

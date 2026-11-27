@@ -1,7 +1,8 @@
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use rusqlite::{params, Connection};
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use crate::error::{Error, Result};
 use crate::logstore::Event;
@@ -72,6 +73,47 @@ impl Index {
                 event_id TEXT NOT NULL,
                 PRIMARY KEY (entity, eid, field)
             );
+            CREATE TABLE people (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                role TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                home_base TEXT NOT NULL,
+                notes TEXT NOT NULL,
+                archived INTEGER NOT NULL
+            );
+            CREATE TABLE equipment (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                unit_id TEXT NOT NULL,
+                equipment_type TEXT NOT NULL,
+                home_base TEXT NOT NULL,
+                in_shop INTEGER NOT NULL,
+                notes TEXT NOT NULL,
+                archived INTEGER NOT NULL
+            );
+            CREATE TABLE bookings (
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL,
+                site_location TEXT NOT NULL,
+                person_id TEXT,
+                equipment_id TEXT,
+                start_date TEXT NOT NULL,
+                end_date TEXT NOT NULL,
+                notes TEXT NOT NULL,
+                removed INTEGER NOT NULL
+            );
+            CREATE INDEX bookings_person ON bookings(person_id);
+            CREATE INDEX bookings_equipment ON bookings(equipment_id);
+            CREATE INDEX bookings_project ON bookings(project_id);
+            CREATE TABLE project_activity (
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL,
+                booking_id TEXT NOT NULL,
+                summary TEXT NOT NULL,
+                wall_ms INTEGER NOT NULL
+            );
+            CREATE INDEX activity_project ON project_activity(project_id);
             ",
         )?;
         Ok(Index { conn })
@@ -88,11 +130,137 @@ impl Index {
             }
         }
         tx.commit()?;
+        self.refresh_ops()?;
         Ok(applied)
     }
 
     pub fn apply(&mut self, event: &Event) -> Result<bool> {
-        apply_one(&self.conn, event)
+        let applied = apply_one(&self.conn, event)?;
+        if applied
+            && matches!(
+                event.entity.as_str(),
+                "person" | "equipment" | "booking" | "note"
+            )
+        {
+            self.refresh_ops()?;
+        }
+        Ok(applied)
+    }
+
+    /// Rewrite the people, equipment, booking, and project activity tables
+    /// from the current field index. Deleted records are left out.
+    pub fn refresh_ops(&self) -> Result<()> {
+        let fields = self.current_fields()?;
+        let mut people: BTreeMap<String, BTreeMap<String, Value>> = BTreeMap::new();
+        let mut equipment: BTreeMap<String, BTreeMap<String, Value>> = BTreeMap::new();
+        let mut bookings: BTreeMap<String, BTreeMap<String, Value>> = BTreeMap::new();
+        let mut notes: BTreeMap<String, BTreeMap<String, Value>> = BTreeMap::new();
+        for row in fields {
+            let dest = match row.entity.as_str() {
+                "person" => &mut people,
+                "equipment" => &mut equipment,
+                "booking" => &mut bookings,
+                "note" => &mut notes,
+                _ => continue,
+            };
+            dest.entry(row.eid)
+                .or_default()
+                .insert(row.field, row.value);
+        }
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute("DELETE FROM people", [])?;
+        tx.execute("DELETE FROM equipment", [])?;
+        tx.execute("DELETE FROM bookings", [])?;
+        tx.execute("DELETE FROM project_activity", [])?;
+        for (id, bag) in &people {
+            if flag(bag, "_deleted") {
+                continue;
+            }
+            tx.execute(
+                "INSERT INTO people (id, name, role, phone, home_base, notes, archived)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                params![
+                    id,
+                    text(bag, "name"),
+                    text(bag, "role"),
+                    text(bag, "phone"),
+                    text(bag, "home_base"),
+                    text(bag, "notes"),
+                    flag(bag, "archived"),
+                ],
+            )?;
+        }
+        for (id, bag) in &equipment {
+            if flag(bag, "_deleted") {
+                continue;
+            }
+            tx.execute(
+                "INSERT INTO equipment
+                    (id, name, unit_id, equipment_type, home_base, in_shop, notes, archived)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                params![
+                    id,
+                    text(bag, "name"),
+                    text(bag, "unit_id"),
+                    text(bag, "equipment_type"),
+                    text(bag, "home_base"),
+                    flag(bag, "in_shop"),
+                    text(bag, "notes"),
+                    flag(bag, "archived"),
+                ],
+            )?;
+        }
+        for (id, bag) in &bookings {
+            if flag(bag, "_deleted") {
+                continue;
+            }
+            let person_id = optional_text(bag, "person_id");
+            let equipment_id = optional_text(bag, "equipment_id");
+            tx.execute(
+                "INSERT INTO bookings
+                    (id, project_id, site_location, person_id, equipment_id, start_date, end_date, notes, removed)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                params![
+                    id,
+                    text(bag, "project_id"),
+                    text(bag, "site_location"),
+                    person_id,
+                    equipment_id,
+                    text(bag, "start_date"),
+                    text(bag, "end_date"),
+                    text(bag, "notes"),
+                    flag(bag, "removed"),
+                ],
+            )?;
+        }
+        for (id, bag) in &notes {
+            if flag(bag, "_deleted") || text(bag, "kind") != "schedule" {
+                continue;
+            }
+            let wall = bag.get("created_ms").and_then(|v| v.as_u64()).unwrap_or(0) as i64;
+            tx.execute(
+                "INSERT INTO project_activity (id, project_id, booking_id, summary, wall_ms)
+                 VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![
+                    id,
+                    text(bag, "project_id"),
+                    text(bag, "booking_id"),
+                    text(bag, "body"),
+                    wall,
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn ops_projection(&self) -> Result<Value> {
+        Ok(json!({
+            "people": query_maps(&self.conn, "SELECT id, name, role, phone, home_base, notes, archived FROM people ORDER BY name, id")?,
+            "equipment": query_maps(&self.conn, "SELECT id, name, unit_id, equipment_type, home_base, in_shop, notes, archived FROM equipment ORDER BY name, id")?,
+            "bookings": query_maps(&self.conn, "SELECT id, project_id, site_location, person_id, equipment_id, start_date, end_date, notes, removed FROM bookings ORDER BY start_date, id")?,
+            "activity": query_maps(&self.conn, "SELECT id, project_id, booking_id, summary, wall_ms FROM project_activity ORDER BY wall_ms, id")?,
+        }))
     }
 
     pub fn has_event(&self, id: &str) -> Result<bool> {
@@ -249,6 +417,56 @@ impl Index {
         rust_order.sort();
         Ok(sql_order == rust_order)
     }
+}
+
+fn text(bag: &BTreeMap<String, Value>, key: &str) -> String {
+    bag.get(key)
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string()
+}
+
+fn optional_text(bag: &BTreeMap<String, Value>, key: &str) -> Option<String> {
+    let value = text(bag, key);
+    if value.is_empty() {
+        None
+    } else {
+        Some(value)
+    }
+}
+
+fn flag(bag: &BTreeMap<String, Value>, key: &str) -> bool {
+    bag.get(key).and_then(|v| v.as_bool()) == Some(true)
+}
+
+fn query_maps(conn: &Connection, sql: &str) -> Result<Vec<Value>> {
+    let mut stmt = conn.prepare(sql)?;
+    let cols: Vec<String> = stmt
+        .column_names()
+        .iter()
+        .map(|s| (*s).to_string())
+        .collect();
+    let mut rows = stmt.query([])?;
+    let mut out = Vec::new();
+    while let Some(row) = rows.next()? {
+        let mut obj = serde_json::Map::new();
+        for (i, name) in cols.iter().enumerate() {
+            obj.insert(name.clone(), sqlite_json(row, i)?);
+        }
+        out.push(Value::Object(obj));
+    }
+    Ok(out)
+}
+
+fn sqlite_json(row: &rusqlite::Row<'_>, index: usize) -> Result<Value> {
+    let value: rusqlite::types::Value = row.get(index)?;
+    Ok(match value {
+        rusqlite::types::Value::Null => Value::Null,
+        rusqlite::types::Value::Integer(n) => json!(n),
+        rusqlite::types::Value::Real(n) => json!(n),
+        rusqlite::types::Value::Text(text) => json!(text),
+        rusqlite::types::Value::Blob(_) => Value::Null,
+    })
 }
 
 fn apply_one(conn: &Connection, event: &Event) -> Result<bool> {

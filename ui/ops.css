@@ -1,0 +1,53 @@
+/* People, equipment, and calendar. Paper tokens only. */
+.ops-page{min-width:0}
+.ops-toolbar,.ops-filters,.ops-actions,.cal-nav,.cal-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cal-nav{width:100%;flex-wrap:nowrap}
+.cal-nav .btn.main{margin-left:auto}
+.cal-filters{flex-wrap:nowrap;min-width:0}
+.scrim{position:fixed;inset:0}
+.ops-toolbar{justify-content:space-between}
+.ops-chip{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:12px;border:2px solid var(--hair);background:var(--page);color:var(--text);font-weight:600;font-size:16px;cursor:pointer}
+.ops-chip.is-on,.btn.is-on{background:var(--accentsoft);border-color:var(--accent)}
+.ops-hover-bar{min-height:48px;border-radius:12px;border:2px solid var(--hair);background:var(--card);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 16px}
+.ops-hover-bar.is-active{border-color:var(--accent);background:var(--accentsoft)}
+.ops-hover-bar.is-conflict{border-color:var(--late)}
+.ops-hover-bit{font-size:16px}
+.ops-hover-bit b{font-weight:700}
+.ops-split{display:grid;grid-template-columns:minmax(360px,1.05fr) minmax(380px,1fr);gap:20px;min-width:0;align-items:start}
+.ops-list-card,.ops-detail{min-width:0}
+.ops-list{max-height:560px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:8px}
+.ops-row,.cal-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px;padding:10px 12px;border-radius:12px;border:2px solid transparent;background:transparent;text-align:left;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.ops-row.is-selected{background:var(--accentsoft);box-shadow:inset 4px 0 0 var(--accent)}
+.ops-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.ops-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.ops-main b,.ops-book-row,.cal-list-row,.cal-event span{overflow-wrap:anywhere}
+.ops-kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ops-unit{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;background:var(--strip);border:2px solid var(--hair);font-weight:700;font-size:15px}
+.ops-box{border-radius:12px;padding:12px 14px}
+.ops-box.is-current{background:var(--accentsoft);border:2px solid var(--accent)}
+.ops-detail h3{font-size:20px}
+.ops-book-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;width:100%;min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid var(--hair);background:var(--page);text-align:left;cursor:pointer;font:inherit;color:inherit}
+.ops-book-row.is-conflict,.cal-event.is-conflict,.cal-list-row.is-conflict{border-color:var(--late)}
+.cal-nav h2{font-size:30px;min-width:0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:0}
+.cal-dow{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:15px}
+.cal-day{min-height:112px;border:2px solid var(--hair);border-radius:10px;background:var(--card);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cal-day.is-out{background:var(--page)}
+.cal-day .num{font-weight:700;font-size:15px}
+.cal-event{display:flex;align-items:center;gap:6px;min-height:48px;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--page);padding:4px 8px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.cal-event span{font-size:15px;font-weight:600}
+.cal-list{display:flex;flex-direction:column;gap:8px}
+.ops-select{width:auto;max-width:280px;flex:0 1 auto}
+.field select,.field input[type=date],.field textarea,.ops-select{min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--page);padding:8px 14px;color:var(--text);font-size:16px}
+.field select,.field input[type=date],.field textarea{width:100%}
+.field textarea{min-height:96px;resize:vertical}
+.ops-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;min-width:0}
+.ops-form-grid .field{min-width:0}
+.sheet.ops-book{width:min(640px,100%)}
+.ops-conflict-box{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--late);border-radius:12px;background:var(--page);padding:12px 14px}
+.ops-conflict-box[hidden]{display:none}
+.sched{display:flex;flex-direction:column;gap:10px}
+@media (max-width:1100px){
+ .ops-split{grid-template-columns:1fr}
+ .cal-nav h2{font-size:24px}
+}
